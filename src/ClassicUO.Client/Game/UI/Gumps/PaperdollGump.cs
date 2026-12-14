@@ -36,6 +36,12 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly List<EquipmentSlot> _slotsLeft = new(9);
         private readonly List<EquipmentSlot> _slotsRight = new(9);
         private Label _titleLabel;
+
+        // The title scroll holds about three lines of the normal font. A longer title (Fame and Karma title,
+        // name, skill title, and reward title) drops to the largest of these smaller fonts that still fits.
+        private const byte TITLE_FONT = 1;
+        private const int TITLE_MAX_LINES = 3;
+        private static readonly byte[] _titleFallbackFonts = { 3, 6, 9 };
         private GumpPic _virtueMenuPic;
         private Button _warModeBtn;
 
@@ -335,7 +341,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             Mobile mob = World.Mobiles.Get(LocalSerial);
             // Name and title
-            _titleLabel = new Label(mob.Title, false, Settings.Hue_Title, Settings.Size_Width_Hue, font: 1) { X = Settings.Position_X_Title, Y = Settings.Position_Y_Title };
+            _titleLabel = CreateTitleLabel(mob.Title, PickTitleFont(mob.Title));
 
             Add(_titleLabel);
 
@@ -414,7 +420,91 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
-        public void UpdateTitle(string text) => _titleLabel.Text = text;
+        /// <summary>
+        /// Shows a new title, switching to a smaller font when it would run past the title scroll.
+        /// </summary>
+        /// <param name="text">The title the server sent for this mobile.</param>
+        public void UpdateTitle(string text)
+        {
+            byte font = PickTitleFont(text);
+
+            if (font == _titleLabel.Font)
+            {
+                _titleLabel.Text = text;
+                return;
+            }
+
+            // A label's font is fixed when it is created, so a font change replaces the label.
+            Label oldLabel = _titleLabel;
+            _titleLabel = CreateTitleLabel(text, font);
+            Remove(oldLabel);
+            oldLabel.Dispose();
+            Add(_titleLabel);
+        }
+
+        /// <summary>
+        /// Creates the title label at its usual place on the scroll.
+        /// </summary>
+        private static Label CreateTitleLabel(string text, byte font) =>
+            new Label(text, false, Settings.Hue_Title, Settings.Size_Width_Hue, font: font)
+            {
+                X = Settings.Position_X_Title,
+                Y = Settings.Position_Y_Title
+            };
+
+        /// <summary>
+        /// Picks the normal title font when the title fits in <see cref="TITLE_MAX_LINES"/> lines of it. Otherwise
+        /// picks the fallback font with the tallest lines that still fits, or the shortest result if none fits.
+        /// </summary>
+        /// <param name="text">The title to fit.</param>
+        /// <returns>The ASCII font to draw the title in.</returns>
+        private static byte PickTitleFont(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return TITLE_FONT;
+
+            var fonts = Client.Game.UO.FileManager.Fonts;
+            int width = Settings.Size_Width_Hue;
+            int maxHeight = MeasureTitle(fonts, TITLE_FONT, "A", width) * TITLE_MAX_LINES;
+
+            if (MeasureTitle(fonts, TITLE_FONT, text, width) <= maxHeight)
+                return TITLE_FONT;
+
+            byte bestFont = TITLE_FONT;
+            int bestLineHeight = -1;
+            byte shortestFont = TITLE_FONT;
+            int shortestHeight = int.MaxValue;
+
+            foreach (byte font in _titleFallbackFonts)
+            {
+                if (font >= fonts.FontCount)
+                    continue;
+
+                int height = MeasureTitle(fonts, font, text, width);
+
+                if (height < shortestHeight)
+                {
+                    shortestHeight = height;
+                    shortestFont = font;
+                }
+
+                if (height > maxHeight)
+                    continue;
+
+                int lineHeight = MeasureTitle(fonts, font, "A", width);
+
+                if (lineHeight > bestLineHeight)
+                {
+                    bestLineHeight = lineHeight;
+                    bestFont = font;
+                }
+            }
+
+            return bestLineHeight >= 0 ? bestFont : shortestFont;
+        }
+
+        private static int MeasureTitle(ClassicUO.Assets.FontsLoader fonts, byte font, string text, int width) =>
+            fonts.GetHeightASCII(font, text, width, ClassicUO.Assets.TEXT_ALIGN_TYPE.TS_LEFT, 0);
 
         private void VirtueMenu_MouseDoubleClickEvent(object sender, MouseDoubleClickEventArgs args)
         {
