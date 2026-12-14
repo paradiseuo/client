@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/14/26
+* ***Change:*** A paperdoll title too long for its scroll is drawn in a smaller font instead of running past it
+
 ## 12/12/26
 * ***Fix:*** Text in gumps and other wrapped text no longer runs past the edge of its box. Spaces were counted narrower when wrapping lines than when drawing them
 
