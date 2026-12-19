@@ -1,4 +1,4 @@
-[![Build](https://github.com/paradiseuo/paradiseuo-client/actions/workflows/build-test.yml/badge.svg?branch=main)](https://github.com/paradiseuo/paradiseuo-client/actions/workflows/build-test.yml)
+[![Build](https://github.com/paradiseuo/client/actions/workflows/build-test.yml/badge.svg?branch=main)](https://github.com/paradiseuo/client/actions/workflows/build-test.yml)
 
 # ParadiseUO Client
 
@@ -6,19 +6,19 @@ The game client for ParadiseUO, a private Ultima Online shard. It is a fork of [
 
 ## Play
 
-Install and update the client through the [ParadiseUO Launcher](https://github.com/paradiseuo/paradiseuo-launcher/releases/latest). You will also need a legal copy of the Ultima Online data files.
+Install and update the client through the [ParadiseUO Launcher](https://github.com/paradiseuo/launcher/releases/latest). You will also need a legal copy of the Ultima Online data files.
 
 ## Releases
 
-Every merge to `main` is built for Windows, Linux, and macOS and published on the [Releases](https://github.com/paradiseuo/paradiseuo-client/releases) page, where the launcher picks it up.
+Every merge to `main` is built for Windows, Linux, and macOS and published on the [Releases](https://github.com/paradiseuo/client/releases) page, where the launcher picks it up.
 
 ## Building
 
 You need the .NET 10 SDK.
 
 ```
-git clone --recursive https://github.com/paradiseuo/paradiseuo-client.git
-cd paradiseuo-client
+git clone --recursive https://github.com/paradiseuo/client.git
+cd client
 dotnet build -c Release
 ```
 

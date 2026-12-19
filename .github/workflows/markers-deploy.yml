@@ -1,7 +1,7 @@
 name: Markers-Deploy
 
 # Ships a map markers change without rebuilding the client: downloads the current release zips,
-# swaps in the markers from paradiseuo-markers main, and republishes them under a new version.
+# swaps in the markers from the markers repo's main, and republishes them under a new version.
 # The version adds a fourth number to the release's own (v26.1212.62 becomes v26.1212.62.1, then .2),
 # so open launchers see a newer client. The next TUO-Deploy goes back to three numbers, which is newer still.
 # Run it by hand after merging a markers pull request. A change to the client itself still needs TUO-Deploy.
@@ -33,7 +33,7 @@ jobs:
       - name: Check out map markers
         uses: actions/checkout@v6
         with:
-          repository: paradiseuo/paradiseuo-markers
+          repository: paradiseuo/markers
           path: markers-src
 
       # Same rules as TUO-Deploy's "Bundle map markers" step; keep the two in step.
@@ -90,5 +90,5 @@ jobs:
             --notes "$(gh release view "$TAG_NAME" -R "$GITHUB_REPOSITORY" --json body --jq .body)
 
           # Map markers update ($VERSION)
-          Markers from paradiseuo-markers $MARKERS_SHA, repacked into v$OLD without rebuilding the client."
+          Markers from paradiseuo/markers $MARKERS_SHA, repacked into v$OLD without rebuilding the client."
           gh release upload "$TAG_NAME" -R "$GITHUB_REPOSITORY" --clobber zips/version.txt

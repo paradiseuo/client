@@ -7,7 +7,7 @@
     <RootNamespace>ClassicUO</RootNamespace>
     <AssemblyVersion>5.31.2</AssemblyVersion>
     <FileVersion>5.31.2</FileVersion>
-    <PackageProjectUrl>https://github.com/paradiseuo/paradiseuo-client</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/paradiseuo/client</PackageProjectUrl>
     <PublishAot>false</PublishAot>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Nullable>disable</Nullable>

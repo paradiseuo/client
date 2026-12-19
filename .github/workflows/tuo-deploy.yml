@@ -109,7 +109,7 @@ jobs:
       - name: Check out map markers
         uses: actions/checkout@v6
         with:
-          repository: paradiseuo/paradiseuo-markers
+          repository: paradiseuo/markers
           path: markers-src
 
       # Only the top-level .map files, ZoomLevels.txt, and MapIcons ship; subfolders such as Disabled are left out.
