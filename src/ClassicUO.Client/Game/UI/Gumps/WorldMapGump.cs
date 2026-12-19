@@ -73,8 +73,14 @@ public class WorldMapGump : ResizableGump
     private Point _center, _lastScroll, _scroll;
     private Point? _lastMousePosition = null;
 
-    /// <summary>World coordinate last right-clicked on the map; the target for EnhancedMap alerts.</summary>
-    private Point _lastAlertWorld;
+    /// <summary>
+    /// World coordinate last right-clicked on the map; the target for EnhancedMap alerts and for restoring the
+    /// nearest hidden marker.
+    /// </summary>
+    private Point _lastRightClickWorld;
+
+    /// <summary>The topmost marker the mouse was over when the map was last drawn, if any.</summary>
+    private WMapMarker _markerUnderMouse;
     private bool _flipMap = true;
     private bool _freeView;
     private List<string> _hiddenMarkerFiles;
@@ -355,7 +361,7 @@ public class WorldMapGump : ResizableGump
         _options["show_all_markers"] = new ContextMenuItemEntry(TazLang.Get("show_all_markers"), () => { _showMarkers = !_showMarkers; SaveSettings(); }, true, _showMarkers);
         _options["show_marker_names"] = new ContextMenuItemEntry(TazLang.Get("show_marker_names"), () => { _showMarkerNames = !_showMarkerNames; SaveSettings(); }, true, _showMarkerNames);
         _options["show_marker_icons"] = new ContextMenuItemEntry(TazLang.Get("show_marker_icons"), () => { _showMarkerIcons = !_showMarkerIcons; SaveSettings(); }, true, _showMarkerIcons);
-        _options["flip_map"] = new ContextMenuItemEntry(TazLang.Get("flip_map"), () =>
+        _options["flip_map"] = new ContextMenuItemEntry(TazLang.Get("map_tilt", "Tilt map"), () =>
         {
             _flipMap = !_flipMap; SaveSettings();
             if (_northIcon != null)
@@ -390,20 +396,6 @@ public class WorldMapGump : ResizableGump
 
         _options["free_view"] = new ContextMenuItemEntry(TazLang.Get("free_view"), () => { FreeView = !FreeView; }, true, FreeView);
 
-        for (int i = 0; i < MapLoader.MAPS_COUNT; i++)
-        {
-            int idx = i;
-
-            _options[$"free_view_map_{idx}"] = new ContextMenuItemEntry
-            (
-                string.Format(TazLang.Get("world_map_change_map0"), idx), () =>
-                {
-                    FreeView = true;
-                    ChangeMap(idx);
-                }
-            );
-        }
-
         _options["show_party_members"] = new ContextMenuItemEntry
         (
             TazLang.Get("show_party_members"),
@@ -417,7 +409,7 @@ public class WorldMapGump : ResizableGump
             true,
             _showPartyMembers
         );
-        _options["show_corpse"] = new ContextMenuItemEntry("Show my Corpse", () => { _showCorpse = !_showCorpse; SaveSettings(); }, true, _showCorpse);
+        _options["show_corpse"] = new ContextMenuItemEntry(TazLang.Get("map_show_my_corpse", "Show my corpse"), () => { _showCorpse = !_showCorpse; SaveSettings(); }, true, _showCorpse);
 
         _options["show_mobiles"] = new ContextMenuItemEntry(TazLang.Get("show_mobiles"), () => { _showMobiles = !_showMobiles; SaveSettings(); }, true, _showMobiles);
 
@@ -573,8 +565,8 @@ public class WorldMapGump : ResizableGump
         if (string.IsNullOrEmpty(name))
             name = World.Player?.Name ?? string.Empty;
 
-        manager.SendAlert(_lastAlertWorld.X, _lastAlertWorld.Y);
-        manager.AddLocalAlert(_lastAlertWorld.X, _lastAlertWorld.Y, name);
+        manager.SendAlert(_lastRightClickWorld.X, _lastRightClickWorld.Y);
+        manager.AddLocalAlert(_lastRightClickWorld.X, _lastRightClickWorld.Y, name);
         manager.LastAlertName = name;
     }
 
@@ -601,7 +593,7 @@ public class WorldMapGump : ResizableGump
     /// </summary>
     public void ClearGoToMarker() => _gotoMarker = null;
 
-    private void BuildContextMenuForZones(ContextMenuControl parent)
+    private ContextMenuItemEntry BuildZoneOptionsMenu()
     {
         var zoneOptions = new ContextMenuItemEntry(TazLang.Get("map_zone_options"));
 
@@ -650,7 +642,7 @@ public class WorldMapGump : ResizableGump
             }
         }
 
-        parent.Add(zoneOptions);
+        return zoneOptions;
     }
 
     public override void CloseWithRightClick()
@@ -672,6 +664,89 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
+        ContextMenu.Add(BuildMarkersMenu());
+        ContextMenu.Add(BuildInfoMenu());
+        ContextMenu.Add(BuildNavigationMenu());
+        ContextMenu.Add(BuildWebMapMenu());
+        ContextMenu.Add(BuildMapOptionsMenu());
+        ContextMenu.Add(_options["saveclose"]);
+    }
+
+    private ContextMenuItemEntry BuildMarkersMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_markers", "Markers"));
+
+        AddHiddenMarkerEntries(menu);
+        menu.Add(_options["add_marker_on_player"]);
+        menu.Add(BuildMarkerOptionsMenu());
+        menu.Add(_options["markers_manager"]);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildInfoMenu()
+    {
+        var namesHpBarEntry = new ContextMenuItemEntry(TazLang.Get("names_healthbars"));
+        namesHpBarEntry.Add(_options["show_your_name"]);
+        namesHpBarEntry.Add(_options["show_your_healthbar"]);
+        namesHpBarEntry.Add(_options["show_party_name"]);
+        namesHpBarEntry.Add(_options["show_party_healthbar"]);
+
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_info", "Info"));
+        menu.Add(namesHpBarEntry);
+        menu.Add(_options["show_party_members"]);
+        menu.Add(_options["show_corpse"]);
+        menu.Add(_options["show_mobiles"]);
+        menu.Add(_options["show_multis"]);
+        menu.Add(_options["show_coordinates"]);
+        menu.Add(_options["show_mouse_coordinates"]);
+        menu.Add(_options["show_resurrection_waypoints"]);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildNavigationMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_navigation", "Navigation"));
+        menu.Add(BuildFollowMenu());
+        menu.Add(_options["free_view"]);
+        menu.Add(_options["goto_location"]);
+        menu.Add(_options["pathfind_location"]);
+        menu.Add(_options["show_sextant_coordinates"]);
+        menu.Add(_options["sextant_base_coordinates"]);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildWebMapMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_web_map", "Web Map"));
+        menu.Add(_options["open_web_map"]);
+        menu.Add(_options["auto_start_web_map"]);
+        menu.Add(_options["enhanced_map"]);
+
+        if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
+            menu.Add(sendAlert);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildMapOptionsMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
+        menu.Add(BuildTtfFontMenu());
+        menu.Add(BuildFontStyleMenu());
+        menu.Add(_options["flip_map"]);
+        menu.Add(BuildZoneOptionsMenu());
+        menu.Add(BuildDoubleClickMenu());
+        menu.Add(_options["allow_positional_target"]);
+        menu.Add(_options["reset_map_cache"]);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildFollowMenu()
+    {
         var follow = new ContextMenuItemEntry(TazLang.Get("map_follow"));
         follow.Add(new ContextMenuItemEntry(TazLang.Get("map_yourself"), () => { following = World.Player; }, true));
         if (World.Party != null && World.Party.Leader != 0)
@@ -688,10 +763,14 @@ public class WorldMapGump : ResizableGump
                 }
             }
         }
-        ContextMenu.Add(follow);
 
+        return follow;
+    }
+
+    private ContextMenuItemEntry BuildFontStyleMenu()
+    {
         // Font style choice applies to both marker names and mobile/entity names, so it
-        // lives on the main context menu (not the marker submenu). Selecting a sprite-font
+        // lives under Options (not the marker submenu). Selecting a sprite-font
         // style also turns off any active TTF font.
         var markerFontEntry = new ContextMenuItemEntry(TazLang.Get("font_style"));
         markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 1), () => { SetFont(1); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 1));
@@ -700,10 +779,12 @@ public class WorldMapGump : ResizableGump
         markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 4), () => { SetFont(4); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 4));
         markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 5), () => { SetFont(5); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 5));
         markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 6), () => { SetFont(6); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 6));
-        ContextMenu.Add(markerFontEntry);
 
-        ContextMenu.Add(BuildTtfFontMenu());
+        return markerFontEntry;
+    }
 
+    private ContextMenuItemEntry BuildMarkerOptionsMenu()
+    {
         var markersEntry = new ContextMenuItemEntry(TazLang.Get("map_marker_options"));
         markersEntry.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), LoadMarkers));
         markersEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_import_map_file", "Import Map File"), ImportMapFile));
@@ -752,24 +833,11 @@ public class WorldMapGump : ResizableGump
             markersEntry.Add(new ContextMenuItemEntry(TazLang.Get("no_map_files")));
         }
 
+        return markersEntry;
+    }
 
-        ContextMenu.Add(markersEntry);
-
-        BuildContextMenuForZones(ContextMenu);
-
-        var namesHpBarEntry = new ContextMenuItemEntry(TazLang.Get("names_healthbars"));
-        namesHpBarEntry.Add(_options["show_your_name"]);
-        namesHpBarEntry.Add(_options["show_your_healthbar"]);
-        namesHpBarEntry.Add(_options["show_party_name"]);
-        namesHpBarEntry.Add(_options["show_party_healthbar"]);
-
-        ContextMenu.Add(namesHpBarEntry);
-
-        ContextMenu.Add("", null);
-        ContextMenu.Add(_options["goto_location"]);
-        ContextMenu.Add(_options["pathfind_location"]);
-        ContextMenu.Add(_options["flip_map"]);
-
+    private ContextMenuItemEntry BuildDoubleClickMenu()
+    {
         var doubleClickEntry = new ContextMenuItemEntry(TazLang.Get("map_doubleclick_action", "Double click action"));
         doubleClickEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_doubleclick_toggle_lock", "Toggle lock state"),
             () => { SetDoubleClickAction(WorldMapDoubleClickAction.ToggleLock); }, true,
@@ -777,42 +845,100 @@ public class WorldMapGump : ResizableGump
         doubleClickEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_doubleclick_toggle_fullscreen", "Toggle fullscreen"),
             () => { SetDoubleClickAction(WorldMapDoubleClickAction.ToggleFullscreen); }, true,
             _doubleClickAction == WorldMapDoubleClickAction.ToggleFullscreen));
-        ContextMenu.Add(doubleClickEntry);
 
-        var freeView = new ContextMenuItemEntry(TazLang.Get("free_view"));
-        freeView.Add(_options["free_view"]);
-
-        for (int i = 0; i < MapLoader.MAPS_COUNT; i++)
-            freeView.Add(_options[$"free_view_map_{i}"]);
-
-        ContextMenu.Add(freeView);
-
-        ContextMenu.Add("", null);
-        ContextMenu.Add(_options["show_party_members"]);
-        ContextMenu.Add(_options["show_corpse"]);
-        ContextMenu.Add(_options["show_mobiles"]);
-        ContextMenu.Add(_options["show_multis"]);
-        ContextMenu.Add(_options["show_coordinates"]);
-        ContextMenu.Add(_options["show_resurrection_waypoints"]);
-        ContextMenu.Add(_options["show_sextant_coordinates"]);
-        ContextMenu.Add(_options["sextant_base_coordinates"]);
-        ContextMenu.Add(_options["show_mouse_coordinates"]);
-        ContextMenu.Add(_options["allow_positional_target"]);
-        ContextMenu.Add("", null);
-        ContextMenu.Add(_options["markers_manager"]);
-        ContextMenu.Add(_options["add_marker_on_player"]);
-        ContextMenu.Add("", null);
-        ContextMenu.Add(_options["open_web_map"]);
-        ContextMenu.Add(_options["auto_start_web_map"]);
-        ContextMenu.Add(_options["enhanced_map"]);
-
-        if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
-            ContextMenu.Add(sendAlert);
-
-        ContextMenu.Add(_options["reset_map_cache"]);
-        ContextMenu.Add(_options["saveclose"]);
+        return doubleClickEntry;
     }
 
+    #region Hidden markers
+
+    /// <summary>Adds the entries for hiding and restoring single markers, leaving out those with nothing to act on.</summary>
+    /// <param name="menu">The menu to add to.</param>
+    private void AddHiddenMarkerEntries(ContextMenuItemEntry menu)
+    {
+        WMapMarker marker = _markerUnderMouse;
+        WMapMarkerFile markerFile = marker == null ? null : _markerFiles.Find(file => file.Markers.Contains(marker));
+
+        if (markerFile != null)
+        {
+            menu.Add(new ContextMenuItemEntry(
+                string.Format(TazLang.Get("map_hide_marker", "Hide marker: {0}"), DescribeMarker(marker)),
+                () => HideMarker(markerFile, marker)
+            ));
+        }
+
+        if (HiddenMarkers.FindNearest(_markerFiles, _map.Index, 0, 0, out _) != null)
+        {
+            menu.Add(new ContextMenuItemEntry(
+                TazLang.Get("map_restore_nearest_marker", "Restore nearest hidden marker"),
+                RestoreNearestMarker
+            ));
+        }
+
+        if (_markerFiles.Exists(file => file.Markers.Exists(other => other.Hidden)))
+        {
+            menu.Add(new ContextMenuItemEntry(
+                TazLang.Get("map_restore_all_markers", "Restore all hidden markers"),
+                RestoreAllMarkers
+            ));
+        }
+    }
+
+    private static void HideMarker(WMapMarkerFile file, WMapMarker marker)
+    {
+        List<HiddenMapMarker> entries = GetHiddenMarkers();
+        HiddenMarkers.Hide(entries, file, marker);
+        SaveHiddenMarkers(entries);
+    }
+
+    private void RestoreNearestMarker()
+    {
+        WMapMarker marker = HiddenMarkers.FindNearest(
+            _markerFiles,
+            _map.Index,
+            _lastRightClickWorld.X,
+            _lastRightClickWorld.Y,
+            out WMapMarkerFile file
+        );
+
+        if (marker == null)
+            return;
+
+        List<HiddenMapMarker> entries = GetHiddenMarkers();
+        HiddenMarkers.Restore(entries, file, marker);
+        SaveHiddenMarkers(entries);
+
+        string message = string.Format(TazLang.Get("map_restored_marker", "Restored {0} to the world map."), DescribeMarker(marker));
+
+        if (file.Hidden || !_showMarkers)
+        {
+            message += " " + string.Format(
+                TazLang.Get("map_restored_marker_group_off", "It won't show until '{0}' is turned on in Map Marker Options."),
+                _showMarkers ? file.Name : TazLang.Get("show_all_markers")
+            );
+        }
+
+        GameActions.Print(World, message, 0x2A);
+    }
+
+    private void RestoreAllMarkers()
+    {
+        List<HiddenMapMarker> entries = GetHiddenMarkers();
+        HiddenMarkers.RestoreAll(entries, _markerFiles);
+        SaveHiddenMarkers(entries);
+    }
+
+    /// <summary>The marker's name, or its position when it has none.</summary>
+    private static string DescribeMarker(WMapMarker marker) =>
+        string.IsNullOrWhiteSpace(marker.Name) ? $"{marker.X}, {marker.Y}" : marker.Name;
+
+    /// <summary>Copies the player's hidden markers, so that saving the edited copy counts as a profile change.</summary>
+    private static List<HiddenMapMarker> GetHiddenMarkers() =>
+        new(ProfileManager.CurrentProfile?.WorldMapHiddenMarkers ?? []);
+
+    private static void SaveHiddenMarkers(List<HiddenMapMarker> entries) =>
+        ProfileManager.CurrentProfile?.WorldMapHiddenMarkers = entries;
+
+    #endregion
 
     #region Update
 
@@ -1245,6 +1371,9 @@ public class WorldMapGump : ResizableGump
         public string MarkerIconName { get; set; }
         public int ZoomIndex { get; set; }
         public string ColorName { get; set; }
+
+        /// <summary>Whether the player has hidden this marker by itself.</summary>
+        public bool Hidden { get; set; }
     }
 
     public class WMapMarkerFile
@@ -1972,6 +2101,7 @@ public class WorldMapGump : ResizableGump
         _markerFiles.Clear();
 
         MarkerZoomRules zoomRules = MarkerZoomRules.Load(BundledMarkers.FolderPath);
+        List<HiddenMapMarker> hiddenMarkers = GetHiddenMarkers();
 
         foreach (string mapFile in mapFiles)
         {
@@ -1983,6 +2113,7 @@ public class WorldMapGump : ResizableGump
             if (IsBundledMarkerFile(mapFile))
                 ApplyBundledZoom(markerFile, zoomRules);
 
+            HiddenMarkers.Apply(hiddenMarkers, markerFile);
             _markerFiles.Add(markerFile);
         }
 
@@ -2332,7 +2463,12 @@ public class WorldMapGump : ResizableGump
     internal static void ReloadUserMarkers()
     {
         WMapMarkerFile userFile = _markerFiles.FirstOrDefault(f => f.Name == USER_MARKERS_FILE);
-        userFile?.Markers = LoadUserMarkers();
+
+        if (userFile == null)
+            return;
+
+        userFile.Markers = LoadUserMarkers();
+        HiddenMarkers.Apply(GetHiddenMarkers(), userFile);
     }
 
     /// <summary>
@@ -2766,6 +2902,8 @@ public class WorldMapGump : ResizableGump
             }
         }
 
+        _markerUnderMouse = null;
+
         if (_showMarkers && _mapMarkersLoaded)
         {
             WMapMarker lastMarker = null;
@@ -2779,6 +2917,9 @@ public class WorldMapGump : ResizableGump
 
                 foreach (WMapMarker marker in file.Markers)
                 {
+                    if (marker.Hidden)
+                        continue;
+
                     if (DrawMarker
                     (
                         batcher,
@@ -3352,7 +3493,7 @@ public class WorldMapGump : ResizableGump
         }
 
         bool showMarkerName = _showMarkerNames && !string.IsNullOrEmpty(marker.Name);
-        bool drawSingleName = false;
+        bool isUnderMouse;
 
         if (zoomGated || !_showMarkerIcons || marker.MarkerIcon == null)
         {
@@ -3369,36 +3510,31 @@ public class WorldMapGump : ResizableGump
                 hueVector
             );
 
-            if (Mouse.Position.X >= rot.X - DOT_SIZE && Mouse.Position.X <= rot.X + DOT_SIZE_HALF &&
-                Mouse.Position.Y >= rot.Y - DOT_SIZE && Mouse.Position.Y <= rot.Y + DOT_SIZE_HALF)
-            {
-                drawSingleName = true;
-            }
+            isUnderMouse = Mouse.Position.X >= rot.X - DOT_SIZE && Mouse.Position.X <= rot.X + DOT_SIZE_HALF &&
+                           Mouse.Position.Y >= rot.Y - DOT_SIZE && Mouse.Position.Y <= rot.Y + DOT_SIZE_HALF;
         }
         else
         {
             batcher.Draw(marker.MarkerIcon, new Vector2(rot.X - (marker.MarkerIcon.Width >> 1), rot.Y - (marker.MarkerIcon.Height >> 1)), hueVector);
 
-            if (!showMarkerName)
-            {
-                if (Mouse.Position.X >= rot.X - (marker.MarkerIcon.Width >> 1) &&
-                    Mouse.Position.X <= rot.X + (marker.MarkerIcon.Width >> 1) &&
-                    Mouse.Position.Y >= rot.Y - (marker.MarkerIcon.Height >> 1) &&
-                    Mouse.Position.Y <= rot.Y + (marker.MarkerIcon.Height >> 1))
-                {
-                    drawSingleName = true;
-                }
-            }
+            isUnderMouse = Mouse.Position.X >= rot.X - (marker.MarkerIcon.Width >> 1) &&
+                           Mouse.Position.X <= rot.X + (marker.MarkerIcon.Width >> 1) &&
+                           Mouse.Position.Y >= rot.Y - (marker.MarkerIcon.Height >> 1) &&
+                           Mouse.Position.Y <= rot.Y + (marker.MarkerIcon.Height >> 1);
         }
+
+        // The go-to marker belongs to no file, so it can't be hidden and must not block the marker beneath it.
+        if (isUnderMouse && marker != _gotoMarker)
+            _markerUnderMouse = marker;
 
         if (showMarkerName)
         {
             DrawMarkerString(batcher, marker, x, y, width, height);
 
-            drawSingleName = false;
+            return false;
         }
 
-        return drawSingleName;
+        return isUnderMouse;
     }
 
     private void DrawMarkerString(UltimaBatcher2D batcher, WMapMarker marker, int x, int y, int width, int height)
@@ -4166,8 +4302,8 @@ public class WorldMapGump : ResizableGump
         if (button == MouseButtonType.Right && !Keyboard.Alt && !Keyboard.Shift && !Keyboard.Ctrl)
         {
             // Right-click opens the context menu (base shows it). Remember the clicked map
-            // location for EnhancedMap alerts and rebuild so the menu reflects current state.
-            CanvasToWorld(x, y, out _lastAlertWorld.X, out _lastAlertWorld.Y);
+            // location for the menu's entries and rebuild so the menu reflects current state.
+            CanvasToWorld(x, y, out _lastRightClickWorld.X, out _lastRightClickWorld.Y);
             BuildContextMenu();
         }
 

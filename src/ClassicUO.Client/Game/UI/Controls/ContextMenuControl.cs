@@ -725,6 +725,15 @@ namespace ClassicUO.Game.UI.Controls
                         return;
                     }
 
+                    if (_subMenu != null && _entry.Action == null)
+                    {
+                        // The entry only opens a submenu, so clicking it must not close the whole menu.
+                        Mouse.CancelDoubleClick = true;
+                        Mouse.LastLeftButtonClickTime = 0;
+                        base.OnMouseUp(x, y, button);
+                        return;
+                    }
+
                     _entry.Action?.Invoke();
 
                     RootParent?.Dispose();

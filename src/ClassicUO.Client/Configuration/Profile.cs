@@ -466,6 +466,8 @@ namespace ClassicUO.Configuration
         public bool WorldMapShowMarkersNames { get; set => SetProperty(ref field, value); } = false;
         public bool WorldMapShowMultis { get; set => SetProperty(ref field, value); } = true;
         public string WorldMapHiddenMarkerFiles { get; set => SetProperty(ref field, value); } = string.Empty;
+        /// <summary>World map markers hidden one at a time, as opposed to whole marker files.</summary>
+        public List<HiddenMapMarker> WorldMapHiddenMarkers { get; set => SetProperty(ref field, value); } = new();
         public string WorldMapHiddenZoneFiles { get; set => SetProperty(ref field, value); } = string.Empty;
         public bool WorldMapShowGridIfZoomed { get; set => SetProperty(ref field, value); } = false;
         public bool WorldMapAllowPositionalTarget { get; set => SetProperty(ref field, value); } = true;
