@@ -274,6 +274,7 @@ public class WorldMapGump : ResizableGump
         _showMarkers = ProfileManager.CurrentProfile.WorldMapShowMarkers;
         _showMultis = ProfileManager.CurrentProfile.WorldMapShowMultis;
         _showMarkerNames = ProfileManager.CurrentProfile.WorldMapShowMarkersNames;
+        _showMarkerIcons = ProfileManager.CurrentProfile.WorldMapShowMarkerIcons;
 
 
         _hiddenMarkerFiles = string.IsNullOrEmpty(ProfileManager.CurrentProfile.WorldMapHiddenMarkerFiles) ? new List<string>() : ProfileManager.CurrentProfile.WorldMapHiddenMarkerFiles.Split(',').ToList();
@@ -318,6 +319,7 @@ public class WorldMapGump : ResizableGump
         ProfileManager.CurrentProfile.WorldMapShowMarkers = _showMarkers;
         ProfileManager.CurrentProfile.WorldMapShowMultis = _showMultis;
         ProfileManager.CurrentProfile.WorldMapShowMarkersNames = _showMarkerNames;
+        ProfileManager.CurrentProfile.WorldMapShowMarkerIcons = _showMarkerIcons;
 
         ProfileManager.CurrentProfile.WorldMapHiddenMarkerFiles = string.Join(",", _hiddenMarkerFiles);
         ProfileManager.CurrentProfile.WorldMapHiddenZoneFiles = string.Join(",", _hiddenZoneFiles);
@@ -664,6 +666,7 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
+        AddHideMarkerEntry();
         ContextMenu.Add(BuildMarkersMenu());
         ContextMenu.Add(BuildInfoMenu());
         ContextMenu.Add(BuildNavigationMenu());
@@ -676,7 +679,7 @@ public class WorldMapGump : ResizableGump
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_markers", "Markers"));
 
-        AddHiddenMarkerEntries(menu);
+        AddRestoreMarkerEntries(menu);
         menu.Add(_options["add_marker_on_player"]);
         menu.Add(BuildMarkerOptionsMenu());
         menu.Add(_options["markers_manager"]);
@@ -686,14 +689,11 @@ public class WorldMapGump : ResizableGump
 
     private ContextMenuItemEntry BuildInfoMenu()
     {
-        var namesHpBarEntry = new ContextMenuItemEntry(TazLang.Get("names_healthbars"));
-        namesHpBarEntry.Add(_options["show_your_name"]);
-        namesHpBarEntry.Add(_options["show_your_healthbar"]);
-        namesHpBarEntry.Add(_options["show_party_name"]);
-        namesHpBarEntry.Add(_options["show_party_healthbar"]);
-
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_info", "Info"));
-        menu.Add(namesHpBarEntry);
+        menu.Add(_options["show_your_name"]);
+        menu.Add(_options["show_your_healthbar"]);
+        menu.Add(_options["show_party_name"]);
+        menu.Add(_options["show_party_healthbar"]);
         menu.Add(_options["show_party_members"]);
         menu.Add(_options["show_corpse"]);
         menu.Add(_options["show_mobiles"]);
@@ -708,7 +708,7 @@ public class WorldMapGump : ResizableGump
     private ContextMenuItemEntry BuildNavigationMenu()
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_navigation", "Navigation"));
-        menu.Add(BuildFollowMenu());
+        AddFollowEntries(menu);
         menu.Add(_options["free_view"]);
         menu.Add(_options["goto_location"]);
         menu.Add(_options["pathfind_location"]);
@@ -735,7 +735,6 @@ public class WorldMapGump : ResizableGump
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
         menu.Add(BuildTtfFontMenu());
-        menu.Add(BuildFontStyleMenu());
         menu.Add(_options["flip_map"]);
         menu.Add(BuildZoneOptionsMenu());
         menu.Add(BuildDoubleClickMenu());
@@ -745,42 +744,36 @@ public class WorldMapGump : ResizableGump
         return menu;
     }
 
-    private ContextMenuItemEntry BuildFollowMenu()
+    /// <summary>
+    /// Adds an entry to center the map on each party member in sight, and one to go back to the player while the map
+    /// is centered on someone else.
+    /// </summary>
+    /// <param name="menu">The menu to add to.</param>
+    private void AddFollowEntries(ContextMenuItemEntry menu)
     {
-        var follow = new ContextMenuItemEntry(TazLang.Get("map_follow"));
-        follow.Add(new ContextMenuItemEntry(TazLang.Get("map_yourself"), () => { following = World.Player; }, true));
-        if (World.Party != null && World.Party.Leader != 0)
+        if (following != null && following != World.Player)
+            menu.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
+
+        if (World.Party == null || World.Party.Leader == 0)
+            return;
+
+        foreach (PartyMember member in World.Party.Members)
         {
-            foreach (PartyMember e in World.Party.Members)
-            {
-                if (e != null && SerialHelper.IsValid(e.Serial))
-                {
-                    Mobile mob = World.Mobiles.Get(e.Serial);
-                    if (mob != null && mob.Serial != World.Player.Serial)
-                    {
-                        follow.Add(new ContextMenuItemEntry(e.Name, () => { following = mob; }, true));
-                    }
-                }
-            }
+            if (member == null || !SerialHelper.IsValid(member.Serial))
+                continue;
+
+            Mobile mobile = World.Mobiles.Get(member.Serial);
+
+            if (mobile == null || mobile == World.Player)
+                continue;
+
+            menu.Add(new ContextMenuItemEntry(
+                string.Format(TazLang.Get("map_follow_name", "Follow {0}"), member.Name),
+                () => following = mobile,
+                true,
+                following == mobile
+            ));
         }
-
-        return follow;
-    }
-
-    private ContextMenuItemEntry BuildFontStyleMenu()
-    {
-        // Font style choice applies to both marker names and mobile/entity names, so it
-        // lives under Options (not the marker submenu). Selecting a sprite-font
-        // style also turns off any active TTF font.
-        var markerFontEntry = new ContextMenuItemEntry(TazLang.Get("font_style"));
-        markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 1), () => { SetFont(1); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 1));
-        markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 2), () => { SetFont(2); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 2));
-        markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 3), () => { SetFont(3); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 3));
-        markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 4), () => { SetFont(4); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 4));
-        markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 5), () => { SetFont(5); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 5));
-        markerFontEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("style0"), 6), () => { SetFont(6); SaveSettings(); }, true, !UseTtfFont && _markerFontIndex == 6));
-
-        return markerFontEntry;
     }
 
     private ContextMenuItemEntry BuildMarkerOptionsMenu()
@@ -851,21 +844,25 @@ public class WorldMapGump : ResizableGump
 
     #region Hidden markers
 
-    /// <summary>Adds the entries for hiding and restoring single markers, leaving out those with nothing to act on.</summary>
-    /// <param name="menu">The menu to add to.</param>
-    private void AddHiddenMarkerEntries(ContextMenuItemEntry menu)
+    /// <summary>Puts an entry for hiding the right-clicked marker at the top of the menu, when there is one.</summary>
+    private void AddHideMarkerEntry()
     {
         WMapMarker marker = _markerUnderMouse;
         WMapMarkerFile markerFile = marker == null ? null : _markerFiles.Find(file => file.Markers.Contains(marker));
 
-        if (markerFile != null)
-        {
-            menu.Add(new ContextMenuItemEntry(
-                string.Format(TazLang.Get("map_hide_marker", "Hide marker: {0}"), DescribeMarker(marker)),
-                () => HideMarker(markerFile, marker)
-            ));
-        }
+        if (markerFile == null)
+            return;
 
+        ContextMenu.Add(new ContextMenuItemEntry(
+            string.Format(TazLang.Get("map_hide_marker", "Hide marker: {0}"), DescribeMarker(marker)),
+            () => HideMarker(markerFile, marker)
+        ));
+    }
+
+    /// <summary>Adds the entries for restoring hidden markers, leaving out those with nothing to act on.</summary>
+    /// <param name="menu">The menu to add to.</param>
+    private void AddRestoreMarkerEntries(ContextMenuItemEntry menu)
+    {
         if (HiddenMarkers.FindNearest(_markerFiles, _map.Index, 0, 0, out _) != null)
         {
             menu.Add(new ContextMenuItemEntry(
@@ -1245,9 +1242,6 @@ public class WorldMapGump : ResizableGump
         ttfEntry.Add(sizeEntry);
 
         ttfEntry.Add(new ContextMenuItemEntry(""));
-
-        // Turns TTF rendering off and returns to the sprite-font styles.
-        ttfEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_ttf_font_none", "None (use font style)"), () => SetTtfFont(string.Empty), true, !UseTtfFont));
 
         (string[] fontNames, _) = TrueTypeLoader.Instance.GetSortedFontNames();
 
