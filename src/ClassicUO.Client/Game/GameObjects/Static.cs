@@ -76,7 +76,7 @@ namespace ClassicUO.Game.GameObjects
         public override void UpdateGraphicBySeason()
         {
             SetGraphic(SeasonManager.GetSeasonGraphic(World.Season, OriginalGraphic));
-            AllowedToDraw = CanBeDrawn(World, Graphic);
+            AllowedToDraw = CanBeDrawn(World, Graphic) && HasArt(Graphic);
             IsVegetation = StaticFilters.IsVegetation(Graphic);
         }
 
@@ -90,5 +90,13 @@ namespace ClassicUO.Game.GameObjects
             base.Destroy();
             //_pool.ReturnOne(this);
         }
+
+        /// <summary>
+        /// Map scenery is baked into the map files, so nobody can delete a piece whose art is missing.
+        /// Hiding it here beats drawing the "UNUSED" placeholder. Items keep the placeholder, so staff
+        /// can still find and fix those.
+        /// </summary>
+        private static bool HasArt(ushort graphic) =>
+            Client.Game == null || Client.Game.UO.FileManager.Arts.HasStaticArt(graphic);
     }
 }

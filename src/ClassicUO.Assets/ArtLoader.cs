@@ -43,6 +43,21 @@ namespace ClassicUO.Assets
 
         public UOFile File => _file;
 
+        /// <summary>
+        /// Whether a static graphic has any art: an external image, the shard's own, or the archive's.
+        /// Only looks at what was indexed at load, so it is cheap and safe on the async chunk worker.
+        /// </summary>
+        /// <param name="graphic">Static graphic, without the 0x4000 offset the archive adds.</param>
+        /// <returns>False when drawing the graphic would fall back to the "UNUSED" placeholder.</returns>
+        public bool HasStaticArt(ushort graphic)
+        {
+            int artIndex = graphic + MAX_LAND_DATA_INDEX_COUNT;
+
+            return _ourStatics.ContainsKey(graphic)
+                || ExternalImageLoader.Instance.HasArt((uint)artIndex)
+                || _file.GetValidRefEntry(artIndex).Length > 0;
+        }
+
 
         public override void Load()
         {

@@ -137,6 +137,13 @@ namespace ClassicUO.Assets
         }
 
         /// <summary>
+        /// Whether an external override exists for a static or land art graphic, without loading it.
+        /// </summary>
+        /// <param name="graphic">Art index: the graphic for land, or graphic + 0x4000 for a static.</param>
+        /// <returns>True when <see cref="LoadArtTexture"/> has a file to load.</returns>
+        public bool HasArt(uint graphic) => art_availableFilePaths.ContainsKey(graphic);
+
+        /// <summary>
         /// Loads an external override for a static or land art graphic.
         /// </summary>
         /// <remarks>
