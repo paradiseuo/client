@@ -957,7 +957,7 @@ namespace ClassicUO.LegionScripting
                     try
                     {
                         var client = new System.Net.WebClient();
-                        string api = client.DownloadString(new Uri("https://raw.githubusercontent.com/paradiseuo/paradiseuo-client/refs/heads/main/src/ClassicUO.Client/LegionScripting/docs/API.py"));
+                        string api = client.DownloadString(new Uri("https://raw.githubusercontent.com/paradiseuo/client/refs/heads/main/src/ClassicUO.Client/LegionScripting/docs/API.py"));
                         File.WriteAllText(Path.Combine(CUOEnviroment.ExecutablePath, "LegionScripts", "API.py"), api);
                         MainThreadQueue.EnqueueAction(() => { GameActions.Print(_world, "Updated API!"); });
                     }
