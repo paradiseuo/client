@@ -41,6 +41,12 @@ namespace ClassicUO.Game.GameObjects
 
         public static Land Create(World world, ushort graphic)
         {
+            if (graphic == Constants.UNUSED_GRASS_LAND_GRAPHIC)
+            {
+                // Swapped before the season lookup, so the tile follows the seasons like other grass.
+                graphic = Constants.GRASS_LAND_GRAPHIC;
+            }
+
             var land = new Land(world); // _pool.GetOne();
             land.AlphaHue = 0xFF;
             land.OriginalGraphic = graphic;

@@ -3,7 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/19/26
-* ***Fix:*** Map scenery with no art in the client's files is hidden instead of showing as a purple "UNUSED" tile
+* ***Fix:*** Land tile 0x7F, a grass tile whose art is the purple "UNUSED" placeholder, is drawn as normal grass
+* ***Fix:*** Map scenery with no art in the client's files is hidden instead of showing a placeholder
 
 ## 12/14/26
 * ***Change:*** A paperdoll title too long for its scroll is drawn in a smaller font instead of running past it

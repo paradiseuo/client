@@ -63,6 +63,13 @@ namespace ClassicUO.Game
         public const ushort FIELD_REPLACE_GRAPHIC = 0x1826;
         public const ushort TREE_REPLACE_GRAPHIC = 0x0E59;
 
+        /// <summary>
+        /// Land tile that tiledata calls "grass" but whose art is the purple "UNUSED" placeholder.
+        /// Where the map uses it, it is drawn as <see cref="GRASS_LAND_GRAPHIC"/> instead.
+        /// </summary>
+        public const ushort UNUSED_GRASS_LAND_GRAPHIC = 0x007F;
+        public const ushort GRASS_LAND_GRAPHIC = 0x0003;
+
         public const int MIN_CIRCLE_OF_TRANSPARENCY_RADIUS = 50;
         public const int MAX_CIRCLE_OF_TRANSPARENCY_RADIUS = 1000;
 
