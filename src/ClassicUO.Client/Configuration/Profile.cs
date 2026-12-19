@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
+using ClassicUO.Assets;
 using ClassicUO.Common.Enums;
 using ClassicUO.Configuration.Json;
 using ClassicUO.Game;
@@ -442,7 +443,7 @@ namespace ClassicUO.Configuration
         public int WorldMapWidth { get; set => SetProperty(ref field, value); } = 400;
         public int WorldMapHeight { get; set => SetProperty(ref field, value); } = 400;
         public int WorldMapFont { get; set => SetProperty(ref field, value); } = 3;
-        public string WorldMapTtfFont { get; set => SetProperty(ref field, value); } = string.Empty;
+        public string WorldMapTtfFont { get; set => SetProperty(ref field, value); } = EmbeddedFontNames.AVADONIAN;
         public int WorldMapTtfFontSize { get; set => SetProperty(ref field, value); } = 20;
         public bool WorldMapFlipMap { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapTopMost { get; set => SetProperty(ref field, value); }
@@ -464,6 +465,7 @@ namespace ClassicUO.Configuration
         public bool WorldMapShowGroupBar { get; set => SetProperty(ref field, value); } = false;
         public bool WorldMapShowMarkers { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapShowMarkersNames { get; set => SetProperty(ref field, value); } = false;
+        public bool WorldMapShowMarkerIcons { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapShowMultis { get; set => SetProperty(ref field, value); } = true;
         public string WorldMapHiddenMarkerFiles { get; set => SetProperty(ref field, value); } = string.Empty;
         /// <summary>World map markers hidden one at a time, as opposed to whole marker files.</summary>

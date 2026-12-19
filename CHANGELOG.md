@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/19/26
+* ***Change:*** "Hide marker" is at the top of the world map's right-click menu. The name and healthbar options and Follow are no longer in submenus of their own, and Font Style and the "None" font are removed
+* ***Change:*** The world map uses the Avadonian font by default for new characters
+* ***Fix:*** The world map's "Show marker icons" is saved
 * ***New:*** Right-click a marker on the world map to hide it. Hidden markers are saved per character, stay hidden when the marker moves, and come back from the Markers menu, nearest to the click or all at once
 * ***Change:*** The world map's right-click menu is sorted into Markers, Info, Navigation, Web Map, and Options. Flip map is now Tilt map, and Free view is a single toggle without the list of maps
 * ***Change:*** Clicking a menu entry that only opens a submenu no longer closes the menu
