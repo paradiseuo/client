@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/19/26
+* ***New:*** Right-click a marker on the world map to hide it. Hidden markers are saved per character, stay hidden when the marker moves, and come back from the Markers menu, nearest to the click or all at once
+* ***Change:*** The world map's right-click menu is sorted into Markers, Info, Navigation, Web Map, and Options. Flip map is now Tilt map, and Free view is a single toggle without the list of maps
+* ***Change:*** Clicking a menu entry that only opens a submenu no longer closes the menu
 * ***Fix:*** Land tile 0x7F, a grass tile whose art is the purple "UNUSED" placeholder, is drawn as normal grass
 * ***Fix:*** Map scenery with no art in the client's files is hidden instead of showing a placeholder
 
