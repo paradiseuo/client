@@ -666,6 +666,8 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
+        ContextMenu.Add(_options["free_view"]);
+        ContextMenu.Add(_options["flip_map"]);
         AddHideMarkerEntry();
         ContextMenu.Add(BuildMarkersMenu());
         ContextMenu.Add(BuildInfoMenu());
@@ -681,6 +683,11 @@ public class WorldMapGump : ResizableGump
 
         AddRestoreMarkerEntries(menu);
         menu.Add(_options["add_marker_on_player"]);
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), LoadMarkers));
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_import_map_file", "Import Map File"), ImportMapFile));
+        menu.Add(_options["show_all_markers"]);
+        menu.Add(_options["show_marker_names"]);
+        menu.Add(_options["show_marker_icons"]);
         menu.Add(BuildMarkerOptionsMenu());
         menu.Add(_options["markers_manager"]);
 
@@ -709,7 +716,6 @@ public class WorldMapGump : ResizableGump
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_navigation", "Navigation"));
         AddFollowEntries(menu);
-        menu.Add(_options["free_view"]);
         menu.Add(_options["goto_location"]);
         menu.Add(_options["pathfind_location"]);
         menu.Add(_options["show_sextant_coordinates"]);
@@ -735,7 +741,6 @@ public class WorldMapGump : ResizableGump
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
         menu.Add(BuildTtfFontMenu());
-        menu.Add(_options["flip_map"]);
         menu.Add(BuildZoneOptionsMenu());
         menu.Add(BuildDoubleClickMenu());
         menu.Add(_options["allow_positional_target"]);
@@ -779,14 +784,6 @@ public class WorldMapGump : ResizableGump
     private ContextMenuItemEntry BuildMarkerOptionsMenu()
     {
         var markersEntry = new ContextMenuItemEntry(TazLang.Get("map_marker_options"));
-        markersEntry.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), LoadMarkers));
-        markersEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_import_map_file", "Import Map File"), ImportMapFile));
-
-        markersEntry.Add(_options["show_all_markers"]);
-        markersEntry.Add(new ContextMenuItemEntry(""));
-        markersEntry.Add(_options["show_marker_names"]);
-        markersEntry.Add(_options["show_marker_icons"]);
-        markersEntry.Add(new ContextMenuItemEntry(""));
 
         if (_markerFiles.Count > 0)
         {
@@ -909,7 +906,7 @@ public class WorldMapGump : ResizableGump
         if (file.Hidden || !_showMarkers)
         {
             message += " " + string.Format(
-                TazLang.Get("map_restored_marker_group_off", "It won't show until '{0}' is turned on in Map Marker Options."),
+                TazLang.Get("map_restored_marker_group_off", "It won't show until '{0}' is turned on in Toggle Markers."),
                 _showMarkers ? file.Name : TazLang.Get("show_all_markers")
             );
         }
