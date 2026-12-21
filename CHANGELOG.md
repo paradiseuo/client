@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/21/26
+* ***Change:*** Free view and Tilt map are at the top of the world map's right-click menu. Reload markers, Import Map File, and the three marker toggles moved up into Markers, and Map Marker Options is renamed Toggle Markers
+
 ## 12/19/26
 * ***Change:*** "Hide marker" is at the top of the world map's right-click menu. The name and healthbar options and Follow are no longer in submenus of their own, and Font Style and the "None" font are removed
 * ***Change:*** The world map uses the Avadonian font by default for new characters
