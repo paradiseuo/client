@@ -903,11 +903,19 @@ public class WorldMapGump : ResizableGump
 
         string message = string.Format(TazLang.Get("map_restored_marker", "Restored {0} to the world map."), DescribeMarker(marker));
 
-        if (file.Hidden || !_showMarkers)
+        // "Show all markers" sits in Markers itself; each group's toggle is in its Toggle Markers submenu.
+        if (!_showMarkers)
+        {
+            message += " " + string.Format(
+                TazLang.Get("map_restored_marker_all_off", "It won't show until '{0}' is turned on in Markers."),
+                TazLang.Get("show_all_markers")
+            );
+        }
+        else if (file.Hidden)
         {
             message += " " + string.Format(
                 TazLang.Get("map_restored_marker_group_off", "It won't show until '{0}' is turned on in Toggle Markers."),
-                _showMarkers ? file.Name : TazLang.Get("show_all_markers")
+                file.Name
             );
         }
 
