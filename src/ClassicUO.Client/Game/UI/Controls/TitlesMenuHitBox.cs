@@ -28,7 +28,8 @@ namespace ClassicUO.Game.UI.Controls
             CanMove = true;
         }
 
-        protected override bool OnMouseDoubleClick(int x, int y, MouseButtonType button)
+        /// <inheritdoc/>
+        public override bool OnMouseDoubleClick(int x, int y, MouseButtonType button)
         {
             if (button != MouseButtonType.Left)
                 return false;
