@@ -41,6 +41,7 @@ namespace ClassicUO.Game.UI.Gumps
         // name, skill title, and reward title) drops to the largest of these smaller fonts that still fits.
         private const byte TITLE_FONT = 1;
         private const int TITLE_MAX_LINES = 3;
+        private const int TITLE_AREA_HEIGHT = 50;
         private static readonly byte[] _titleFallbackFonts = { 3, 6, 9 };
         private GumpPic _virtueMenuPic;
         private Button _warModeBtn;
@@ -344,6 +345,16 @@ namespace ClassicUO.Game.UI.Gumps
             _titleLabel = CreateTitleLabel(mob.Title, PickTitleFont(mob.Title));
 
             Add(_titleLabel);
+
+            if (LocalSerial == World.Player)
+            {
+                Add(new TitlesMenuHitBox(
+                    Settings.Position_X_Title,
+                    Settings.Position_Y_Title,
+                    Settings.Size_Width_Hue,
+                    TITLE_AREA_HEIGHT
+                ));
+            }
 
             RequestUpdateContents();
 

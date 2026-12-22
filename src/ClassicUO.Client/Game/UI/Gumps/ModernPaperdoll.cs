@@ -180,6 +180,11 @@ namespace ClassicUO.Game.UI.Gumps
 
             Add(titleLabel = new Label("", true, 0xffff, maxwidth: WIDTH - 30, align: TEXT_ALIGN_TYPE.TS_CENTER) { X = 15, Y = 273 + CELL_SPACING + TOP_SPACING, AcceptMouseInput = false });
 
+            if (LocalSerial == World.Player)
+            {
+                Add(new TitlesMenuHitBox(titleLabel.X, titleLabel.Y, WIDTH - 30, HEIGHT - titleLabel.Y));
+            }
+
             var _minHit = new HitBox(1, 1, 14, 18, alpha: 0f);
             _minHit.SetTooltip("Minimize paperdoll");
             _minHit.MouseUp += (s, e) =>
