@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/22/26
+* ***New:*** Double-click the title on your own paperdoll to open the titles menu
+
 ## 12/21/26
 * ***Change:*** Free view and Tilt map are at the top of the world map's right-click menu. Reload markers, Import Map File, and the three marker toggles moved up into Markers, and Map Marker Options is renamed Toggle Markers
 
