@@ -955,6 +955,9 @@ namespace ClassicUO.Assets
                         i = lastSpace + 1;
                         si = i < len ? str[i] : '\0';
 
+                        // The word moves to the next line, so its first letter replaces the one that didn't fit.
+                        fcd = ref _fontDataASCII[font, GetASCIIIndex(si)];
+
                         if (ptr.Width == 0)
                         {
                             ptr.Width = 1;
@@ -1516,6 +1519,11 @@ namespace ClassicUO.Assets
                         charcolor = lastspace_charcolor;
                         current_charcolor = lastspace_charcolor;
                         si = i < str.Length ? str[i] : '\0';
+
+                        // The word moves to the next line, so its first letter replaces the one that didn't fit.
+                        @char = ref GetCharUni(font, si);
+                        charWidth = UnicodeLayoutWidth(ref @char, si);
+                        charHeight = @char.OffsetY + @char.Height;
 
                         if (ptr.Width == 0)
                         {
@@ -2426,6 +2434,8 @@ namespace ClassicUO.Assets
 
                         si = htmlData[i].Char;
 
+                        // The word moves to the next line, so its first letter replaces the one that didn't fit.
+                        charWidth = UnicodeLayoutWidth(ref GetCharUni(htmlData[i].Font, si), si);
                         solidWidth = htmlData[i].Flags & UOFONT_SOLID;
 
                         if (ptr.Width <= 0)

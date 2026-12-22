@@ -498,7 +498,11 @@ namespace ClassicUO.Game
                 return false;
             }
 
-            if (sx > Texture.Width || sy > Texture.Height)
+            // Reading past the texture smears its last row and column across the rest of the area.
+            swidth = Math.Min(swidth, Texture.Width - sx);
+            sheight = Math.Min(sheight, Texture.Height - sy);
+
+            if (swidth <= 0 || sheight <= 0)
             {
                 return false;
             }
