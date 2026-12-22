@@ -4,6 +4,7 @@ All notable changes to the ParadiseUO client are recorded here.
 ---
 ## 12/22/26
 * ***New:*** Double-click the title on your own paperdoll to open the titles menu
+* ***Fix:*** Wrapped text in quest offers and other gumps no longer runs under the scroll bar. The first letter of each wrapped line was measured as a different letter. Text that touches its edge is no longer smeared either
 
 ## 12/21/26
 * ***Change:*** Free view and Tilt map are at the top of the world map's right-click menu. Reload markers, Import Map File, and the three marker toggles moved up into Markers, and Map Marker Options is renamed Toggle Markers
