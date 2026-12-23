@@ -82,7 +82,7 @@ public class WorldMapGump : ResizableGump
     /// <summary>The topmost marker the mouse was over when the map was last drawn, if any.</summary>
     private WMapMarker _markerUnderMouse;
     private bool _flipMap = true;
-    private bool _freeView;
+    private bool _followPlayer = true;
     private List<string> _hiddenMarkerFiles;
     private bool _isScrolling;
     private bool _mapMarkersLoaded;
@@ -201,27 +201,30 @@ public class WorldMapGump : ResizableGump
     public override GumpType GumpType => GumpType.WorldMap;
     public float Zoom => _zooms[_zoomIndex];
 
-    public bool FreeView
+    /// <summary>
+    /// Whether the map stays centered on the player. When off, the map can be dragged around freely.
+    /// </summary>
+    public bool FollowPlayer
     {
-        get => _freeView;
+        get => _followPlayer;
         set
         {
-            if (_freeView != value)
+            if (_followPlayer != value)
             {
-                _freeView = value;
+                _followPlayer = value;
                 SaveSettings();
 
                 // The context menu is only rebuilt on certain events (not on every
-                // right-click), so a programmatic FreeView change - e.g. via GoToMarker
-                // from the web map - would leave the cached "Free view" toggle showing a
+                // right-click), so a programmatic FollowPlayer change - e.g. via GoToMarker
+                // from the web map - would leave the cached "Follow player" toggle showing a
                 // stale state. Keep the existing option entry in sync so the menu reflects
                 // reality the next time it is shown.
-                if (_options.TryGetValue("free_view", out ContextMenuItemEntry freeViewOption) && freeViewOption != null)
+                if (_options.TryGetValue("follow_player", out ContextMenuItemEntry followOption) && followOption != null)
                 {
-                    freeViewOption.IsSelected = _freeView;
+                    followOption.IsSelected = _followPlayer;
                 }
 
-                if (!_freeView)
+                if (_followPlayer)
                 {
                     _isScrolling = false;
                     if (!IsLocked)
@@ -283,7 +286,8 @@ public class WorldMapGump : ResizableGump
         _showGridIfZoomed = ProfileManager.CurrentProfile.WorldMapShowGridIfZoomed;
         _allowPositionalTarget = ProfileManager.CurrentProfile.WorldMapAllowPositionalTarget;
         _doubleClickAction = ProfileManager.CurrentProfile.WorldMapDoubleClickAction;
-        FreeView = ProfileManager.CurrentProfile.WorldMapFreeView;
+        // Saved as the opposite, so characters keep the choice they already made.
+        FollowPlayer = !ProfileManager.CurrentProfile.WorldMapFreeView;
     }
 
     public void SaveSettings()
@@ -300,7 +304,7 @@ public class WorldMapGump : ResizableGump
         ProfileManager.CurrentProfile.WorldMapHeight = _isFullscreen ? _preFullscreenBounds.Height : Height;
 
         ProfileManager.CurrentProfile.WorldMapFlipMap = _flipMap;
-        ProfileManager.CurrentProfile.WorldMapFreeView = FreeView;
+        ProfileManager.CurrentProfile.WorldMapFreeView = !FollowPlayer;
         ProfileManager.CurrentProfile.WorldMapShowParty = _showPartyMembers;
 
         ProfileManager.CurrentProfile.WorldMapZoomIndex = _zoomIndex;
@@ -396,7 +400,13 @@ public class WorldMapGump : ResizableGump
                 )
         );
 
-        _options["free_view"] = new ContextMenuItemEntry(TazLang.Get("free_view"), () => { FreeView = !FreeView; }, true, FreeView);
+        _options["follow_player"] = new ContextMenuItemEntry
+        (
+            TazLang.Get("map_follow_player", "Follow player"),
+            () => { FollowPlayer = !FollowPlayer; },
+            true,
+            FollowPlayer
+        );
 
         _options["show_party_members"] = new ContextMenuItemEntry
         (
@@ -574,7 +584,7 @@ public class WorldMapGump : ResizableGump
 
     public void GoToMarker(int x, int y, bool isManualType)
     {
-        FreeView = true;
+        FollowPlayer = false;
 
         _gotoMarker = new WMapMarker
         {
@@ -666,7 +676,7 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
-        ContextMenu.Add(_options["free_view"]);
+        ContextMenu.Add(_options["follow_player"]);
         ContextMenu.Add(_options["flip_map"]);
         AddHideMarkerEntry();
         ContextMenu.Add(BuildMarkersMenu());
@@ -953,7 +963,7 @@ public class WorldMapGump : ResizableGump
             return;
         }
 
-        if (_map.Index != World.MapIndex && !_freeView)
+        if (_map.Index != World.MapIndex && _followPlayer)
             ChangeMap(World.MapIndex);
 
         // Drop cached TTF TextBoxes that haven't been drawn recently so names/markers that
@@ -2728,7 +2738,7 @@ public class WorldMapGump : ResizableGump
             return false;
         }
 
-        if (!_isScrolling && !_freeView)
+        if (!_isScrolling && _followPlayer)
         {
             if (following != null)
             {
@@ -4377,16 +4387,16 @@ public class WorldMapGump : ResizableGump
                 return;
             }
 
-            if (button == MouseButtonType.Left && (Keyboard.Alt || _freeView) || button == MouseButtonType.Middle)
+            if (button == MouseButtonType.Left && (Keyboard.Alt || !_followPlayer) || button == MouseButtonType.Middle)
             {
                 if (x > 4 && x < Width - 8 && y > 4 && y < Height - 8)
                 {
                     if (button == MouseButtonType.Middle)
                     {
-                        FreeView = !FreeView;
+                        FollowPlayer = !FollowPlayer;
                     }
 
-                    if (FreeView)
+                    if (!FollowPlayer)
                     {
                         _lastScroll.X = _center.X;
                         _lastScroll.Y = _center.Y;

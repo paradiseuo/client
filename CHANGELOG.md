@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/23/26
+* ***Change:*** The world map's Free view is now Follow player, and works the other way around: on keeps the map centered on the player, and off lets it be dragged
+
 ## 12/22/26
 * ***New:*** Double-click the title on your own paperdoll to open the titles menu
 * ***Fix:*** Wrapped text in quest offers and other gumps no longer runs under the scroll bar. The first letter of each wrapped line was measured as a different letter. Text that touches its edge is no longer smeared either
