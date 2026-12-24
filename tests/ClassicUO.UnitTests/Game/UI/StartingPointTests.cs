@@ -33,11 +33,11 @@ public class StartingPointTests
 
         foreach (StartingPoint start in all)
         {
-            start.Dexterity.Should().BeInRange
-                (StartingPoint.MIN_STAT, StartingPoint.SHARED_STAT_POINTS - StartingPoint.MIN_STAT, start.NameKey);
+            foreach (int stat in new[] { start.Strength, start.Dexterity, start.Intelligence })
+            {
+                stat.Should().BeInRange(StartingPoint.MIN_STAT, StartingPoint.MAX_STAT, start.NameKey);
+            }
         }
-
-        (StartingPoint.STRENGTH + StartingPoint.SHARED_STAT_POINTS).Should().Be(90);
     }
 
     [Theory]

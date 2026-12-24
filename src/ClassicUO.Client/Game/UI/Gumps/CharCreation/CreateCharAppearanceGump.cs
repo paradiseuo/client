@@ -19,16 +19,10 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 {
     public class CreateCharAppearanceGump : Gump
     {
-        struct CharacterInfo
-        {
-            public bool IsFemale;
-        }
-
         private PlayerMobile _character;
-        private CharacterInfo _characterInfo;
-        private readonly Button _maleRadio, _femaleRadio;
-        private Combobox _hairCombobox, _facialCombobox;
-        private Label _hairLabel, _facialLabel;
+        private bool _isFemale;
+        private Combobox _hairCombobox;
+        private readonly Combobox _facialCombobox;
         private readonly StbTextBox _nameTextBox;
         private PaperDollInteractable _paperDoll;
         private readonly Dictionary<Layer, Tuple<int, ushort>> CurrentColorOption = new Dictionary<Layer, Tuple<int, ushort>>();
@@ -41,6 +35,17 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 Layer.Beard, 0
             }
         };
+
+        /// <summary>
+        /// The choices in the gender list. The game only has a male and a female body, and stores no more than that.
+        /// </summary>
+        private static readonly (string NameKey, bool IsFemale)[] _genders =
+        [
+            ("charcreate_gender_male", false),
+            ("charcreate_gender_female", true),
+            ("charcreate_gender_nonbinary1", false),
+            ("charcreate_gender_nonbinary2", true)
+        ];
 
         public CreateCharAppearanceGump(World world) : base(world, 0, 0)
         {
@@ -77,43 +82,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 new ResizePic(0x0E10)
                 {
                     X = 475, Y = 125, Width = 151, Height = 310
-                },
-                1
-            );
-
-            // Male/Female Radios
-            Add
-            (
-                _maleRadio = new Button((int)Buttons.MaleButton, 0x0768, 0x0767)
-                {
-                    X = 425, Y = 435, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                _femaleRadio = new Button((int)Buttons.FemaleButton, 0x0768, 0x0767)
-                {
-                    X = 425, Y = 455, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int) Buttons.MaleButton, 0x0710, 0x0712, 0x0711)
-                {
-                    X = 445, Y = 435, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int) Buttons.FemaleButton, 0x070D, 0x070F, 0x070E)
-                {
-                    X = 445, Y = 455, ButtonAction = ButtonAction.Activate
                 },
                 1
             );
@@ -165,10 +133,28 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 1
             );
 
-            _maleRadio.IsClicked = true;
-            _characterInfo.IsFemale = false;
+            Combobox genders = AddCombobox
+            (
+                TazLang.Get("charcreate_gender"),
+                140,
+                _genders.Select(g => TazLang.Get(g.NameKey)).ToArray(),
+                0
+            );
 
-            HandleGenreChange();
+            genders.OnOptionSelected += (_, index) => ChangeBody(_genders[index].IsFemale);
+
+            _facialCombobox = AddCombobox
+            (
+                Client.Game.UO.FileManager.Clilocs.GetString(3000122),
+                228,
+                CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN).Labels,
+                CurrentOption[Layer.Beard]
+            );
+
+            _facialCombobox.OnOptionSelected += Facial_OnOptionSelected;
+
+            AddColorPickers();
+            ShowBody();
         }
 
         private void CreateCharacter(bool isFemale)
@@ -216,121 +202,96 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             _character.Hue = CurrentColorOption[Layer.Invalid].Item2;
 
-            if (!_characterInfo.IsFemale)
-            {
-                layer = Layer.Beard;
-                content = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN);
+            layer = Layer.Beard;
+            content = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN);
 
-                Item iti = CreateItem(content.GetGraphic(CurrentOption[layer]), CurrentColorOption[layer].Item2, layer);
+            Item iti = CreateItem(content.GetGraphic(CurrentOption[layer]), CurrentColorOption[layer].Item2, layer);
 
-                _character.PushToBack(iti);
-            }
+            _character.PushToBack(iti);
 
             layer = Layer.Hair;
-            content = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, RaceType.HUMAN);
+            content = CharacterCreationValues.GetHairComboContent(_isFemale, RaceType.HUMAN);
 
             Item it = CreateItem(content.GetGraphic(CurrentOption[layer]), CurrentColorOption[layer].Item2, layer);
 
             _character.PushToBack(it);
         }
 
-        private void HandleGenreChange()
+        private Combobox AddCombobox(string text, int y, string[] items, int selected)
         {
-            CurrentOption[Layer.Beard] = 0;
+            Label label = AddLabel(text, y);
+
+            return Add(new Combobox(label.X - 1, y + 15, 120, items, selected), 1);
+        }
+
+        private Label AddLabel(string text, int y)
+        {
+            bool isAsianLang = string.Compare(Settings.GlobalSettings.Language, "CHT", StringComparison.InvariantCultureIgnoreCase) == 0 ||
+                string.Compare(Settings.GlobalSettings.Language, "KOR", StringComparison.InvariantCultureIgnoreCase) == 0 ||
+                string.Compare(Settings.GlobalSettings.Language, "JPN", StringComparison.InvariantCultureIgnoreCase) == 0;
+
+            byte font = (byte)(isAsianLang ? 3 : 9);
+            ushort hue = (ushort)(isAsianLang ? 0xFFFF : 0);
+
+            return Add(new Label(text, isAsianLang, hue, font: font) { X = 98, Y = y }, 1);
+        }
+
+        private void ChangeBody(bool isFemale)
+        {
+            if (_isFemale == isFemale)
+            {
+                return;
+            }
+
+            _isFemale = isFemale;
+            ShowBody();
+        }
+
+        /// <summary>
+        /// Dresses the character for the current body. The hairstyle starts over, since each body has its own list.
+        /// </summary>
+        private void ShowBody()
+        {
             CurrentOption[Layer.Hair] = 1;
+
+            string[] hairstyles = CharacterCreationValues.GetHairComboContent(_isFemale, RaceType.HUMAN).Labels;
+
+            if (_hairCombobox == null)
+            {
+                _hairCombobox = AddCombobox(Client.Game.UO.FileManager.Clilocs.GetString(3000121), 184, hairstyles, CurrentOption[Layer.Hair]);
+            }
+            else
+            {
+                Combobox old = _hairCombobox;
+                _hairCombobox = Add(new Combobox(old.X, old.Y, old.Width, hairstyles, CurrentOption[Layer.Hair]), 1);
+                Remove(old);
+            }
+
+            _hairCombobox.OnOptionSelected += Hair_OnOptionSelected;
 
             if (_paperDoll != null)
             {
                 Remove(_paperDoll);
             }
 
-            if (_hairCombobox != null)
-            {
-                Remove(_hairCombobox);
-                Remove(_hairLabel);
-            }
+            CreateCharacter(_isFemale);
 
-            if (_facialCombobox != null)
-            {
-                Remove(_facialCombobox);
-                Remove(_facialLabel);
-            }
-
-            foreach (CustomColorPicker customPicker in Children.OfType<CustomColorPicker>().ToList())
-            {
-                Remove(customPicker);
-            }
-
-            // Hair
-            CharacterCreationValues.ComboContent content = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, RaceType.HUMAN);
-
-            bool isAsianLang = string.Compare(Settings.GlobalSettings.Language, "CHT", StringComparison.InvariantCultureIgnoreCase) == 0 ||
-                string.Compare(Settings.GlobalSettings.Language, "KOR", StringComparison.InvariantCultureIgnoreCase) == 0 ||
-                string.Compare(Settings.GlobalSettings.Language, "JPN", StringComparison.InvariantCultureIgnoreCase) == 0;
-
-            bool unicode = isAsianLang;
-            byte font = (byte)(isAsianLang ? 3 : 9);
-            ushort hue = (ushort)(isAsianLang ? 0xFFFF : 0);
+            UpdateEquipments();
 
             Add
             (
-                _hairLabel = new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000121), unicode, hue, font: font)
+                _paperDoll = new PaperDollInteractable(262, 135, _character, new PaperDollGump(World))
                 {
-                    X = 98, Y = 140
+                    AcceptMouseInput = false
                 },
                 1
             );
 
-            Add
-            (
-                _hairCombobox = new Combobox
-                (
-                    97,
-                    155,
-                    120,
-                    content.Labels,
-                    CurrentOption[Layer.Hair]
-                ),
-                1
-            );
+            _paperDoll.RequestUpdate();
+        }
 
-            _hairCombobox.OnOptionSelected += Hair_OnOptionSelected;
-
-            // Facial Hair
-            if (!_characterInfo.IsFemale)
-            {
-                content = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN);
-
-                Add
-                (
-                    _facialLabel = new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000122), unicode, hue, font: font)
-                    {
-                        X = 98, Y = 184
-                    },
-                    1
-                );
-
-                Add
-                (
-                    _facialCombobox = new Combobox
-                    (
-                        97,
-                        199,
-                        120,
-                        content.Labels,
-                        CurrentOption[Layer.Beard]
-                    ),
-                    1
-                );
-
-                _facialCombobox.OnOptionSelected += Facial_OnOptionSelected;
-            }
-            else
-            {
-                _facialCombobox = null;
-                _facialLabel = null;
-            }
-
+        private void AddColorPickers()
+        {
             // Skin
             ushort[] pallet = CharacterCreationValues.GetSkinPallet(RaceType.HUMAN);
 
@@ -383,47 +344,27 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 pallet.Length >> 3
             );
 
-            if (!_characterInfo.IsFemale)
-            {
-                // Facial
-                pallet = CharacterCreationValues.GetHairPallet(RaceType.HUMAN);
-
-                AddCustomColorPicker
-                (
-                    489,
-                    309,
-                    pallet,
-                    Layer.Beard,
-                    3000446,
-                    8,
-                    pallet.Length >> 3
-                );
-            }
-
-            CreateCharacter(_characterInfo.IsFemale);
-
-            UpdateEquipments();
-
-            Add
+            // Facial Hair
+            AddCustomColorPicker
             (
-                _paperDoll = new PaperDollInteractable(262, 135, _character, new PaperDollGump(World))
-                {
-                    AcceptMouseInput = false
-                },
-                1
+                489,
+                309,
+                pallet,
+                Layer.Beard,
+                3000446,
+                8,
+                pallet.Length >> 3
             );
-
-            _paperDoll.RequestUpdate();
         }
 
         private void RandomizeAppearance()
         {
             Random random = new Random();
 
-            // Random hair style (keeps current gender)
+            // Random hair style (keeps the current body)
             if (_hairCombobox != null)
             {
-                int count = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, RaceType.HUMAN).Labels.Length;
+                int count = CharacterCreationValues.GetHairComboContent(_isFemale, RaceType.HUMAN).Labels.Length;
 
                 if (count > 0)
                 {
@@ -431,8 +372,8 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 }
             }
 
-            // Random facial hair style
-            if (_facialCombobox != null)
+            // Random facial hair style. The female body only gets one when the player picks it
+            if (!_isFemale)
             {
                 int count = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN).Labels.Length;
 
@@ -539,24 +480,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             switch ((Buttons) buttonID)
             {
-                case Buttons.FemaleButton:
-                    _femaleRadio.IsClicked = true;
-                    _maleRadio.IsClicked = false;
-                    _characterInfo.IsFemale = true;
-
-                    HandleGenreChange();
-
-                    break;
-
-                case Buttons.MaleButton:
-                    _maleRadio.IsClicked = true;
-                    _femaleRadio.IsClicked = false;
-                    _characterInfo.IsFemale = false;
-
-                    HandleGenreChange();
-
-                    break;
-
                 case Buttons.Next:
                     _character.Name = _nameTextBox.Text;
 
@@ -802,8 +725,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
         private enum Buttons
         {
-            MaleButton,
-            FemaleButton,
             Prev,
             Next,
             Randomize
