@@ -58,6 +58,7 @@ namespace ClassicUO.Game.Map
         /// <param name="targetTileY">Tile Y coordinate</param>
         /// <returns>True if the position is on a water tile, false otherwise.</returns>
         /// <remarks>
+        /// Mobiles on the tile are ignored, so this also works for the tile a creature swims on.
         /// Thanks to [markdwags](https://github.com/markdwags) for the code
         /// in [this comment](https://github.com/ClassicUO/ClassicUO/pull/1852#issuecomment-3656749076).
         /// </remarks>
@@ -77,7 +78,8 @@ namespace ClassicUO.Game.Map
 
             while (obj != null)
             {
-                if ((sbyte)obj.PriorityZ > highestZ &&
+                if (obj is not Mobile &&
+                    (sbyte)obj.PriorityZ > highestZ &&
                     obj.Graphic < Client.Game.UO.FileManager.TileData.StaticData.Length &&
                     obj.AlphaHue != 0)
                 {
