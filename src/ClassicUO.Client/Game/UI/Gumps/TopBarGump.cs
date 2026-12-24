@@ -17,6 +17,12 @@ namespace ClassicUO.Game.UI.Gumps
 {
     public class TopBarGump : Gump
     {
+        /// <summary>
+        /// Shows the "More +" menu, which holds the entries players don't need: Help, Radar Map, the extra tools, and
+        /// the developer windows. To bring back a single entry, move its line into the Tools or Info menu.
+        /// </summary>
+        private static readonly bool _showMoreMenu = false;
+
         private RighClickableButton XmlGumps;
 
         private TopBarGump(World world) : base(world, 0, 0)
@@ -65,7 +71,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             string[] texts =
             {
-                cliloc.GetString(3000133, TazLang.Get("paperdoll")),
+                TazLang.Get("topbargump_character", "Character"),
                 cliloc.GetString(3000431, TazLang.Get("inventory")),
                 cliloc.GetString(3000129, TazLang.Get("journal")),
             };
@@ -137,136 +143,19 @@ namespace ClassicUO.Game.UI.Gumps
                 };
             }
 
-            AddActionButton(ref startX, largeWidth, TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
-            AddActionButton(ref startX, largeWidth, TazLang.Get("topbargump_actionbars", "Action Bars"), () =>
-            {
-                new PromptPopupWindow(
-                    TazLang.Get("actionbar_newtitle", "New action bar"),
-                    TazLang.Get("actionbar_newmessage", "Name for the new action bar:"),
-                    name => ActionBarGump.Create(world, name),
-                    TazLang.Get("uicommons_create", "Create"),
-                    TazLang.Get("uicommons_cancel", "Cancel")
-                );
-            });
             AddActionButton(
                 ref startX,
                 largeWidth,
                 StringHelper.CapitalizeAllWords(cliloc.GetString(1015233, TazLang.Get("world_map"))),
                 () => GameActions.OpenWorldMap(World)
             );
-            AddActionButton(ref startX, largeWidth, TazLang.Get("topbargump_assistant", "Assistant"), AssistantWindow.Show);
-            AddActionButton(ref startX, largeWidth, TazLang.Get("topbargump_legionscript", "Legion Script"), MyraWindows.ScriptManagerWindow.Show);
+            AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
+            AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
 
-            RighClickableButton moreMenu;
-            Add
-            (moreMenu =
-                new RighClickableButton
-                (
-                    998877,
-                    0x098D,
-                    0x098D,
-                    0x098D,
-                    TazLang.Get("topbargump_more", "More +"),
-                    1,
-                    true,
-                    0,
-                    0x0036
-                )
-                {
-                    ButtonAction = ButtonAction.Activate,
-                    X = startX,
-                    Y = 1,
-                    FontCenter = true
-                },
-                1
-            );
-            moreMenu.ContextMenu = new ContextMenuControl(this);
-            moreMenu.MouseUp += (s, e) => { moreMenu.ContextMenu?.Show(); };
-            //moreMenu.ContextMenu.Add(new ContextMenuItemEntry("TazUO Chat", () => { MyraWindows.TazUOChatWindow.Show(); }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_commandsentry"), () =>
+            if (_showMoreMenu)
             {
-                UIManager.Add(new CommandsGump(world));
-            }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(1079449, TazLang.Get("info")), () =>
-            {
-                if (World.TargetManager.IsTargeting)
-                {
-                    World.TargetManager.CancelTarget();
-                }
-
-                World.TargetManager.SetTargeting(CursorTarget.SetTargetClientSide, CursorType.Target, TargetType.Neutral);
-            }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(1042237, TazLang.Get("debug")), () =>
-            {
-                DebugGump debugGump = UIManager.GetGump<DebugGump>();
-
-                if (debugGump == null)
-                {
-                    debugGump = new DebugGump(World, 100, 100);
-                    UIManager.Add(debugGump);
-                }
-                else
-                {
-                    debugGump.IsVisible = !debugGump.IsVisible;
-                    debugGump.SetInScreen();
-                }
-            }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(3000169, TazLang.Get("net_stats")), () =>
-            {
-                NetworkStatsGump netstatsgump = UIManager.GetGump<NetworkStatsGump>();
-
-                if (netstatsgump == null)
-                {
-                    netstatsgump = new NetworkStatsGump(World, 100, 100);
-                    UIManager.Add(netstatsgump);
-                }
-                else
-                {
-                    netstatsgump.IsVisible = !netstatsgump.IsVisible;
-                    netstatsgump.SetInScreen();
-                }
-            }));
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(cliloc.GetString(3000134, TazLang.Get("help")), () => { GameActions.RequestHelp(); }));
-
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_togglenameplates", "Toggle nameplates"), () => { World.NameOverHeadManager.ToggleOverheads(); }));
-
-            moreMenu.ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_radarmap", "Radar Map"), () => { GameActions.OpenMiniMap(World); }));
-
-            var submenu = new ContextMenuItemEntry(TazLang.Get("topbargump_tools", "Tools"));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_spellquickcast", "Spell quick cast"), () => { UIManager.Add(new SpellQuickSearch(World, 200, 200, (sp) => {if (sp != null) GameActions.CastSpell(sp.ID);})); }));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_openboatcontrol", "Open boat control"), () => { UIManager.Add(new BoatControl(World) { X = 200, Y = 200 }); }));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("healthbarcollector_title", "Healthbar Collector"), () => { UIManager.Add(new HealthbarCollectorGump(World) { X = 100, Y = 100 }); }));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_gumppositions", "Gump Positions"), MyraWindows.GumpPositionManagerWindow.Show));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_xmleditor", "XML Gump Editor"), () => XmlGumpEditorWindow.Show(World)));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_retrievegumps", "Retrieve gumps"), () =>
-            {
-                for (LinkedListNode<IGui> last = UIManager.Gumps.Last; last != null; last = last.Previous)
-                {
-                    IGui c = last.Value;
-
-                    if (c.IsDisposed)
-                        continue;
-
-                    switch (c)
-                    {
-                        case Gump g:
-                            g.SetInScreen();
-                            break;
-                        case MyraControl m:
-                            m.SetInScreen();
-                            break;
-                    }
-                }
-            }));
-            moreMenu.ContextMenu.Add(submenu);
-
-            var devSubmenu = new ContextMenuItemEntry(TazLang.Get("topbargump_developer", "Developer"));
-            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_tinkerer", "Tinkerer"), TinkererWindow.Show));
-            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_profiler", "Profiler"), MyraWindows.ProfilerWindow.Show));
-            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_loghistory", "Log History"), MyraWindows.LogHistoryWindow.Show));
-            moreMenu.ContextMenu.Add(devSubmenu);
-
-            startX += largeWidth + 1;
+                AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_more", "More +"), BuildMoreMenu());
+            }
 
             string[] xmls = XmlGumpHandler.GetAllXmlGumps();
             if (xmls.Length > 0)
@@ -330,6 +219,129 @@ namespace ClassicUO.Game.UI.Gumps
             };
             Add(button, 1);
             startX += width + 1;
+        }
+
+        /// <summary>Adds a full-width bar button that opens <paramref name="menu"/>, then advances <paramref name="startX"/>.</summary>
+        /// <param name="startX">Left edge for the new button; moved past it on return.</param>
+        /// <param name="width">Width of the large button graphic.</param>
+        /// <param name="text">Button label.</param>
+        /// <param name="menu">Menu shown when the button is clicked.</param>
+        private void AddMenuButton(ref int startX, int width, string text, ContextMenuControl menu) =>
+            AddActionButton(ref startX, width, text, menu.Show);
+
+        private ContextMenuControl BuildToolsMenu()
+        {
+            var menu = new ContextMenuControl(this);
+            menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
+            menu.Add(TazLang.Get("topbargump_assistant", "Automation"), AssistantWindow.Show);
+            menu.Add(TazLang.Get("topbargump_legionscript", "Macro Scripts"), ScriptManagerWindow.Show);
+            menu.Add(TazLang.Get("topbargump_actionbars", "Action Bars"), PromptNewActionBar);
+            menu.Add(TazLang.Get("topbargump_objectlookup", "Object Lookup"), TargetObjectLookup);
+
+            return menu;
+        }
+
+        private ContextMenuControl BuildInfoMenu()
+        {
+            var menu = new ContextMenuControl(this);
+            menu.Add(TazLang.Get("topbargump_fps", "FPS"), ToggleDebugGump);
+            menu.Add(TazLang.Get("topbargump_ping", "Ping"), ToggleNetworkStatsGump);
+            menu.Add(TazLang.Get("topbargump_togglenameplates", "Nameplates"), () => World.NameOverHeadManager.ToggleOverheads());
+            menu.Add(TazLang.Get("topbargump_commandsentry", "Commands"), () => UIManager.Add(new CommandsGump(World)));
+
+            return menu;
+        }
+
+        private ContextMenuControl BuildMoreMenu()
+        {
+            var menu = new ContextMenuControl(this);
+            menu.Add(Client.Game.UO.FileManager.Clilocs.GetString(3000134, TazLang.Get("help")), () => GameActions.RequestHelp());
+            menu.Add(TazLang.Get("topbargump_radarmap", "Radar Map"), () => GameActions.OpenMiniMap(World));
+
+            var submenu = new ContextMenuItemEntry(TazLang.Get("topbargump_tools", "Tools"));
+            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_spellquickcast", "Spell quick cast"), () => { UIManager.Add(new SpellQuickSearch(World, 200, 200, (sp) => {if (sp != null) GameActions.CastSpell(sp.ID);})); }));
+            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_openboatcontrol", "Open boat control"), () => { UIManager.Add(new BoatControl(World) { X = 200, Y = 200 }); }));
+            submenu.Add(new ContextMenuItemEntry(TazLang.Get("healthbarcollector_title", "Healthbar Collector"), () => { UIManager.Add(new HealthbarCollectorGump(World) { X = 100, Y = 100 }); }));
+            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_gumppositions", "Gump Positions"), MyraWindows.GumpPositionManagerWindow.Show));
+            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_xmleditor", "XML Gump Editor"), () => XmlGumpEditorWindow.Show(World)));
+            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_retrievegumps", "Retrieve gumps"), () =>
+            {
+                for (LinkedListNode<IGui> last = UIManager.Gumps.Last; last != null; last = last.Previous)
+                {
+                    IGui c = last.Value;
+
+                    if (c.IsDisposed)
+                        continue;
+
+                    switch (c)
+                    {
+                        case Gump g:
+                            g.SetInScreen();
+                            break;
+                        case MyraControl m:
+                            m.SetInScreen();
+                            break;
+                    }
+                }
+            }));
+            menu.Add(submenu);
+
+            var devSubmenu = new ContextMenuItemEntry(TazLang.Get("topbargump_developer", "Developer"));
+            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_tinkerer", "Tinkerer"), TinkererWindow.Show));
+            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_profiler", "Profiler"), MyraWindows.ProfilerWindow.Show));
+            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_loghistory", "Log History"), MyraWindows.LogHistoryWindow.Show));
+            menu.Add(devSubmenu);
+
+            return menu;
+        }
+
+        private void PromptNewActionBar() =>
+            new PromptPopupWindow(
+                TazLang.Get("actionbar_newtitle", "New action bar"),
+                TazLang.Get("actionbar_newmessage", "Name for the new action bar:"),
+                name => ActionBarGump.Create(World, name),
+                TazLang.Get("uicommons_create", "Create"),
+                TazLang.Get("uicommons_cancel", "Cancel")
+            );
+
+        private void TargetObjectLookup()
+        {
+            if (World.TargetManager.IsTargeting)
+            {
+                World.TargetManager.CancelTarget();
+            }
+
+            World.TargetManager.SetTargeting(CursorTarget.SetTargetClientSide, CursorType.Target, TargetType.Neutral);
+        }
+
+        private void ToggleDebugGump()
+        {
+            DebugGump debugGump = UIManager.GetGump<DebugGump>();
+
+            if (debugGump == null)
+            {
+                UIManager.Add(new DebugGump(World, 100, 100));
+            }
+            else
+            {
+                debugGump.IsVisible = !debugGump.IsVisible;
+                debugGump.SetInScreen();
+            }
+        }
+
+        private void ToggleNetworkStatsGump()
+        {
+            NetworkStatsGump netStatsGump = UIManager.GetGump<NetworkStatsGump>();
+
+            if (netStatsGump == null)
+            {
+                UIManager.Add(new NetworkStatsGump(World, 100, 100));
+            }
+            else
+            {
+                netStatsGump.IsVisible = !netStatsGump.IsVisible;
+                netStatsGump.SetInScreen();
+            }
         }
 
         public void RefreshXmlGumps()
