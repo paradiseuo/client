@@ -30,7 +30,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         private readonly HtmlControl _htmlControl;
         private readonly LoginScene _scene;
         private CityInfo _selectedCity;
-        private readonly byte _selectedProfession;
 
         private readonly Point[] _townButtonsText =
         {
@@ -45,14 +44,13 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             new Point(270, 130)
         };
 
-        public CreateCharSelectionCityGump(World world, byte profession, LoginScene scene) : base(world, 0, 0)
+        public CreateCharSelectionCityGump(World world, LoginScene scene) : base(world, 0, 0)
         {
             CanMove = false;
             CanCloseWithRightClick = false;
             CanCloseWithEsc = false;
 
             _scene = scene;
-            _selectedProfession = profession;
 
             CityInfo city;
 
@@ -230,7 +228,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             switch ((Buttons) buttonID)
             {
                 case Buttons.PreviousScreen:
-                    charCreationGump.StepBack(_selectedProfession > 0 ? 2 : 1);
+                    charCreationGump.StepBack();
 
                     return;
 
@@ -241,7 +239,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                         charCreationGump.SetCity(_selectedCity.Index);
                     }
 
-                    charCreationGump.CreateCharacter(_selectedProfession);
+                    charCreationGump.CreateCharacter();
                     charCreationGump.IsVisible = false;
 
                     return;
