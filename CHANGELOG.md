@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/24/26
+* ***Change:*** The menu bar is Character, Inventory, Journal, World Map, Tools, and Info. Loot Helper, Automation (the Assistant), Macro Scripts (Legion Script), Action Bars, and Object Lookup (the old Info) are under Tools. FPS (Debug), Ping (the network stats), Nameplates, and Commands are under Info. More +, with Help, Radar Map, the extra tools, and the developer windows, is hidden
 * ***Change:*** Beards on the female paperdoll sit a pixel farther right, centered on the face
 * ***New:*** Character creation offers starting points (Fighter, Mage, Tamer, Bard, or Custom) in place of the professions. The skill picker takes three skills instead of four, with numbers that can be typed. Skills that aren't on the shard or that do little for a new character are left out
 * ***Change:*** Going back during character creation returns to the previous screen and keeps what was entered
