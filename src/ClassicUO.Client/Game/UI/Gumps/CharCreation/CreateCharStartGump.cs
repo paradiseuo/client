@@ -16,15 +16,17 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
     /// </summary>
     internal sealed class CreateCharStartGump : Gump
     {
-        private const int LEFT = 122;
+        private const int LEFT = 120;
         private const int TOP = 162;
-        private const int CARD_WIDTH = 208;
+        private const int CARD_WIDTH = 210;
         private const int CARD_HEIGHT = 88;
         private const int CUSTOM_HEIGHT = 50;
         private const int GAP = 10;
-        private const int ICON_AREA = 48;
-        private const int MAX_ICON = 40;
-        private const int TEXT_MARGIN = 6;
+        private const int ICON_AREA = 46;
+        private const int ICON_SIZE = 38;
+        private const int TEXT_MARGIN = 4;
+        private const ushort NAME_HUE = 1;
+        private const ushort LINE_HUE = 0x0386;
 
         private readonly Action<StartingPoint> _picked;
 
@@ -79,11 +81,18 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             var card = new ParchmentButton(width, height) { X = x, Y = y };
             card.Clicked += () => _picked(start);
 
-            AddIcon(card, start.Icon, height);
+            card.Add
+            (
+                new FittedArt(start.Icon, ICON_SIZE, ICON_SIZE)
+                {
+                    X = (ICON_AREA - ICON_SIZE) / 2,
+                    Y = (height - ICON_SIZE) / 2
+                }
+            );
 
             int textWidth = width - ICON_AREA - TEXT_MARGIN;
-            var labels = new List<Label> { new(TazLang.Get(start.NameKey), false, 1, textWidth, 1, FontStyle.Cropped) };
-            labels.AddRange(lines.Select(line => new Label(line, true, 0, textWidth, 1, FontStyle.Cropped)));
+            var labels = new List<Label> { new(TazLang.Get(start.NameKey), false, NAME_HUE, textWidth, 1, FontStyle.Cropped) };
+            labels.AddRange(lines.Select(line => new Label(line, false, LINE_HUE, textWidth, 1, FontStyle.Cropped)));
 
             int textY = Math.Max(0, height - labels.Sum(l => l.Height)) / 2;
 
@@ -96,23 +105,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             }
 
             Add(card);
-        }
-
-        private static void AddIcon(ParchmentButton card, ushort graphic, int cardHeight)
-        {
-            var icon = new StaticPic(graphic, 0) { AcceptMouseInput = false };
-
-            if (icon.IsDisposed || icon.Width == 0 || icon.Height == 0)
-            {
-                return;
-            }
-
-            float scale = Math.Min(1f, MAX_ICON / (float)Math.Max(icon.Width, icon.Height));
-            icon.Width = (int)(icon.Width * scale);
-            icon.Height = (int)(icon.Height * scale);
-            icon.X = (ICON_AREA - icon.Width) / 2;
-            icon.Y = (cardHeight - icon.Height) / 2;
-            card.Add(icon);
         }
     }
 }

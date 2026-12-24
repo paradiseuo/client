@@ -10,21 +10,18 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
     /// </summary>
     /// <param name="NameKey">Language key of its name.</param>
     /// <param name="Icon">Item art shown beside the name.</param>
-    /// <param name="Dexterity">Starting Dexterity. Intelligence gets the rest of the stat points.</param>
+    /// <param name="Dexterity">Starting Dexterity.</param>
+    /// <param name="Intelligence">Starting Intelligence. Strength gets the rest of the stat points.</param>
     /// <param name="Skills">Starting skills and their points, or empty for the player to choose.</param>
-    internal sealed record StartingPoint(string NameKey, ushort Icon, int Dexterity, IReadOnlyList<(SkillId Skill, int Points)> Skills)
+    internal sealed record StartingPoint(string NameKey, ushort Icon, int Dexterity, int Intelligence, IReadOnlyList<(SkillId Skill, int Points)> Skills)
     {
         /// <summary>
-        /// Every character starts with this much Strength.
+        /// The server changes stats that don't total exactly this.
         /// </summary>
-        public const int STRENGTH = 60;
-
-        /// <summary>
-        /// Points Dexterity and Intelligence share. The server refuses stats that don't total 90 with Strength.
-        /// </summary>
-        public const int SHARED_STAT_POINTS = 30;
+        public const int STAT_POINTS = 90;
 
         public const int MIN_STAT = 10;
+        public const int MAX_STAT = 60;
         public const int SKILL_COUNT = 3;
         public const int MAX_SKILL = 50;
 
@@ -43,17 +40,22 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             SkillId.TasteIdentification, SkillId.Stealth, SkillId.Disarm
         ];
 
-        public static StartingPoint Custom { get; } = new("charcreate_start_custom", 0x0EF3, 20, []);
+        /// <summary>
+        /// Starting Strength.
+        /// </summary>
+        public int Strength => STAT_POINTS - Dexterity - Intelligence;
+
+        public static StartingPoint Custom { get; } = new("charcreate_start_custom", 0x13E3, 20, 10, []);
 
         /// <summary>
         /// The ready-made starting points, in the order they're shown.
         /// </summary>
         public static IReadOnlyList<StartingPoint> ReadyMade { get; } =
         [
-            new("charcreate_start_fighter", 0x0F5E, 20, [(SkillId.Swordsmanship, 50), (SkillId.Tactics, 40), (SkillId.Healing, 30)]),
-            new("charcreate_start_mage", 0x0EFA, 10, [(SkillId.Magery, 50), (SkillId.EvaluateIntelligence, 40), (SkillId.Meditation, 30)]),
-            new("charcreate_start_tamer", 0x0E81, 10, [(SkillId.AnimalTaming, 50), (SkillId.AnimalLore, 40), (SkillId.Veterinary, 30)]),
-            new("charcreate_start_bard", 0x0EB3, 20, [(SkillId.Musicanship, 50), (SkillId.Provocation, 40), (SkillId.Peacemaking, 30)])
+            new("charcreate_start_fighter", 0x13B9, 20, 10, [(SkillId.Swordsmanship, 50), (SkillId.Tactics, 40), (SkillId.Healing, 30)]),
+            new("charcreate_start_mage", 0x0EFA, 10, 20, [(SkillId.Magery, 50), (SkillId.EvaluateIntelligence, 40), (SkillId.Meditation, 30)]),
+            new("charcreate_start_tamer", 0x25D1, 10, 20, [(SkillId.AnimalTaming, 50), (SkillId.AnimalLore, 40), (SkillId.Veterinary, 30)]),
+            new("charcreate_start_bard", 0x0EB3, 20, 10, [(SkillId.Musicanship, 50), (SkillId.Provocation, 40), (SkillId.Peacemaking, 30)])
         ];
 
         /// <summary>

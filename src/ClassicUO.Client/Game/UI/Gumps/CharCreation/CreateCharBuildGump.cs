@@ -24,15 +24,14 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         private const int FIELD_OFFSET = 30;
         private const int SKILL_WIDTH = 182;
         private const int STEP = 5;
-        private const int MAX_SHARED_STAT = StartingPoint.SHARED_STAT_POINTS - StartingPoint.MIN_STAT;
 
         private readonly PlayerMobile _character;
         private readonly List<SkillEntry> _offeredSkills;
         private readonly Combobox[] _skillPickers = new Combobox[StartingPoint.SKILL_COUNT];
         private readonly NumberStepper[] _skillPoints = new NumberStepper[StartingPoint.SKILL_COUNT];
-        private readonly NumberStepper _dexterity;
-        private readonly NumberStepper _intelligence;
-        private readonly Label _pointsLeft;
+        private readonly NumberStepper[] _stats;
+        private readonly Label _statPointsLeft;
+        private readonly Label _skillPointsLeft;
 
         /// <param name="world">The world.</param>
         /// <param name="character">Character being created, which gets the stats and skills.</param>
@@ -44,28 +43,29 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             CharCreationPanel.AddTo(this, TazLang.Get(start.NameKey));
 
-            AddLabel("charcreate_strength", STAT_X, TOP);
-            Add(new Label(StartingPoint.STRENGTH.ToString(), true, 0, font: 1) { X = STAT_X, Y = TOP + FIELD_OFFSET });
-
-            _dexterity = AddStat("charcreate_dexterity", 1, start.Dexterity);
-            _intelligence = AddStat("charcreate_intelligence", 2, StartingPoint.SHARED_STAT_POINTS - start.Dexterity);
-            _dexterity.ValueChanged += () => _intelligence.Value = StartingPoint.SHARED_STAT_POINTS - _dexterity.Value;
-            _intelligence.ValueChanged += () => _dexterity.Value = StartingPoint.SHARED_STAT_POINTS - _intelligence.Value;
+            _stats =
+            [
+                AddStat("charcreate_strength", 0, start.Strength),
+                AddStat("charcreate_dexterity", 1, start.Dexterity),
+                AddStat("charcreate_intelligence", 2, start.Intelligence)
+            ];
 
             for (int i = 0; i < StartingPoint.SKILL_COUNT; i++)
             {
                 AddSkill(i, start);
             }
 
-            _pointsLeft = new Label(string.Empty, false, 1, font: 1) { X = SKILL_X, Y = TOP + StartingPoint.SKILL_COUNT * ROW_HEIGHT };
-            Add(_pointsLeft);
+            _statPointsLeft = AddPointsLeft(STAT_X);
+            _skillPointsLeft = AddPointsLeft(SKILL_X);
             UpdatePointsLeft();
 
             CharCreationPanel.AddBackButton(this, (int)Buttons.Back);
             CharCreationPanel.AddNextButton(this, (int)Buttons.Next);
         }
 
-        private int PointsLeft => StartingPoint.SKILL_POINTS - _skillPoints.Sum(s => s.Value);
+        private int StatPointsLeft => StartingPoint.STAT_POINTS - _stats.Sum(s => s.Value);
+
+        private int SkillPointsLeft => StartingPoint.SKILL_POINTS - _skillPoints.Sum(s => s.Value);
 
         /// <inheritdoc/>
         public override void OnButtonClick(int buttonID)
@@ -101,12 +101,17 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
         private void AddLabel(string key, int x, int y) => Add(new Label(TazLang.Get(key), false, 1, font: 1) { X = x, Y = y });
 
+        private Label AddPointsLeft(int x) => Add(new Label(string.Empty, false, 1, font: 1) { X = x, Y = TOP + StartingPoint.SKILL_COUNT * ROW_HEIGHT });
+
         private NumberStepper AddStat(string key, int row, int value)
         {
             int y = TOP + row * ROW_HEIGHT;
             AddLabel(key, STAT_X, y);
 
-            return Add(new NumberStepper(StartingPoint.MIN_STAT, MAX_SHARED_STAT, STEP, value) { X = STAT_X, Y = y + FIELD_OFFSET });
+            var stepper = new NumberStepper(StartingPoint.MIN_STAT, StartingPoint.MAX_STAT, STEP, value) { X = STAT_X, Y = y + FIELD_OFFSET };
+            stepper.ValueChanged += UpdatePointsLeft;
+
+            return Add(stepper);
         }
 
         private void AddSkill(int row, StartingPoint start)
@@ -135,21 +140,26 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
         private void UpdatePointsLeft()
         {
-            int left = PointsLeft;
-            _pointsLeft.Text = TazLang.Get("charcreate_pointsleft", new[] { left.ToString() });
+            ShowPointsLeft(_statPointsLeft, "charcreate_statpointsleft", StatPointsLeft, _stats, StartingPoint.MAX_STAT);
+            ShowPointsLeft(_skillPointsLeft, "charcreate_pointsleft", SkillPointsLeft, _skillPoints, StartingPoint.MAX_SKILL);
+        }
 
-            foreach (NumberStepper stepper in _skillPoints)
+        /// <summary>
+        /// Shows a pool's unspent points, and keeps its numbers from going over what's left.
+        /// </summary>
+        private static void ShowPointsLeft(Label label, string key, int left, NumberStepper[] pool, int max)
+        {
+            label.Text = TazLang.Get(key, new[] { left.ToString() });
+
+            foreach (NumberStepper stepper in pool)
             {
-                stepper.Max = Math.Min(StartingPoint.MAX_SKILL, stepper.Value + left);
+                stepper.Max = Math.Min(max, stepper.Value + left);
             }
         }
 
         private void CommitTypedNumbers()
         {
-            _dexterity.Commit();
-            _intelligence.Commit();
-
-            foreach (NumberStepper stepper in _skillPoints)
+            foreach (NumberStepper stepper in _stats.Concat(_skillPoints))
             {
                 stepper.Commit();
             }
@@ -164,14 +174,19 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 return TazLang.Get("you_must_have_three_unique_skills_chosen");
             }
 
-            return PointsLeft > 0 ? TazLang.Get("charcreate_spendpoints") : null;
+            if (StatPointsLeft > 0)
+            {
+                return TazLang.Get("charcreate_spendstatpoints");
+            }
+
+            return SkillPointsLeft > 0 ? TazLang.Get("charcreate_spendpoints") : null;
         }
 
         private void ApplyToCharacter()
         {
-            _character.Strength = StartingPoint.STRENGTH;
-            _character.Dexterity = (ushort)_dexterity.Value;
-            _character.Intelligence = (ushort)_intelligence.Value;
+            _character.Strength = (ushort)_stats[0].Value;
+            _character.Dexterity = (ushort)_stats[1].Value;
+            _character.Intelligence = (ushort)_stats[2].Value;
 
             foreach (Skill skill in _character.Skills)
             {
