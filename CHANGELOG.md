@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/24/26
+* ***Change:*** Beards on the female paperdoll sit a pixel farther right, centered on the face
 * ***New:*** Character creation offers starting points (Fighter, Mage, Tamer, Bard, or Custom) in place of the professions. The skill picker takes three skills instead of four, with numbers that can be typed. Skills that aren't on the shard or that do little for a new character are left out
 * ***Change:*** Going back during character creation returns to the previous screen and keeps what was entered
 * ***Change:*** Races are gone from character creation, and the starting town screen no longer names the facet
