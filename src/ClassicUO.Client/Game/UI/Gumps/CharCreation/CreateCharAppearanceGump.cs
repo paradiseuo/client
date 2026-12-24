@@ -22,18 +22,15 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         struct CharacterInfo
         {
             public bool IsFemale;
-            public RaceType Race;
         }
 
         private PlayerMobile _character;
         private CharacterInfo _characterInfo;
-        private readonly Button _humanRadio, _elfRadio, _gargoyleRadio;
         private readonly Button _maleRadio, _femaleRadio;
         private Combobox _hairCombobox, _facialCombobox;
         private Label _hairLabel, _facialLabel;
         private readonly StbTextBox _nameTextBox;
         private PaperDollInteractable _paperDoll;
-        private readonly Button _nextButton;
         private readonly Dictionary<Layer, Tuple<int, ushort>> CurrentColorOption = new Dictionary<Layer, Tuple<int, ushort>>();
         private readonly Dictionary<Layer, int> CurrentOption = new Dictionary<Layer, int>
         {
@@ -139,64 +136,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 1
             );
 
-            // Races
-            Add
-            (
-                _humanRadio = new Button((int)Buttons.HumanButton, 0x0768, 0x0767)
-                {
-                    X = 180, Y = 435, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int) Buttons.HumanButton, 0x0702, 0x0704, 0x0703)
-                {
-                    X = 200, Y = 435, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                _elfRadio = new Button((int)Buttons.ElfButton, 0x0768, 0x0767, 0x0768)
-                {
-                    X = 180, Y = 455, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int) Buttons.ElfButton, 0x0705, 0x0707, 0x0706)
-                {
-                    X = 200, Y = 455, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            if (Client.Game.UO.Version >= ClientVersion.CV_60144)
-            {
-                Add
-                (
-                    _gargoyleRadio = new Button((int)Buttons.GargoyleButton, 0x0768, 0x0767)
-                    {
-                        X = 60, Y = 435, ButtonAction = ButtonAction.Activate
-                    },
-                    1
-                );
-
-                Add
-                (
-                    new Button((int) Buttons.GargoyleButton, 0x07D3, 0x07D5, 0x07D4)
-                    {
-                        X = 80, Y = 435, ButtonAction = ButtonAction.Activate
-                    },
-                    1
-                );
-            }
-
             // Prev/Next
             Add
             (
@@ -209,7 +148,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             Add
             (
-                _nextButton = new Button((int) Buttons.Next, 0x15A4, 0x15A6, 0x15A5)
+                new Button((int) Buttons.Next, 0x15A4, 0x15A6, 0x15A5)
                 {
                     X = 610, Y = 445, ButtonAction = ButtonAction.Activate
                 },
@@ -227,15 +166,12 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             );
 
             _maleRadio.IsClicked = true;
-            _humanRadio.IsClicked = true;
             _characterInfo.IsFemale = false;
-            _characterInfo.Race = RaceType.HUMAN;
 
             HandleGenreChange();
-            HandleRaceChanged();
         }
 
-        private void CreateCharacter(bool isFemale, RaceType race)
+        private void CreateCharacter(bool isFemale)
         {
             if (_character == null)
             {
@@ -255,7 +191,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             }
 
             _character.Clear();
-            _character.Race = race;
+            _character.Race = RaceType.HUMAN;
             _character.IsFemale = isFemale;
 
             if (isFemale)
@@ -267,96 +203,23 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 _character.Flags &= ~Flags.Female;
             }
 
-            switch (race)
-            {
-                case RaceType.GARGOYLE:
-                    _character.Graphic = isFemale ? (ushort) 0x029B : (ushort) 0x029A;
-
-                    Item it = CreateItem(0x4001, CurrentColorOption[Layer.Shirt].Item2, Layer.Robe);
-
-                    _character.PushToBack(it);
-
-                    break;
-
-                case RaceType.ELF when isFemale:
-                    _character.Graphic = 0x025E;
-                    it = CreateItem(0x1710, 0x0384, Layer.Shoes);
-                    _character.PushToBack(it);
-
-                    it = CreateItem(0x1531, CurrentColorOption[Layer.Pants].Item2, Layer.Skirt);
-
-                    _character.PushToBack(it);
-
-                    it = CreateItem(0x1518, CurrentColorOption[Layer.Shirt].Item2, Layer.Shirt);
-
-                    _character.PushToBack(it);
-
-                    break;
-
-                case RaceType.ELF:
-                    _character.Graphic = 0x025D;
-                    it = CreateItem(0x1710, 0x0384, Layer.Shoes);
-                    _character.PushToBack(it);
-
-                    it = CreateItem(0x152F, CurrentColorOption[Layer.Pants].Item2, Layer.Pants);
-
-                    _character.PushToBack(it);
-
-                    it = CreateItem(0x1518, CurrentColorOption[Layer.Shirt].Item2, Layer.Shirt);
-
-                    _character.PushToBack(it);
-
-                    break;
-
-                default:
-
-                {
-                    if (isFemale)
-                    {
-                        _character.Graphic = 0x0191;
-                        it = CreateItem(0x1710, 0x0384, Layer.Shoes);
-                        _character.PushToBack(it);
-
-                        it = CreateItem(0x1531, CurrentColorOption[Layer.Pants].Item2, Layer.Pants);
-
-                        _character.PushToBack(it);
-
-                        it = CreateItem(0x1518, CurrentColorOption[Layer.Shirt].Item2, Layer.Shirt);
-
-                        _character.PushToBack(it);
-                    }
-                    else
-                    {
-                        _character.Graphic = 0x0190;
-                        it = CreateItem(0x1710, 0x0384, Layer.Shoes);
-                        _character.PushToBack(it);
-
-                        it = CreateItem(0x152F, CurrentColorOption[Layer.Pants].Item2, Layer.Pants);
-
-                        _character.PushToBack(it);
-
-                        it = CreateItem(0x1518, CurrentColorOption[Layer.Shirt].Item2, Layer.Shirt);
-
-                        _character.PushToBack(it);
-                    }
-
-                    break;
-                }
-            }
+            _character.Graphic = isFemale ? (ushort) 0x0191 : (ushort) 0x0190;
+            _character.PushToBack(CreateItem(0x1710, 0x0384, Layer.Shoes));
+            _character.PushToBack(CreateItem(isFemale ? 0x1531 : 0x152F, CurrentColorOption[Layer.Pants].Item2, Layer.Pants));
+            _character.PushToBack(CreateItem(0x1518, CurrentColorOption[Layer.Shirt].Item2, Layer.Shirt));
         }
 
         private void UpdateEquipments()
         {
-            RaceType race = _characterInfo.Race;
             Layer layer;
             CharacterCreationValues.ComboContent content;
 
             _character.Hue = CurrentColorOption[Layer.Invalid].Item2;
 
-            if (!_characterInfo.IsFemale && race != RaceType.ELF)
+            if (!_characterInfo.IsFemale)
             {
                 layer = Layer.Beard;
-                content = CharacterCreationValues.GetFacialHairComboContent(race);
+                content = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN);
 
                 Item iti = CreateItem(content.GetGraphic(CurrentOption[layer]), CurrentColorOption[layer].Item2, layer);
 
@@ -364,45 +227,15 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             }
 
             layer = Layer.Hair;
-            content = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, race);
+            content = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, RaceType.HUMAN);
 
             Item it = CreateItem(content.GetGraphic(CurrentOption[layer]), CurrentColorOption[layer].Item2, layer);
 
             _character.PushToBack(it);
         }
 
-        private void HandleRaceChanged()
-        {
-            CurrentColorOption.Clear();
-            HandleGenreChange();
-            RaceType race = _characterInfo.Race;
-            CharacterListFlags flags = World.ClientFeatures.Flags;
-            LockedFeatureFlags locks = World.ClientLockedFeatures.Flags;
-
-            bool allowElf = (flags & CharacterListFlags.CLF_ELVEN_RACE) != 0 && locks.HasFlag(LockedFeatureFlags.ML);
-            bool allowGarg = locks.HasFlag(LockedFeatureFlags.SA);
-
-            if (race == RaceType.ELF && !allowElf)
-            {
-                _nextButton.IsEnabled = false;
-                _nextButton.Hue = 944;
-            }
-            else if (race == RaceType.GARGOYLE && !allowGarg)
-            {
-                _nextButton.IsEnabled = false;
-                _nextButton.Hue = 944;
-            }
-            else
-            {
-                _nextButton.IsEnabled = true;
-                _nextButton.Hue = 0;
-            }
-        }
-
         private void HandleGenreChange()
         {
-            RaceType race = _characterInfo.Race;
-
             CurrentOption[Layer.Beard] = 0;
             CurrentOption[Layer.Hair] = 1;
 
@@ -429,7 +262,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             }
 
             // Hair
-            CharacterCreationValues.ComboContent content = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, race);
+            CharacterCreationValues.ComboContent content = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, RaceType.HUMAN);
 
             bool isAsianLang = string.Compare(Settings.GlobalSettings.Language, "CHT", StringComparison.InvariantCultureIgnoreCase) == 0 ||
                 string.Compare(Settings.GlobalSettings.Language, "KOR", StringComparison.InvariantCultureIgnoreCase) == 0 ||
@@ -441,7 +274,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             Add
             (
-                _hairLabel = new Label(Client.Game.UO.FileManager.Clilocs.GetString(race == RaceType.GARGOYLE ? 1112309 : 3000121), unicode, hue, font: font)
+                _hairLabel = new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000121), unicode, hue, font: font)
                 {
                     X = 98, Y = 140
                 },
@@ -464,13 +297,13 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             _hairCombobox.OnOptionSelected += Hair_OnOptionSelected;
 
             // Facial Hair
-            if (!_characterInfo.IsFemale && race != RaceType.ELF)
+            if (!_characterInfo.IsFemale)
             {
-                content = CharacterCreationValues.GetFacialHairComboContent(race);
+                content = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN);
 
                 Add
                 (
-                    _facialLabel = new Label(Client.Game.UO.FileManager.Clilocs.GetString(race == RaceType.GARGOYLE ? 1112511 : 3000122), unicode, hue, font: font)
+                    _facialLabel = new Label(Client.Game.UO.FileManager.Clilocs.GetString(3000122), unicode, hue, font: font)
                     {
                         X = 98, Y = 184
                     },
@@ -499,7 +332,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             }
 
             // Skin
-            ushort[] pallet = CharacterCreationValues.GetSkinPallet(race);
+            ushort[] pallet = CharacterCreationValues.GetSkinPallet(RaceType.HUMAN);
 
             AddCustomColorPicker
             (
@@ -525,22 +358,19 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             );
 
             // Pants Color
-            if (race != RaceType.GARGOYLE)
-            {
-                AddCustomColorPicker
-                (
-                    489,
-                    225,
-                    null,
-                    Layer.Pants,
-                    3000441,
-                    10,
-                    20
-                );
-            }
+            AddCustomColorPicker
+            (
+                489,
+                225,
+                null,
+                Layer.Pants,
+                3000441,
+                10,
+                20
+            );
 
             // Hair
-            pallet = CharacterCreationValues.GetHairPallet(race);
+            pallet = CharacterCreationValues.GetHairPallet(RaceType.HUMAN);
 
             AddCustomColorPicker
             (
@@ -548,15 +378,15 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 267,
                 pallet,
                 Layer.Hair,
-                race == RaceType.GARGOYLE ? 1112322 : 3000184,
+                3000184,
                 8,
                 pallet.Length >> 3
             );
 
-            if (!_characterInfo.IsFemale && race != RaceType.ELF)
+            if (!_characterInfo.IsFemale)
             {
                 // Facial
-                pallet = CharacterCreationValues.GetHairPallet(race);
+                pallet = CharacterCreationValues.GetHairPallet(RaceType.HUMAN);
 
                 AddCustomColorPicker
                 (
@@ -564,13 +394,13 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                     309,
                     pallet,
                     Layer.Beard,
-                    race == RaceType.GARGOYLE ? 1112512 : 3000446,
+                    3000446,
                     8,
                     pallet.Length >> 3
                 );
             }
 
-            CreateCharacter(_characterInfo.IsFemale, race);
+            CreateCharacter(_characterInfo.IsFemale);
 
             UpdateEquipments();
 
@@ -589,12 +419,11 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         private void RandomizeAppearance()
         {
             Random random = new Random();
-            RaceType race = _characterInfo.Race;
 
-            // Random hair style (keeps current race/gender)
+            // Random hair style (keeps current gender)
             if (_hairCombobox != null)
             {
-                int count = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, race).Labels.Length;
+                int count = CharacterCreationValues.GetHairComboContent(_characterInfo.IsFemale, RaceType.HUMAN).Labels.Length;
 
                 if (count > 0)
                 {
@@ -605,7 +434,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             // Random facial hair style
             if (_facialCombobox != null)
             {
-                int count = CharacterCreationValues.GetFacialHairComboContent(race).Labels.Length;
+                int count = CharacterCreationValues.GetFacialHairComboContent(RaceType.HUMAN).Labels.Length;
 
                 if (count > 0)
                 {
@@ -675,16 +504,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             if (e.Layer != Layer.Invalid)
             {
-                Item item;
-
-                if (_character.Race == RaceType.GARGOYLE && e.Layer == Layer.Shirt)
-                {
-                    item = _character.FindItemByLayer(Layer.Robe);
-                }
-                else
-                {
-                    item = _character.FindItemByLayer(_characterInfo.IsFemale && e.Layer == Layer.Pants ? Layer.Skirt : e.Layer);
-                }
+                Item item = _character.FindItemByLayer(e.Layer);
 
                 if (item != null)
                 {
@@ -734,63 +554,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                     _characterInfo.IsFemale = false;
 
                     HandleGenreChange();
-
-                    break;
-
-                case Buttons.HumanButton:
-
-                    _characterInfo.Race = RaceType.HUMAN;
-
-                    if (!_humanRadio.IsClicked)
-                    {
-                        _humanRadio.IsClicked = true;
-
-                        if (_elfRadio != null)
-                        {
-                            _elfRadio.IsClicked = false;
-                        }
-
-                        if (_gargoyleRadio != null)
-                        {
-                            _gargoyleRadio.IsClicked = false;
-                        }
-
-                        HandleRaceChanged();
-                    }
-
-                    break;
-
-                case Buttons.ElfButton:
-
-                    _characterInfo.Race = RaceType.ELF;
-
-                    if (!_elfRadio.IsClicked)
-                    {
-                        _elfRadio.IsClicked = true;
-                        _humanRadio.IsClicked = false;
-
-                        if (_gargoyleRadio != null)
-                        {
-                            _gargoyleRadio.IsClicked = false;
-                        }
-
-                        HandleRaceChanged();
-                    }
-
-                    break;
-
-                case Buttons.GargoyleButton:
-
-                    _characterInfo.Race = RaceType.GARGOYLE;
-
-                    if (!_gargoyleRadio.IsClicked)
-                    {
-                        _gargoyleRadio.IsClicked = true;
-                        _elfRadio.IsClicked = false;
-                        _humanRadio.IsClicked = false;
-
-                        HandleRaceChanged();
-                    }
 
                     break;
 
@@ -1041,9 +804,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         {
             MaleButton,
             FemaleButton,
-            HumanButton,
-            ElfButton,
-            GargoyleButton,
             Prev,
             Next,
             Randomize
