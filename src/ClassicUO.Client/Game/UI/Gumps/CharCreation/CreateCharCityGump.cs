@@ -18,19 +18,9 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
     public class CreateCharSelectionCityGump : Gump
     {
         private readonly List<CityControl> _cityControls = new List<CityControl>();
-        private readonly string[] _cityNames = { 
-            Client.Game.UO.FileManager.Clilocs.GetStringOrDefault(1012001, "Felucca"), 
-            Client.Game.UO.FileManager.Clilocs.GetStringOrDefault(1012000, "Trammel"), 
-            Client.Game.UO.FileManager.Clilocs.GetStringOrDefault(1012002, "Ilshenar"), 
-            Client.Game.UO.FileManager.Clilocs.GetStringOrDefault(1060643, "Malas"), 
-            Client.Game.UO.FileManager.Clilocs.GetStringOrDefault(1151078, "Tokuno"), 
-            Client.Game.UO.FileManager.Clilocs.GetStringOrDefault(1112178, "Ter Mur")
-        };
-        private readonly Label _facetName;
         private readonly HtmlControl _htmlControl;
         private readonly LoginScene _scene;
         private CityInfo _selectedCity;
-        private readonly byte _selectedProfession;
 
         private readonly Point[] _townButtonsText =
         {
@@ -45,14 +35,13 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             new Point(270, 130)
         };
 
-        public CreateCharSelectionCityGump(World world, byte profession, LoginScene scene) : base(world, 0, 0)
+        public CreateCharSelectionCityGump(World world, LoginScene scene) : base(world, 0, 0)
         {
             CanMove = false;
             CanCloseWithRightClick = false;
             CanCloseWithEsc = false;
 
             _scene = scene;
-            _selectedProfession = profession;
 
             CityInfo city;
 
@@ -85,33 +74,15 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 map = city.Map;
             }
 
-            _facetName = new Label
-            (
-                "",
-                true,
-                0x0481,
-                font: 0,
-                style: FontStyle.BlackBorder
-            )
-            {
-                X = 240,
-                Y = 440
-            };
-
-
             if (Client.Game.UO.Version >= ClientVersion.CV_70130)
             {
                 Add(new GumpPic(62, 54, (ushort) (0x15D9 + map), 0));
                 Add(new GumpPic(57, 49, 0x15DF, 0));
-                _facetName.Text = _cityNames[map];
             }
             else
             {
                 Add(new GumpPic(57, 49, 0x1598, 0));
-                _facetName.IsVisible = false;
             }
-
-            Add(_facetName);
 
             Add
             (
@@ -199,24 +170,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             _selectedCity = city;
             _htmlControl.Text = city.Description;
-            SetFacet(city.Map);
         }
-
-        private void SetFacet(uint index)
-        {
-            if (Client.Game.UO.Version < ClientVersion.CV_70130)
-            {
-                return;
-            }
-
-            if (index >= _cityNames.Length)
-            {
-                index = (uint) (_cityNames.Length - 1);
-            }
-
-            _facetName.Text = _cityNames[index];
-        }
-
 
         public override void OnButtonClick(int buttonID)
         {
@@ -230,7 +184,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             switch ((Buttons) buttonID)
             {
                 case Buttons.PreviousScreen:
-                    charCreationGump.StepBack(_selectedProfession > 0 ? 2 : 1);
+                    charCreationGump.StepBack();
 
                     return;
 
@@ -241,7 +195,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                         charCreationGump.SetCity(_selectedCity.Index);
                     }
 
-                    charCreationGump.CreateCharacter(_selectedProfession);
+                    charCreationGump.CreateCharacter();
                     charCreationGump.IsVisible = false;
 
                     return;

@@ -41,7 +41,6 @@ namespace ClassicUO.Assets
             Sounds = new SoundsLoader(this);
             MultiMaps = new MultiMapLoader(this);
             Verdata = new VerdataLoader(this);
-            Professions = new ProfessionLoader(this);
             TileArt = new TileArtLoader(this);
             StringDictionary = new StringDictionaryLoader(this);
 
@@ -70,7 +69,6 @@ namespace ClassicUO.Assets
         public SoundsLoader Sounds { get; }
         public MultiMapLoader MultiMaps { get; }
         public VerdataLoader Verdata { get; }
-        public ProfessionLoader Professions { get; }
         public TileArtLoader TileArt { get; }
         public StringDictionaryLoader StringDictionary { get; }
 
@@ -95,7 +93,6 @@ namespace ClassicUO.Assets
             Sounds.Dispose();
             MultiMaps.Dispose();
             Verdata.Dispose();
-            Professions.Dispose();
             TileArt.Dispose();
             StringDictionary.Dispose();
         }
@@ -165,8 +162,7 @@ namespace ClassicUO.Assets
             TileData.Load();
             Multis.Load();
             Skills.Load();
-            Task.WaitAll(clilocsLoadingTask); // Professions.Load() needs clilocs to be loaded
-            Professions.Load();
+            Task.WaitAll(clilocsLoadingTask);
             Texmaps.Load();
             Speeches.Load();
             Lights.Load();
