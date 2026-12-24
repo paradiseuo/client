@@ -271,7 +271,7 @@ namespace ClassicUO.Game.UI.Controls
                         new GumpPicEquipment(
                             _paperDollGump,
                             equipItem.Serial,
-                            0,
+                            (int)Math.Round(GetArtOffsetX(layer, id, mobile.IsFemale) * Scale),
                             0,
                             id,
                             (ushort)(equipItem.Hue & 0x3FFF),
@@ -505,6 +505,16 @@ namespace ClassicUO.Game.UI.Controls
         }
 
         public void RequestUpdate() => _updateUi = true;
+
+        /// <summary>
+        ///     How far right to move paperdoll art so it sits right on the body. Beards only come in art
+        ///     drawn for the male body, whose head is turned a little less than the female one's.
+        /// </summary>
+        /// <param name="layer">The layer the art is worn on</param>
+        /// <param name="gumpId">The art, after any fallback from one body's art to the other's</param>
+        /// <param name="isFemale">Whether it's worn on the female body</param>
+        internal static int GetArtOffsetX(Layer layer, ushort gumpId, bool isFemale) =>
+            layer == Layer.Beard && isFemale && gumpId < Constants.FEMALE_GUMP_OFFSET ? 1 : 0;
 
         protected static ushort GetAnimID(ushort mobileGraphic, ushort itemGraphic, ushort animID, bool isfemale)
         {

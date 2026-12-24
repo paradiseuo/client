@@ -329,7 +329,8 @@ namespace ClassicUO.Game.UI.Controls
                 if (_equipment.TryGetValue(layer, out EquipmentEntry entry))
                 {
                     ushort gumpId = GetEquipmentGumpId(entry.AnimID);
-                    DrawGump(batcher, gumpId, entry.Hue, x, y, entry.IsPartialHue);
+                    int offsetX = (int)System.Math.Round(PaperDollInteractable.GetArtOffsetX(layer, gumpId, _isFemale) * _scaleFactor);
+                    DrawGump(batcher, gumpId, entry.Hue, x + offsetX, y, entry.IsPartialHue);
                 }
             }
 
