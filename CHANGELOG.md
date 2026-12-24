@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/24/26
+* ***Change:*** Snakes and alligators, and creatures that share their art, cast no shadow while they swim
+
 ## 12/23/26
 * ***Change:*** The world map's Free view is now Follow player, and works the other way around: on keeps the map centered on the player, and off lets it be dragged
 

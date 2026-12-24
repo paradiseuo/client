@@ -3,6 +3,7 @@
 using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
+using ClassicUO.Game.Map;
 using ClassicUO.Game.Scenes;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Renderer;
@@ -17,6 +18,8 @@ namespace ClassicUO.Game.GameObjects
     public partial class Mobile
     {
         private const int SIT_OFFSET_Y = 4;
+        private const ushort SNAKE_GRAPHIC = 0x0034;
+        private const ushort ALLIGATOR_GRAPHIC = 0x00CA;
         private EquipConvData? _equipConvData;
         private int _characterFrameStartY;
         private int _startCharacterWaistY;
@@ -153,7 +156,7 @@ namespace ClassicUO.Game.GameObjects
             bool isDead = IsDead;
             bool isHidden = IsHidden;
             bool isPlayer = IsPlayer;
-            bool hasShadow = !isDead && !isHidden && profile.ShadowsEnabled;
+            bool hasShadow = !isDead && !isHidden && profile.ShadowsEnabled && !IsLandAnimalSwimming();
             bool inParty = InParty;
             bool isHuman = IsHuman;
             bool isGargoyle = IsGargoyle;
@@ -635,6 +638,13 @@ namespace ClassicUO.Game.GameObjects
 
         private const int HEALTHBAR_WIDTH = 60;
         private const int HEALTHBAR_HEIGHT = 5;
+
+        /// <summary>
+        /// Whether this is a snake or an alligator in the water. Their art lies flat for land, so a shadow makes them
+        /// look like they stand on the surface. Real sea creatures' art suits a shadow, so they keep theirs.
+        /// </summary>
+        private bool IsLandAnimalSwimming() =>
+            (Graphic == SNAKE_GRAPHIC || Graphic == ALLIGATOR_GRAPHIC) && TileDetectionHelper.IsWaterTile(World.Map, X, Y);
 
         private void DrawHealthbar(UltimaBatcher2D batcher, int x, int y, float depth)
         {
