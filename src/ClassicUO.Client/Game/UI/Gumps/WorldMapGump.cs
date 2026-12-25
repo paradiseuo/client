@@ -390,14 +390,10 @@ public class WorldMapGump : ResizableGump
                 )
         );
 
-        _options["pathfind_location"] = new ContextMenuItemEntry
+        _options["pathfind"] = new ContextMenuItemEntry
         (
-            TazLang.Get("map_pathfind_location", "Pathfind to location"),
-            () => LocationGoWindow.Show(
-                    World,
-                    (x, y) => BeginFreshNavTo(_world.Map.Index, x, y),
-                    null
-                )
+            TazLang.Get("map_pathfind", "Pathfind"),
+            () => BeginFreshNavTo(_world.Map.Index, _lastRightClickWorld.X, _lastRightClickWorld.Y)
         );
 
         _options["follow_player"] = new ContextMenuItemEntry
@@ -449,19 +445,19 @@ public class WorldMapGump : ResizableGump
             TazLang.Get("allow_positional_targeting"), () => { _allowPositionalTarget = !_allowPositionalTarget; SaveSettings(); }, true, _allowPositionalTarget
         );
 
-        _options["markers_manager"] = new ContextMenuItemEntry(TazLang.Get("markers_manager"),
+        _options["markers_manager"] = new ContextMenuItemEntry(TazLang.Get("map_menu_markers_manager", "Markers manager"),
             () => MarkersManagerWindow.Show(World)
         );
 
         _options["add_marker_on_player"] = new ContextMenuItemEntry(TazLang.Get("add_marker_on_player"), () => AddMarkerOnPlayer());
 
-        _options["open_web_map"] = new ContextMenuItemEntry("Open Web Map (Browser)", GameActions.OpenWorldMapWebWindow);
+        _options["open_web_map"] = new ContextMenuItemEntry(TazLang.Get("map_open_web_map", "Open web map (browser)"), GameActions.OpenWorldMapWebWindow);
 
         _options["enhanced_map"] = new ContextMenuItemEntry(TazLang.Get("enhancedmap_open_settings", "EnhancedMap settings"), EnhancedMapManager.OpenSettingsWindow);
 
         if (EnhancedMapManager.Instance.CanSendAlert)
         {
-            var sendAlert = new ContextMenuItemEntry(TazLang.Get("enhancedmap_send_alert", "Send Alert"));
+            var sendAlert = new ContextMenuItemEntry(TazLang.Get("enhancedmap_send_alert", "Send alert"));
             sendAlert.Add(new ContextMenuItemEntry(TazLang.Get("enhancedmap_send_alert_custom", "New alert..."), () => PromptEnhancedMapAlert()));
             sendAlert.Add(new ContextMenuItemEntry(""));
 
@@ -481,7 +477,7 @@ public class WorldMapGump : ResizableGump
             _options["send_alert"] = sendAlert;
         }
 
-        _options["auto_start_web_map"] = new ContextMenuItemEntry("Auto start web map", () =>
+        _options["auto_start_web_map"] = new ContextMenuItemEntry(TazLang.Get("map_auto_start_web_map", "Auto start web map"), () =>
         {
             ProfileManager.CurrentProfile.WebMapAutoStart = !ProfileManager.CurrentProfile.WebMapAutoStart;
             if (!MapWebServerManager.Instance.IsRunning)
@@ -628,7 +624,7 @@ public class WorldMapGump : ResizableGump
                 (
                     new ContextMenuItemEntry
                     (
-                        String.Format(TazLang.Get("map_zone_file_name"), zoneSet.NiceFileName),
+                        zoneSet.NiceFileName,
                         () =>
                         {
                             zoneSet.Hidden = !zoneSet.Hidden;
@@ -676,15 +672,10 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
-        ContextMenu.Add(_options["follow_player"]);
-        ContextMenu.Add(_options["flip_map"]);
         AddHideMarkerEntry();
+        ContextMenu.Add(_options["pathfind"]);
         ContextMenu.Add(BuildMarkersMenu());
-        ContextMenu.Add(BuildInfoMenu());
-        ContextMenu.Add(BuildNavigationMenu());
-        ContextMenu.Add(BuildWebMapMenu());
         ContextMenu.Add(BuildMapOptionsMenu());
-        ContextMenu.Add(_options["saveclose"]);
     }
 
     private ContextMenuItemEntry BuildMarkersMenu()
@@ -693,20 +684,46 @@ public class WorldMapGump : ResizableGump
 
         AddRestoreMarkerEntries(menu);
         menu.Add(_options["add_marker_on_player"]);
-        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), LoadMarkers));
-        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_import_map_file", "Import Map File"), ImportMapFile));
-        menu.Add(_options["show_all_markers"]);
+        menu.Add(BuildToggleMarkersMenu());
+        menu.Add(BuildMarkerOptionsMenu());
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildMarkerOptionsMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_marker_options", "Marker options"));
         menu.Add(_options["show_marker_names"]);
         menu.Add(_options["show_marker_icons"]);
-        menu.Add(BuildMarkerOptionsMenu());
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), LoadMarkers));
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_menu_import_map_file", "Import map file"), ImportMapFile));
         menu.Add(_options["markers_manager"]);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildMapOptionsMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
+        menu.Add(_options["follow_player"]);
+        AddFollowEntries(menu);
+        menu.Add(_options["flip_map"]);
+        menu.Add(_options["goto_location"]);
+        menu.Add(BuildInfoMenu());
+        menu.Add(BuildWebMapMenu());
+        menu.Add(BuildTtfFontMenu());
+        menu.Add(BuildZoneOptionsMenu());
+        menu.Add(BuildDoubleClickMenu());
+        menu.Add(_options["allow_positional_target"]);
+        menu.Add(_options["reset_map_cache"]);
+        menu.Add(_options["saveclose"]);
 
         return menu;
     }
 
     private ContextMenuItemEntry BuildInfoMenu()
     {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_info", "Info"));
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_info", "Info toggles"));
         menu.Add(_options["show_your_name"]);
         menu.Add(_options["show_your_healthbar"]);
         menu.Add(_options["show_party_name"]);
@@ -718,16 +735,6 @@ public class WorldMapGump : ResizableGump
         menu.Add(_options["show_coordinates"]);
         menu.Add(_options["show_mouse_coordinates"]);
         menu.Add(_options["show_resurrection_waypoints"]);
-
-        return menu;
-    }
-
-    private ContextMenuItemEntry BuildNavigationMenu()
-    {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_navigation", "Navigation"));
-        AddFollowEntries(menu);
-        menu.Add(_options["goto_location"]);
-        menu.Add(_options["pathfind_location"]);
         menu.Add(_options["show_sextant_coordinates"]);
         menu.Add(_options["sextant_base_coordinates"]);
 
@@ -736,25 +743,13 @@ public class WorldMapGump : ResizableGump
 
     private ContextMenuItemEntry BuildWebMapMenu()
     {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_web_map", "Web Map"));
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_web_map", "Web map"));
         menu.Add(_options["open_web_map"]);
         menu.Add(_options["auto_start_web_map"]);
         menu.Add(_options["enhanced_map"]);
 
         if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
             menu.Add(sendAlert);
-
-        return menu;
-    }
-
-    private ContextMenuItemEntry BuildMapOptionsMenu()
-    {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
-        menu.Add(BuildTtfFontMenu());
-        menu.Add(BuildZoneOptionsMenu());
-        menu.Add(BuildDoubleClickMenu());
-        menu.Add(_options["allow_positional_target"]);
-        menu.Add(_options["reset_map_cache"]);
 
         return menu;
     }
@@ -791,9 +786,10 @@ public class WorldMapGump : ResizableGump
         }
     }
 
-    private ContextMenuItemEntry BuildMarkerOptionsMenu()
+    private ContextMenuItemEntry BuildToggleMarkersMenu()
     {
-        var markersEntry = new ContextMenuItemEntry(TazLang.Get("map_marker_options"));
+        var markersEntry = new ContextMenuItemEntry(TazLang.Get("map_menu_toggle_markers", "Toggle markers"));
+        markersEntry.Add(_options["show_all_markers"]);
 
         if (_markerFiles.Count > 0)
         {
@@ -801,7 +797,7 @@ public class WorldMapGump : ResizableGump
             {
                 var entry = new ContextMenuItemEntry
                 (
-                    string.Format(TazLang.Get("show_hide0"), markerFile.Name),
+                    markerFile.Name,
                     () =>
                     {
                         markerFile.Hidden = !markerFile.Hidden;
@@ -913,19 +909,11 @@ public class WorldMapGump : ResizableGump
 
         string message = string.Format(TazLang.Get("map_restored_marker", "Restored {0} to the world map."), DescribeMarker(marker));
 
-        // "Show all markers" sits in Markers itself; each group's toggle is in its Toggle Markers submenu.
-        if (!_showMarkers)
+        if (!_showMarkers || file.Hidden)
         {
             message += " " + string.Format(
-                TazLang.Get("map_restored_marker_all_off", "It won't show until '{0}' is turned on in Markers."),
-                TazLang.Get("show_all_markers")
-            );
-        }
-        else if (file.Hidden)
-        {
-            message += " " + string.Format(
-                TazLang.Get("map_restored_marker_group_off", "It won't show until '{0}' is turned on in Toggle Markers."),
-                file.Name
+                TazLang.Get("map_restored_marker_off", "It won't show until '{0}' is turned on in Toggle markers."),
+                !_showMarkers ? TazLang.Get("show_all_markers") : file.Name
             );
         }
 
@@ -1243,15 +1231,15 @@ public class WorldMapGump : ResizableGump
     }
 
     /// <summary>
-    /// Builds the "TTF Fonts" context menu. When a TTF font is selected every name and marker
+    /// Builds the "TTF fonts" context menu. When a TTF font is selected every name and marker
     /// is rendered through TextBox (TrueType) instead of the sprite-font DrawString methods.
     /// The top of the menu holds a size increase/decrease submenu.
     /// </summary>
     private ContextMenuItemEntry BuildTtfFontMenu()
     {
-        var ttfEntry = new ContextMenuItemEntry(TazLang.Get("map_ttf_fonts", "TTF Fonts"));
+        var ttfEntry = new ContextMenuItemEntry(TazLang.Get("map_ttf_fonts", "TTF fonts"));
 
-        var sizeEntry = new ContextMenuItemEntry(string.Format(TazLang.Get("map_ttf_font_size", "Font Size: {0}"), _ttfFontSize));
+        var sizeEntry = new ContextMenuItemEntry(string.Format(TazLang.Get("map_ttf_font_size", "Font size: {0}"), _ttfFontSize));
         sizeEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_ttf_font_size_inc", "Increase (+)"), () => AdjustTtfFontSize(2)));
         sizeEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_ttf_font_size_dec", "Decrease (-)"), () => AdjustTtfFontSize(-2)));
         ttfEntry.Add(sizeEntry);
@@ -1291,7 +1279,7 @@ public class WorldMapGump : ResizableGump
         _ttfFontSize = newSize;
         PurgeTtfTextBoxes(true); // Size is baked into the layout, drop and rebuild on demand.
         SaveSettings();
-        BuildContextMenu(); // Refresh the "Font Size: X" label.
+        BuildContextMenu(); // Refresh the "Font size: X" label.
     }
 
     /// <summary>
@@ -4416,7 +4404,7 @@ public class WorldMapGump : ResizableGump
     /// <summary>
     /// Starts a fresh pathfinding session from the player to (wX, wY) on the given map,
     /// replacing any route currently being walked. Shared by the right-click pathfind hotkey
-    /// and the "Pathfind to location" context-menu option.
+    /// and the "Pathfind" context-menu option.
     /// </summary>
     public void BeginFreshNavTo(int mapIndex, int wX, int wY)
     {
