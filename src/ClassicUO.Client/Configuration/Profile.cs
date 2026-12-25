@@ -323,7 +323,7 @@ namespace ClassicUO.Configuration
         public bool FastSpellsAssign { get; set => SetProperty(ref field, value); }
         public bool AutoOpenDoors { get; set => SetProperty(ref field, value); } = true;
         public bool BlockDoorMovement { get; set => SetProperty(ref field, value); } = true;
-        public bool SmoothDoors { get; set => SetProperty(ref field, value); } = false;
+        public bool SmoothDoors { get; set => SetProperty(ref field, value); } = true;
         public bool AutoOpenCorpses { get; set => SetProperty(ref field, value); } = false;
         public int AutoOpenCorpseRange { get; set => SetProperty(ref field, value); } = 2;
         public int CorpseOpenOptions { get; set => SetProperty(ref field, value); } = 3;
@@ -477,7 +477,7 @@ namespace ClassicUO.Configuration
         public int WebMapServerPort { get; set; } = 8088;
         public bool WebMapAutoStart { get; set; }
 
-        public int AutoFollowDistance { get; set => SetProperty(ref field, value); } = 1;
+        public int AutoFollowDistance { get; set => SetProperty(ref field, value); } = 2;
         public bool DisableAutoFollowAlt { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))] public Point ResizeJournalSize { get; set => SetProperty(ref field, value); } = new(410, 350);
         [JsonConverter(typeof(NullablePoint2Converter))] public Point? OptionsWindowsSize { get; set => SetProperty(ref field, value); }
@@ -894,7 +894,7 @@ namespace ClassicUO.Configuration
         public bool CounterBarDisableItemScaling { get; set; }
         public bool CounterBarShowHotkeys { get; set; }
         public bool QueueManualItemMoves { get; set; }
-        public bool AutoOpenDoorsIfHidden { get; set; } = false;
+        public bool AutoOpenDoorsIfHidden { get; set; } = true;
         public bool QueueManualItemUses { get; set; }
         public bool HueCorpseAfterAutoloot { get; set; }
         public int AutoLootRetryDelay { get; set; } = 5000;
