@@ -50,8 +50,7 @@ public class ZipScriptFile : ScriptFile
             using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
             string text = reader.ReadToEnd();
 
-            string pattern = @"^\s*(?:from\s+[\w.]+\s+import\s+API|import\s+API)\s*$";
-            string stripped = Regex.Replace(text, pattern, string.Empty, RegexOptions.Multiline);
+            string stripped = StripApiImport(text);
 
             if (Type == ScriptType.CSharp && FileContentsJoined != stripped)
                 CSharpCompiledScript = null;

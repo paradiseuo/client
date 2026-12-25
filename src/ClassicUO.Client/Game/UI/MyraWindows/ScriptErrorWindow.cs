@@ -62,8 +62,14 @@ public class ScriptErrorWindow : MyraControl
 
         var btnRow = new HorizontalStackPanel { Spacing = 4 };
         btnRow.Widgets.Add(new MyraButton("Edit", () => new ScriptEditorWindow(errorDetails.Script)));
-        btnRow.Widgets.Add(new MyraButton("Edit Externally", () =>
-            ClassicUO.Utility.FileSystemHelper.OpenFileWithDefaultApp(errorDetails.Script.FullPath)));
+
+        // A Macro Library script has no file on disk to open.
+        if (errorDetails.Script is not LibraryScriptFile)
+        {
+            btnRow.Widgets.Add(new MyraButton("Edit Externally", () =>
+                ClassicUO.Utility.FileSystemHelper.OpenFileWithDefaultApp(errorDetails.Script.FullPath)));
+        }
+
         root.Widgets.Add(btnRow);
 
         SetRootContent(root);
