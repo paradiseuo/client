@@ -8,6 +8,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** Macro Library, a button in the Macros window, lists the shard's own macros and runs them straight from the macros repository, with nothing to download. It has one for training each of 47 skills, and Auto Bandage. It replaces the Public Script Browser, which listed TazUO's scripts
 * ***Change:*** Scripts are called macros throughout, and the name Legion is gone from everything players see. Macro Scripts is now Macros, and the window behind Automation is named Automation. The commands are `playmacro`, `stopmacro`, and `togglemacro`, and the old names still work
 * ***Change:*** Macros are saved in `Data/Macros` instead of `LegionScripts`. An existing folder is moved the first time a character logs in
+* ***Change:*** Also close doors is on by default for new installs, and the auto follow distance is `2` tiles instead of `1` for new characters
 * ***Fix:*** Right-click menus open below and to the right of the mouse, instead of starting a little above it
 
 ## 12/24/26
