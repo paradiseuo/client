@@ -152,7 +152,7 @@ namespace ClassicUO.LegionScripting
                     // Ideally, this should bubble up to terminate the script.
                     GameActions.Print(
                         World,
-                        $"Script callback failed: {ex.Message}",
+                        $"Macro callback failed: {ex.Message}",
                         Constants.HUE_WARN
                     );
                 }
@@ -4778,7 +4778,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiBaseGump CreateGump(bool acceptMouseInput = true, bool canMove = true, bool keepOpen = false)
         {
-            GameActions.Print("API.CreateGump will be removed soon, update your script to use API.Gumps.CreateGump instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGump will be removed soon, update your macro to use API.Gumps.CreateGump instead", Constants.HUE_WARN);
             return Gumps.CreateGump(acceptMouseInput, canMove, keepOpen);
         }
         /// <summary>
@@ -4787,7 +4787,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public void AddGump(object g)
         {
-            GameActions.Print("API.AddGump will be removed soon, update your script to use API.Gumps.AddGump instead", Constants.HUE_WARN);
+            GameActions.Print("API.AddGump will be removed soon, update your macro to use API.Gumps.AddGump instead", Constants.HUE_WARN);
             Gumps.AddGump(g);
         }
         /// <summary>
@@ -4796,7 +4796,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiCheckbox CreateGumpCheckbox(string text = "", ushort hue = 0, bool isChecked = false)
         {
-            GameActions.Print("API.CreateGumpCheckbox will be removed soon, update your script to use API.Gumps.CreateGumpCheckbox instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpCheckbox will be removed soon, update your macro to use API.Gumps.CreateGumpCheckbox instead", Constants.HUE_WARN);
             return Gumps.CreateGumpCheckbox(text, hue, isChecked);
         }
         /// <summary>
@@ -4805,7 +4805,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiLabel CreateGumpLabel(string text, ushort hue = 996)
         {
-            GameActions.Print("API.CreateGumpLabel will be removed soon, update your script to use API.Gumps.CreateGumpLabel instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpLabel will be removed soon, update your macro to use API.Gumps.CreateGumpLabel instead", Constants.HUE_WARN);
             return Gumps.CreateGumpLabel(text, hue);
         }
         /// <summary>
@@ -4814,7 +4814,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiAlphaBlendControl CreateGumpColorBox(float opacity = 0.7f, string color = "#000000")
         {
-            GameActions.Print("API.CreateGumpColorBox will be removed soon, update your script to use API.Gumps.CreateGumpColorBox instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpColorBox will be removed soon, update your macro to use API.Gumps.CreateGumpColorBox instead", Constants.HUE_WARN);
             return Gumps.CreateGumpColorBox(opacity, color);
         }
         /// <summary>
@@ -4823,7 +4823,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiResizableStaticPic CreateGumpItemPic(uint graphic, int width, int height)
         {
-            GameActions.Print("API.CreateGumpItemPic will be removed soon, update your script to use API.Gumps.CreateGumpItemPic instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpItemPic will be removed soon, update your macro to use API.Gumps.CreateGumpItemPic instead", Constants.HUE_WARN);
             return Gumps.CreateGumpItemPic(graphic, width, height);
         }
         /// <summary>
@@ -4832,7 +4832,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiButton CreateGumpButton(string text = "", ushort hue = 996, ushort normal = 0x00EF, ushort pressed = 0x00F0, ushort hover = 0x00EE)
         {
-            GameActions.Print("API.CreateGumpButton will be removed soon, update your script to use API.Gumps.CreateGumpButton instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpButton will be removed soon, update your macro to use API.Gumps.CreateGumpButton instead", Constants.HUE_WARN);
             return Gumps.CreateGumpButton(text, hue, normal, pressed, hover);
         }
         /// <summary>
@@ -4841,7 +4841,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiNiceButton CreateSimpleButton(string text, int width, int height)
         {
-            GameActions.Print("API.CreateSimpleButton will be removed soon, update your script to use API.Gumps.CreateSimpleButton instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateSimpleButton will be removed soon, update your macro to use API.Gumps.CreateSimpleButton instead", Constants.HUE_WARN);
             return Gumps.CreateSimpleButton(text, width, height);
         }
         /// <summary>
@@ -4850,7 +4850,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiRadioButton CreateGumpRadioButton(string text = "", int group = 0, ushort inactive = 0x00D0, ushort active = 0x00D1, ushort hue = 0xFFFF, bool isChecked = false)
         {
-            GameActions.Print("API.CreateGumpRadioButton will be removed soon, update your script to use API.Gumps.CreateGumpRadioButton instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpRadioButton will be removed soon, update your macro to use API.Gumps.CreateGumpRadioButton instead", Constants.HUE_WARN);
             return Gumps.CreateGumpRadioButton(text, group, inactive, active, hue, isChecked);
         }
         /// <summary>
@@ -4859,7 +4859,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiTtfTextInputField CreateGumpTextBox(string text = "", int width = 200, int height = 30, bool multiline = false, float fontSize = 20)
         {
-            GameActions.Print("API.CreateGumpTextBox will be removed soon, update your script to use API.Gumps.CreateGumpTextBox instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpTextBox will be removed soon, update your macro to use API.Gumps.CreateGumpTextBox instead", Constants.HUE_WARN);
             return Gumps.CreateGumpTextBox(text, width, height, multiline, fontSize);
         }
         /// <summary>
@@ -4869,7 +4869,7 @@ namespace ClassicUO.LegionScripting
         public ApiUiTextBox CreateGumpTTFLabel
             (string text, float size, string color = "#FFFFFF", string font = TrueTypeLoader.EMBEDDED_FONT, string aligned = "left", int maxWidth = 0, bool applyStroke = false)
         {
-            GameActions.Print("API.CreateGumpTTFLabel will be removed soon, update your script to use API.Gumps.CreateGumpTTFLabel instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpTTFLabel will be removed soon, update your macro to use API.Gumps.CreateGumpTTFLabel instead", Constants.HUE_WARN);
             return Gumps.CreateGumpTTFLabel(text, size, color, font, aligned, maxWidth, applyStroke);
         }
         /// <summary>
@@ -4879,7 +4879,7 @@ namespace ClassicUO.LegionScripting
         public ApiUiSimpleProgressBar CreateGumpSimpleProgressBar
             (int width, int height, string backgroundColor = "#616161", string foregroundColor = "#212121", int value = 100, int max = 100)
         {
-            GameActions.Print("API.CreateGumpSimpleProgressBar will be removed soon, update your script to use API.Gumps.CreateGumpSimpleProgressBar instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpSimpleProgressBar will be removed soon, update your macro to use API.Gumps.CreateGumpSimpleProgressBar instead", Constants.HUE_WARN);
             return Gumps.CreateGumpSimpleProgressBar(width, height, backgroundColor, foregroundColor, value, max);
         }
         /// <summary>
@@ -4888,7 +4888,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiScrollArea CreateGumpScrollArea(int x, int y, int width, int height)
         {
-            GameActions.Print("API.CreateGumpScrollArea will be removed soon, update your script to use API.Gumps.CreateGumpScrollArea instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpScrollArea will be removed soon, update your macro to use API.Gumps.CreateGumpScrollArea instead", Constants.HUE_WARN);
             return Gumps.CreateGumpScrollArea(x, y, width, height);
         }
         /// <summary>
@@ -4897,7 +4897,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiGumpPic CreateGumpPic(ushort graphic, int x = 0, int y = 0, ushort hue = 0)
         {
-            GameActions.Print("API.CreateGumpPic will be removed soon, update your script to use API.Gumps.CreateGumpPic instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateGumpPic will be removed soon, update your macro to use API.Gumps.CreateGumpPic instead", Constants.HUE_WARN);
             return Gumps.CreateGumpPic(graphic, x, y, hue);
         }
         /// <summary>
@@ -4906,7 +4906,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiControlDropDown CreateDropDown(int width, IList<string> items, int selectedIndex = 0)
         {
-            GameActions.Print("API.CreateDropDown will be removed soon, update your script to use API.Gumps.CreateDropDown instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateDropDown will be removed soon, update your macro to use API.Gumps.CreateDropDown instead", Constants.HUE_WARN);
             return Gumps.CreateDropDown(width, items, selectedIndex);
         }
         /// <summary>
@@ -4915,7 +4915,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiNineSliceGump CreateModernGump(int x, int y, int width, int height, bool resizable = true, int minWidth = 50, int minHeight = 50, object onResized = null)
         {
-            GameActions.Print("API.CreateModernGump will be removed soon, update your script to use API.Gumps.CreateModernGump instead", Constants.HUE_WARN);
+            GameActions.Print("API.CreateModernGump will be removed soon, update your macro to use API.Gumps.CreateModernGump instead", Constants.HUE_WARN);
             return Gumps.CreateModernGump(x, y, width, height, resizable, minWidth, minHeight, onResized);
         }
         /// <summary>
@@ -4924,7 +4924,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public object AddControlOnClick(object control, object onClick, bool leftOnly = true)
         {
-            GameActions.Print("API.AddControlOnClick will be removed soon, update your script to use API.Gumps.AddControlOnClick instead", Constants.HUE_WARN);
+            GameActions.Print("API.AddControlOnClick will be removed soon, update your macro to use API.Gumps.AddControlOnClick instead", Constants.HUE_WARN);
             return Gumps.AddControlOnClick(control, onClick, leftOnly);
         }
         /// <summary>
@@ -4933,7 +4933,7 @@ namespace ClassicUO.LegionScripting
         [Obsolete("Remove after 11-1-26")]
         public ApiUiBaseControl AddControlOnDisposed(ApiUiBaseControl control, object onDispose)
         {
-            GameActions.Print("API.AddControlOnDisposed will be removed soon, update your script to use API.Gumps.AddControlOnDisposed instead", Constants.HUE_WARN);
+            GameActions.Print("API.AddControlOnDisposed will be removed soon, update your macro to use API.Gumps.AddControlOnDisposed instead", Constants.HUE_WARN);
             return Gumps.AddControlOnDisposed(control, onDispose);
         }
 
@@ -5003,13 +5003,13 @@ namespace ClassicUO.LegionScripting
         /// API.ToggleScript("mygroup/MyScript.py")
         /// ```
         /// </summary>
-        /// <param name="scriptPath">The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts" to avoid ambiguity between scripts that share a file name.</param>
+        /// <param name="scriptPath">The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts" to avoid ambiguity between scripts that share a file name.</param>
         /// <exception cref="Exception"></exception>
         public void ToggleScript(string scriptPath) => OnMain
         (() =>
             {
                 if (string.IsNullOrEmpty(scriptPath))
-                    throw new Exception("[ToggleScript] Script path can't be empty.");
+                    throw new Exception("[ToggleScript] Macro path can't be empty.");
 
                 foreach (ScriptFile script in LegionScripting.LoadedScripts)
                 {
@@ -5033,13 +5033,13 @@ namespace ClassicUO.LegionScripting
         /// API.PlayScript("mygroup/MyScript.py")
         /// ```
         /// </summary>
-        /// <param name="scriptPath">The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name.</param>
+        /// <param name="scriptPath">The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name.</param>
         public void PlayScript(string scriptPath) => OnMain
         (() =>
             {
                 if (string.IsNullOrEmpty(scriptPath))
                 {
-                    GameActions.Print(World, "[PlayScript] Script path can't be empty.");
+                    GameActions.Print(World, "[PlayScript] Macro path can't be empty.");
                     return;
                 }
 
@@ -5061,13 +5061,13 @@ namespace ClassicUO.LegionScripting
         /// API.StopScript("mygroup/MyScript.py")
         /// ```
         /// </summary>
-        /// <param name="scriptPath">The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name.</param>
+        /// <param name="scriptPath">The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name.</param>
         public void StopScript(string scriptPath) => OnMain
         (() =>
             {
                 if (string.IsNullOrEmpty(scriptPath))
                 {
-                    GameActions.Print(World, "[StopScript] Script path can't be empty.");
+                    GameActions.Print(World, "[StopScript] Macro path can't be empty.");
                     return;
                 }
 
@@ -5084,7 +5084,7 @@ namespace ClassicUO.LegionScripting
 
         /// <summary>
         /// Get the paths of all currently running legion scripts.
-        /// The paths are relative to the LegionScripts folder and can be passed
+        /// The paths are relative to the macros folder and can be passed
         /// straight back to PlayScript, StopScript, ToggleScript or IsScriptRunning.
         /// Example:
         /// ```py
@@ -5113,7 +5113,7 @@ namespace ClassicUO.LegionScripting
         ///     API.PlayScript("mygroup/MyScript.py")
         /// ```
         /// </summary>
-        /// <param name="scriptPath">The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name.</param>
+        /// <param name="scriptPath">The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name.</param>
         /// <returns>True if the script is currently running.</returns>
         public bool IsScriptRunning(string scriptPath) => OnMain
         (() =>

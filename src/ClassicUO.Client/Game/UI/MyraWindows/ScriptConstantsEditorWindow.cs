@@ -104,7 +104,7 @@ public class ScriptConstantsEditorWindow : MyraControl
         {
             if (string.IsNullOrWhiteSpace(_filterText))
             {
-                _constantsPanel.Widgets.Add(new MyraLabel("No constants found in script.\nConstants must be top-level assignments with UPPERCASE names.\nExample:  MAX_DISTANCE = 10", MyraLabel.TextStyle.P));
+                _constantsPanel.Widgets.Add(new MyraLabel("No constants found in macro.\nConstants must be top-level assignments with UPPERCASE names.\nExample:  MAX_DISTANCE = 10", MyraLabel.TextStyle.P));
             }
             else
             {

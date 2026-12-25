@@ -31,7 +31,7 @@ public class ScriptManagerWindow : MyraControl
         "# See examples at" +
         "\n#   https://github.com/paradiseuo/macros" +
         "\n# Or documentation at" +
-        "\n#   https://tazuo.org/legion/legionapi/";
+        "\n#   https://github.com/paradiseuo/client/blob/main/src/ClassicUO.Client/LegionScripting/docs/LegionAPI.md";
 
     private static string NoGroupText => TazLang.Get("scriptmanager_nogroup", "No group");
 
@@ -66,7 +66,7 @@ public class ScriptManagerWindow : MyraControl
         350
     );
 
-    public ScriptManagerWindow() : base(TazLang.Get("scriptmanager_title", "Script Manager"))
+    public ScriptManagerWindow() : base(TazLang.Get("scriptmanager_title", "Macros"))
     {
         Instance = this;
         CanBeSaved = true;
@@ -190,10 +190,10 @@ public class ScriptManagerWindow : MyraControl
         bool cacheDisabled = LegionScripting.LegionScripting.LScriptSettings.DisableModuleCache;
         ShowContextMenu(
             (TazLang.Get("scriptmanager_refresh", "Refresh"),                    () => _pendingReload = true),
-            (TazLang.Get("scriptmanager_scriptrecording", "Script Recording"),           () => UIManager.Add(new ScriptRecordingGump())),
-            (TazLang.Get("scriptmanager_scriptinginfo", "Scripting Info"),             ScriptingInfoGump.Show),
+            (TazLang.Get("scriptmanager_scriptrecording", "Macro Recording"),           () => UIManager.Add(new ScriptRecordingGump())),
+            (TazLang.Get("scriptmanager_scriptinginfo", "Macro Info"),             ScriptingInfoGump.Show),
             (TazLang.Get("scriptmanager_persistentvars", "Persistent Variables"),       PersistentVarsWindow.Show),
-            (TazLang.Get("scriptmanager_runningscripts", "Running Scripts"),           RunningScriptsWindow.Show),
+            (TazLang.Get("scriptmanager_runningscripts", "Running Macros"),           RunningScriptsWindow.Show),
             (ContextMenuLabelToggle(cacheDisabled, TazLang.Get("scriptmanager_disablemodulecache", "Disable module cache")), () =>
                 LegionScripting.LegionScripting.LScriptSettings.DisableModuleCache = !cacheDisabled)
         );
@@ -435,7 +435,7 @@ public class ScriptManagerWindow : MyraControl
             var mm = MacroManager.TryGetMacroManager(World.Instance);
             if (mm == null) return;
             var mac = new Macro(script.RelativePath);
-            mac.Items = new MacroObjectString(MacroType.ClientCommand, MacroSubType.MSC_NONE, "togglelscript " + script.RelativePath);
+            mac.Items = new MacroObjectString(MacroType.ClientCommand, MacroSubType.MSC_NONE, "togglemacro " + script.RelativePath);
             mm.PushToBack(mac);
             var bg = new MacroButtonGump(World.Instance, mac, 0, 0);
             bg.CenterXInViewPort();
@@ -448,7 +448,7 @@ public class ScriptManagerWindow : MyraControl
                 ShowZipDeleteConfirm(zs);
             else
                 ShowDeleteConfirm(
-                    TazLang.Get("scriptmanager_deletescript_title", "Delete Script"),
+                    TazLang.Get("scriptmanager_deletescript_title", "Delete Macro"),
                     TazLang.Get("scriptmanager_deletescript_msg", [script.FileName]),
                     () => PerformDeleteScript(script));
         }));
@@ -467,7 +467,7 @@ public class ScriptManagerWindow : MyraControl
         if (isRealGroup)
             items.Add((TazLang.Get("scriptmanager_renamegroup", "Rename Group"), () => ShowRenameGroupDialog(groupName, parentGroup)));
 
-        items.Add((TazLang.Get("scriptmanager_newscript", "New Script"), () => ShowNewScriptDialog(_contextMenuGroup, _contextMenuSubGroup)));
+        items.Add((TazLang.Get("scriptmanager_newscript", "New Macro"), () => ShowNewScriptDialog(_contextMenuGroup, _contextMenuSubGroup)));
 
         if (string.IsNullOrEmpty(parentGroup))
             items.Add((TazLang.Get("scriptmanager_newgroup", "New Group"), ShowNewGroupDialog));
@@ -489,12 +489,12 @@ public class ScriptManagerWindow : MyraControl
 
     private void ShowNewScriptDialog(string contextGroup, string contextSubGroup)
     {
-        var nameBox = new MyraInputBox { HintText = TazLang.Get("scriptmanager_scriptname_hint", "script_name"), Width = 220 };
+        var nameBox = new MyraInputBox { HintText = TazLang.Get("scriptmanager_scriptname_hint", "macro_name"), Width = 220 };
         var content = new VerticalStackPanel { Spacing = 4 };
-        content.Widgets.Add(new MyraLabel(TazLang.Get("scriptmanager_entername_script", "Enter a name for this script:"), MyraLabel.TextStyle.P));
+        content.Widgets.Add(new MyraLabel(TazLang.Get("scriptmanager_entername_script", "Enter a name for this macro:"), MyraLabel.TextStyle.P));
         content.Widgets.Add(nameBox);
 
-        new MyraDialog(TazLang.Get("scriptmanager_newscript", "New Script"), content, ok =>
+        new MyraDialog(TazLang.Get("scriptmanager_newscript", "New Macro"), content, ok =>
         {
             if (!ok) return;
             string name = nameBox.Text?.Trim() ?? "";
@@ -528,7 +528,7 @@ public class ScriptManagerWindow : MyraControl
         content.Widgets.Add(new MyraLabel(TazLang.Get("scriptmanager_newname_script", [displayName]), MyraLabel.TextStyle.P));
         content.Widgets.Add(nameBox);
 
-        new MyraDialog(TazLang.Get("scriptmanager_renamescript_title", "Rename Script"), content, ok =>
+        new MyraDialog(TazLang.Get("scriptmanager_renamescript_title", "Rename Macro"), content, ok =>
         {
             if (ok) PerformRenameScript(script, nameBox.Text?.Trim() ?? "");
         });
@@ -586,7 +586,7 @@ public class ScriptManagerWindow : MyraControl
             sanitizedName.Contains('\\') || sanitizedName.Contains('/') ||
             sanitizedName.Contains("..") || sanitizedName is "." or "..")
         {
-            GameActions.Print(World.Instance, TazLang.Get("scriptmanager_invalidscriptname", "Invalid script name."), 32);
+            GameActions.Print(World.Instance, TazLang.Get("scriptmanager_invalidscriptname", "Invalid macro name."), 32);
             return;
         }
 
@@ -817,7 +817,7 @@ public class ScriptManagerWindow : MyraControl
     private sealed class ZipDeleteDialog : MyraControl
     {
         public ZipDeleteDialog(string scriptName, string zipName, Action onDeleteScript, Action onDeleteZip)
-            : base(TazLang.Get("scriptmanager_deletezipscript_title", "Delete Zip Script"))
+            : base(TazLang.Get("scriptmanager_deletezipscript_title", "Delete Zip Macro"))
         {
             var layout = new VerticalStackPanel { Spacing = 8, Padding = new Thickness(8) };
 
@@ -831,7 +831,7 @@ public class ScriptManagerWindow : MyraControl
                 HorizontalAlignment = HorizontalAlignment.Right
             };
 
-            btnRow.Widgets.Add(new MyraButton(TazLang.Get("scriptmanager_deletescriptonly", "Delete Script Only"), () =>
+            btnRow.Widgets.Add(new MyraButton(TazLang.Get("scriptmanager_deletescriptonly", "Delete Macro Only"), () =>
             {
                 _disposeRequested = true;
                 onDeleteScript();

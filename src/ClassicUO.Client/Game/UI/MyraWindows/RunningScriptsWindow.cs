@@ -18,7 +18,7 @@ public class RunningScriptsWindow : MyraControl
         Orientation = Orientation.Vertical,
     };
 
-    public RunningScriptsWindow() : base("Running Scripts")
+    public RunningScriptsWindow() : base("Running Macros")
     {
         const int minWidth = 120;
         const int minHeight = 110;
@@ -77,7 +77,7 @@ public class RunningScriptsWindow : MyraControl
         if (scripts.Count == 0)
         {
             _scriptList.Widgets.Add(
-                new MyraLabel("No scripts currently running", MyraLabel.TextStyle.P) { Margin = new Thickness(4) }
+                new MyraLabel("No macros currently running", MyraLabel.TextStyle.P) { Margin = new Thickness(4) }
             );
             return;
         }

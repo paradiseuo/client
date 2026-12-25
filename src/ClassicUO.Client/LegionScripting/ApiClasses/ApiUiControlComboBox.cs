@@ -46,7 +46,7 @@ public class ApiUiControlDropDown(Combobox combobox, LegionAPI api) : ApiUiBaseC
                 }
                 catch (Exception ex)
                 {
-                    Game.GameActions.Print($"Script callback error: {ex}", Constants.HUE_ERROR);
+                    Game.GameActions.Print($"Macro callback error: {ex}", Constants.HUE_ERROR);
                 }
             });
         };

@@ -93,7 +93,7 @@ public static class HudTabContent
         HideHudFlags.InfoBar => "Information bars",
         HideHudFlags.SpellIcons => "Spell icon buttons",
         HideHudFlags.NameOverheadGump => "Name overhead displays",
-        HideHudFlags.ScriptManagerGump => "Script manager window",
+        HideHudFlags.ScriptManagerGump => "Macros window",
         HideHudFlags.PlayerChar => "Player character (your avatar in the game world)",
         HideHudFlags.Mouse => "Mouse cursor",
         HideHudFlags.HealthBarCollector => "Health bar collector window",

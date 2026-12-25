@@ -59,7 +59,7 @@ public class CrashSuggestedFixTests
         string fix = CrashSuggestedFix.Get(exception);
 
         fix.Should().NotBeNullOrWhiteSpace();
-        fix.Should().Contain("Legion script");
+        fix.Should().Contain("A macro crashed");
         fix.Should().Contain("ParadiseUO");
     }
 
@@ -207,7 +207,7 @@ public class CrashSuggestedFixTests
 
         fix.Should().NotBeNullOrWhiteSpace();
         fix.Should().Contain("FontStashSharp");
-        fix.Should().Contain("script");
+        fix.Should().Contain("macro");
     }
 
     [Fact]

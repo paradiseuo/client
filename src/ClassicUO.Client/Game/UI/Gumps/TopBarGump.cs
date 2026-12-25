@@ -234,7 +234,7 @@ namespace ClassicUO.Game.UI.Gumps
             var menu = new ContextMenuControl(this);
             menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
             menu.Add(TazLang.Get("topbargump_assistant", "Automation"), AssistantWindow.Show);
-            menu.Add(TazLang.Get("topbargump_legionscript", "Macro Scripts"), ScriptManagerWindow.Show);
+            menu.Add(TazLang.Get("topbargump_macros", "Macros"), ScriptManagerWindow.Show);
             menu.Add(TazLang.Get("topbargump_actionbars", "Action Bars"), PromptNewActionBar);
             menu.Add(TazLang.Get("topbargump_objectlookup", "Object Lookup"), TargetObjectLookup);
 

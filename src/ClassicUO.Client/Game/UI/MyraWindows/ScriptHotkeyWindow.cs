@@ -18,7 +18,7 @@ public class ScriptHotkeyWindow : MyraControl
 {
     private readonly ScriptFile _script;
 
-    public ScriptHotkeyWindow(ScriptFile script) : base("Set Script Hotkey")
+    public ScriptHotkeyWindow(ScriptFile script) : base("Set Macro Hotkey")
     {
         _script = script;
 
@@ -30,7 +30,7 @@ public class ScriptHotkeyWindow : MyraControl
 
         layout.Widgets.Add(new MyraLabel($"Hotkey for '{displayName}'", MyraLabel.TextStyle.H3));
         layout.Widgets.Add(new MyraLabel(script.RelativePath, MyraLabel.TextStyle.P) { TextColor = Color.Gray });
-        layout.Widgets.Add(new MyraLabel("Pressing this hotkey toggles the script on/off.", MyraLabel.TextStyle.P));
+        layout.Widgets.Add(new MyraLabel("Pressing this hotkey toggles the macro on/off.", MyraLabel.TextStyle.P));
 
         // Key, mouse-button and controller bindings can all toggle the script; wheel and
         // modifier-only captures are rejected by SetBinding since they can't reliably toggle.

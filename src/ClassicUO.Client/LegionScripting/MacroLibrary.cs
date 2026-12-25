@@ -118,7 +118,7 @@ public static class MacroLibrary
             using (var writer = new StreamWriter(stream))
                 writer.Write(contents);
 
-            GameActions.Print(World.Instance, TazLang.GetEx("macrolibrary_saved", "Saved {0} to your scripts.", [savedName]));
+            GameActions.Print(World.Instance, TazLang.GetEx("macrolibrary_saved", "Saved {0} to your macros.", [savedName]));
             ScriptManagerWindow.Instance?.Refresh();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
