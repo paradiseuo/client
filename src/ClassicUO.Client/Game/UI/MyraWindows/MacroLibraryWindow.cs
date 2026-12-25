@@ -37,7 +37,6 @@ public class MacroLibraryWindow : MyraControl
 
     public MacroLibraryWindow() : base(TazLang.Get("macrolibrary_title", "Macro Library"))
     {
-        CanBeSaved = true;
         Build();
         CenterInViewPort();
         LoadList();
