@@ -185,7 +185,7 @@ namespace ClassicUO.Game.UI.Controls
             _scroll.Width = _background.Width;
 
             X = Mouse.Position.X + 5;
-            Y = Mouse.Position.Y - 20;
+            Y = Mouse.Position.Y;
 
             if (X + _background.Width > windowWidth)
             {
