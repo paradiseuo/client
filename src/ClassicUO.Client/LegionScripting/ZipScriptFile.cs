@@ -92,7 +92,7 @@ public class ZipScriptFile : ScriptFile
 
         ICollection<string> paths = PythonEngine.GetSearchPaths();
         paths.Add(System.IO.Path.Combine(CUOEnviroment.ExecutablePath, "iplib"));
-        paths.Add(System.IO.Path.Combine(CUOEnviroment.ExecutablePath, "LegionScripts"));
+        paths.Add(LegionScripting.ScriptPath);
         paths.Add(ZipPath);
         paths.Add(System.IO.Path.GetDirectoryName(ZipPath) ?? Environment.CurrentDirectory);
 

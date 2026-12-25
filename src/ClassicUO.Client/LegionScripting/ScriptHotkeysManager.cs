@@ -19,7 +19,7 @@ namespace ClassicUO.LegionScripting
     internal static class ScriptHotkeysManager
     {
         private const string IdPrefix = "lscript:";
-        private const string Category = "Legion Scripts";
+        private const string Category = "Macros";
 
         /// <summary>
         /// Re-register a hotkey entry for every tracked script, pruning any whose script no longer

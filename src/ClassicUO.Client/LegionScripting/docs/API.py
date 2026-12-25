@@ -3978,7 +3978,7 @@ def StopScript(scriptPath: "str") -> None:
 def ListRunningScripts() -> "list[str]":
     """
     Get the paths of all currently running legion scripts.
-    The paths are relative to the LegionScripts folder and can be passed
+    The paths are relative to the macros folder and can be passed
     straight back to PlayScript, StopScript, ToggleScript or IsScriptRunning.
     
     **Example:**

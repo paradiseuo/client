@@ -12,7 +12,7 @@ public class ScriptErrorWindow : MyraControl
 {
     private static int _id = 1;
 
-    public ScriptErrorWindow(ScriptErrorDetails errorDetails) : base("Script Error " + _id++)
+    public ScriptErrorWindow(ScriptErrorDetails errorDetails) : base("Macro Error " + _id++)
     {
         Build(errorDetails);
         _rootWindow.UpdateArrange();
@@ -25,7 +25,7 @@ public class ScriptErrorWindow : MyraControl
     {
         var root = new VerticalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
 
-        root.Widgets.Add(new MyraLabel("Your script encountered an error, here's what we know:", MyraLabel.TextStyle.P));
+        root.Widgets.Add(new MyraLabel("Your macro encountered an error, here's what we know:", MyraLabel.TextStyle.P));
 
         // Clickable red error message
         var errorLabel = new MyraLabel(errorDetails.ErrorMsg, MyraLabel.TextStyle.P)

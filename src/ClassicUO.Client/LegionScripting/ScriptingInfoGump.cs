@@ -46,7 +46,7 @@ namespace ClassicUO.LegionScripting
         private void InitializeComponents()
         {
             // Title
-            titleTextBox = TextBox.GetOne("Scripting Info", TrueTypeLoader.EMBEDDED_FONT, 18, Color.DarkOrange, TextBox.RTLOptions.Default(Width - 2 * BorderSize));
+            titleTextBox = TextBox.GetOne("Macro Info", TrueTypeLoader.EMBEDDED_FONT, 18, Color.DarkOrange, TextBox.RTLOptions.Default(Width - 2 * BorderSize));
             titleTextBox.X = BorderSize;
             titleTextBox.Y = BorderSize;
             titleTextBox.AcceptMouseInput = false;

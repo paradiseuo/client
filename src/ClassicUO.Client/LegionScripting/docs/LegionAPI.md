@@ -3868,7 +3868,7 @@ API.ToggleScript("mygroup/MyScript.py")
 
 | Name | Type | Optional | Description |
 | --- | --- | --- | --- |
-| `scriptPath` | `string` | ❌ No | The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts" to avoid ambiguity between scripts that share a file name. |
+| `scriptPath` | `string` | ❌ No | The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts" to avoid ambiguity between scripts that share a file name. |
 
 **Return Type:** `void` *(Does not return anything)*
 
@@ -3892,7 +3892,7 @@ API.PlayScript("mygroup/MyScript.py")
 
 | Name | Type | Optional | Description |
 | --- | --- | --- | --- |
-| `scriptPath` | `string` | ❌ No | The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name. |
+| `scriptPath` | `string` | ❌ No | The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name. |
 
 **Return Type:** `void` *(Does not return anything)*
 
@@ -3912,7 +3912,7 @@ API.StopScript("mygroup/MyScript.py")
 
 | Name | Type | Optional | Description |
 | --- | --- | --- | --- |
-| `scriptPath` | `string` | ❌ No | The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name. |
+| `scriptPath` | `string` | ❌ No | The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name. |
 
 **Return Type:** `void` *(Does not return anything)*
 
@@ -3921,7 +3921,7 @@ API.StopScript("mygroup/MyScript.py")
 ### ListRunningScripts
 
 Get the paths of all currently running legion scripts.
-The paths are relative to the LegionScripts folder and can be passed
+The paths are relative to the macros folder and can be passed
 straight back to PlayScript, StopScript, ToggleScript or IsScriptRunning.
 
 **Example:**
@@ -3950,7 +3950,7 @@ if not API.IsScriptRunning("mygroup/MyScript.py"):
 
 | Name | Type | Optional | Description |
 | --- | --- | --- | --- |
-| `scriptPath` | `string` | ❌ No | The script's path relative to the LegionScripts folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name. |
+| `scriptPath` | `string` | ❌ No | The script's path relative to the macros folder (e.g. "mygroup/MyScript.py"). Use a path returned by ListRunningScripts to avoid ambiguity between scripts that share a file name. |
 
 **Return Type:** `bool` - True if the script is currently running.
 

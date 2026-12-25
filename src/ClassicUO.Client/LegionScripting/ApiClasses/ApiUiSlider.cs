@@ -91,7 +91,7 @@ public class ApiUiSlider(HSliderBar slider, LegionAPI api) : ApiUiBaseControl(sl
                 }
                 catch (Exception ex)
                 {
-                    Game.GameActions.Print($"Script callback error: {ex}", Constants.HUE_ERROR);
+                    Game.GameActions.Print($"Macro callback error: {ex}", Constants.HUE_ERROR);
                 }
             });
         };

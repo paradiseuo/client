@@ -48,7 +48,7 @@ namespace ClassicUO.LegionScripting
         private void BuildGump()
         {
             // Title bar
-            _titleBar = new Label("Script Recording - Stopped", true, 52, font: 1)
+            _titleBar = new Label("Macro Recording - Stopped", true, 52, font: 1)
             {
                 X = BorderSize + 10,
                 Y = BorderSize + 10
@@ -152,7 +152,7 @@ namespace ClassicUO.LegionScripting
 
             // Bottom buttons
             int bottomY = Height - BorderSize - 35;
-            _copyButton = new NiceButton(BorderSize + 10, bottomY, 100, 25, ButtonAction.Activate, "Copy Script", 0, TEXT_ALIGN_TYPE.TS_CENTER)
+            _copyButton = new NiceButton(BorderSize + 10, bottomY, 100, 25, ButtonAction.Activate, "Copy Macro", 0, TEXT_ALIGN_TYPE.TS_CENTER)
             {
                 ButtonParameter = (int)RecordingAction.Copy,
                 DisplayBorder = true
@@ -160,7 +160,7 @@ namespace ClassicUO.LegionScripting
             _copyButton.MouseUp += OnButtonClick;
             Add(_copyButton);
 
-            _saveButton = new NiceButton(BorderSize + 120, bottomY, 100, 25, ButtonAction.Activate, "Save Script", 0, TEXT_ALIGN_TYPE.TS_CENTER)
+            _saveButton = new NiceButton(BorderSize + 120, bottomY, 100, 25, ButtonAction.Activate, "Save Macro", 0, TEXT_ALIGN_TYPE.TS_CENTER)
             {
                 ButtonParameter = (int)RecordingAction.Save,
                 DisplayBorder = true
@@ -301,7 +301,7 @@ namespace ClassicUO.LegionScripting
                 ? (recorder.IsPaused ? "Paused" : "Recording")
                 : "Stopped";
 
-            _titleBar.Text = $"Script Recording - {status}";
+            _titleBar.Text = $"Macro Recording - {status}";
 
             // Update buttons
             _recordButton.SetText(recorder.IsRecording ? "Stop" : "Record");
@@ -508,11 +508,11 @@ namespace ClassicUO.LegionScripting
             {
                 string script = ScriptRecorder.Instance.GenerateScript(_recordPausesCheckbox.IsChecked);
                 SDL3.SDL.SDL_SetClipboardText(script);
-                GameActions.Print("Script copied to clipboard!");
+                GameActions.Print("Macro copied to clipboard!");
             }
             catch (Exception ex)
             {
-                GameActions.Print($"Failed to copy script: {ex.Message}");
+                GameActions.Print($"Failed to copy macro: {ex.Message}");
             }
         }
 
@@ -527,17 +527,17 @@ namespace ClassicUO.LegionScripting
                 }
 
                 string script = ScriptRecorder.Instance.GenerateScript(_recordPausesCheckbox.IsChecked);
-                string fileName = $"recorded_script_{DateTime.Now:yyyyMMdd_HHmmss}.py";
+                string fileName = $"recorded_macro_{DateTime.Now:yyyyMMdd_HHmmss}.py";
                 string filePath = System.IO.Path.Combine(LegionScripting.ScriptPath, fileName);
 
                 System.IO.File.WriteAllText(filePath, script);
-                GameActions.Print($"Script saved as {fileName}");
+                GameActions.Print($"Macro saved as {fileName}");
 
                 MainThreadQueue.EnqueueAction(() => ScriptManagerWindow.Instance?.Refresh());
             }
             catch (Exception ex)
             {
-                GameActions.Print($"Failed to save script: {ex.Message}", Constants.HUE_ERROR);
+                GameActions.Print($"Failed to save macro: {ex.Message}", Constants.HUE_ERROR);
             }
         }
 
