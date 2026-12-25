@@ -29,7 +29,7 @@ public class ScriptManagerWindow : MyraControl
 {
     private const string SCRIPT_HEADER =
         "# See examples at" +
-        "\n#   https://github.com/PlayTazUO/PublicLegionScripts/" +
+        "\n#   https://github.com/paradiseuo/macros" +
         "\n# Or documentation at" +
         "\n#   https://tazuo.org/legion/legionapi/";
 
@@ -173,6 +173,7 @@ public class ScriptManagerWindow : MyraControl
 
         bar.Widgets.Add(new MyraButton(TazLang.Get("scriptmanager_menu", "Menu"), ShowMainMenu));
         bar.Widgets.Add(new MyraButton(TazLang.Get("scriptmanager_addbutton", "Add +"), ShowAddMenu));
+        bar.Widgets.Add(new MyraButton(TazLang.Get("macrolibrary_title", "Macro Library"), MacroLibraryWindow.Show));
 
         var searchBox = new MyraInputBox { HintText = TazLang.Get("scriptmanager_search_hint", "Search..."), Width = 180 };
         searchBox.TextChangedByUser += (_, _) =>
@@ -189,7 +190,6 @@ public class ScriptManagerWindow : MyraControl
         bool cacheDisabled = LegionScripting.LegionScripting.LScriptSettings.DisableModuleCache;
         ShowContextMenu(
             (TazLang.Get("scriptmanager_refresh", "Refresh"),                    () => _pendingReload = true),
-            (TazLang.Get("scriptmanager_publicbrowser", "Public Script Browser"),      ScriptBrowser.Show),
             (TazLang.Get("scriptmanager_scriptrecording", "Script Recording"),           () => UIManager.Add(new ScriptRecordingGump())),
             (TazLang.Get("scriptmanager_scriptinginfo", "Scripting Info"),             ScriptingInfoGump.Show),
             (TazLang.Get("scriptmanager_persistentvars", "Persistent Variables"),       PersistentVarsWindow.Show),

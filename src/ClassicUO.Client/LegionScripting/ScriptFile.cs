@@ -148,8 +148,7 @@ public partial class ScriptFile : IDisposable
 
             FileContentsJoined = newContents;
 
-            string pattern = @"^\s*(?:from\s+[\w.]+\s+import\s+API|import\s+API)\s*$";
-            FileContentsJoined = System.Text.RegularExpressions.Regex.Replace(FileContentsJoined, pattern, string.Empty, System.Text.RegularExpressions.RegexOptions.Multiline);
+            FileContentsJoined = StripApiImport(FileContentsJoined);
 
             return c;
         }
@@ -159,6 +158,11 @@ public partial class ScriptFile : IDisposable
             return [];
         }
     }
+
+    /// <summary>Removes the import of <c>API</c>, which is only there for editors: the client supplies it as a builtin.</summary>
+    /// <param name="code">The script's text.</param>
+    /// <returns>The text without it.</returns>
+    protected static string StripApiImport(string code) => MatchApiImports().Replace(code, string.Empty);
 
     public virtual bool FileExists() => File.Exists(FullPath);
 
@@ -324,4 +328,7 @@ public partial class ScriptFile : IDisposable
 
     [GeneratedRegex(@"^using\s+\w[\w\d]*(?:\.\w[\w\d]*)*;$", RegexOptions.Multiline | RegexOptions.Compiled)]
     private static partial Regex MatchUsingDirectives();
+
+    [GeneratedRegex(@"^\s*(?:from\s+[\w.]+\s+import\s+API|import\s+API)\s*$", RegexOptions.Multiline)]
+    private static partial Regex MatchApiImports();
 }

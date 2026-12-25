@@ -12,6 +12,7 @@ using ClassicUO.Game.Data;
 using ClassicUO.Game.UI.Gumps;
 using ClassicUO.Configuration;
 using ClassicUO.Game.UI;
+using ClassicUO.Game.UI.MyraWindows;
 using ClassicUO.LegionScripting;
 using Myra;
 
@@ -31,7 +32,7 @@ namespace ClassicUO.Game.Managers
 
         public void Initialize()
         {
-            Register("sb", (s)=>ScriptBrowser.Show());
+            Register("sb", (s)=>MacroLibraryWindow.Show());
 
             Register("updateapi", (s) =>
             {
