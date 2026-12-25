@@ -5,6 +5,7 @@ All notable changes to the ParadiseUO client are recorded here.
 ## 12/25/26
 * ***New:*** Pathfind, near the top of the world map's right-click menu, walks to the spot that was clicked, with no coordinates to type. It replaces Pathfind to location
 * ***Change:*** The world map's right-click menu is Pathfind, Markers, and Options. Markers holds Toggle markers and Marker options. Follow player, Tilt map, Go to location, Info toggles, Web map, and Save & close are in Options. Labels share one style, and marker groups and zone files are listed by name alone
+* ***Fix:*** Right-click menus open below and to the right of the mouse, instead of starting a little above it
 
 ## 12/24/26
 * ***Change:*** The menu bar is Character, Inventory, Journal, World Map, Tools, and Info. Loot Helper, Automation (the Assistant), Macro Scripts (Legion Script), Action Bars, and Object Lookup (the old Info) are under Tools. FPS (Debug), Ping (the network stats), Nameplates, and Commands are under Info. More +, with Help, Radar Map, the extra tools, and the developer windows, is hidden
