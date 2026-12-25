@@ -207,7 +207,7 @@ public class CrashSuggestedFixTests
 
         fix.Should().NotBeNullOrWhiteSpace();
         fix.Should().Contain("FontStashSharp");
-        fix.Should().Contain("script");
+        fix.Should().Contain("macro");
     }
 
     [Fact]
