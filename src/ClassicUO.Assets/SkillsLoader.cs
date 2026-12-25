@@ -38,7 +38,7 @@ namespace ClassicUO.Assets
             _file.FillEntries();
 
             byte[] buf = new byte[256];
-            for (int i = 0, count = 0; i < _file.Entries.Length; i++)
+            for (int i = 0, count = 0; i < _file.Entries.Length && count < SkillEntry.SHARD_SKILL_COUNT; i++)
             {
                 ref UOFileIndex entry = ref _file.GetValidRefEntry(i);
                 if (entry.Length <= 0) continue;
@@ -71,6 +71,12 @@ namespace ClassicUO.Assets
 
     public class SkillEntry
     {
+        /// <summary>
+        /// How many skills the shard uses. Everything in the game's files from Necromancy on isn't on the shard, so it's
+        /// never loaded and no window can list it. The server still sends values for those skills, which are ignored.
+        /// </summary>
+        public const int SHARD_SKILL_COUNT = (int)HardCodedName.Necromancy;
+
         public SkillEntry(int index, string name, bool hasAction)
         {
             Index = index;

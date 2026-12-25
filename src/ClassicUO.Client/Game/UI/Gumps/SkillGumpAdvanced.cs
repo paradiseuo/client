@@ -13,7 +13,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using System.Xml;
 
 namespace ClassicUO.Game.UI.Gumps
@@ -325,27 +324,6 @@ namespace ClassicUO.Game.UI.Gumps
 
             if (World.SkillsGroupManager.IsActive)
             {
-                World.SkillsGroupManager.Groups.Sort((s1, s2) =>
-                {
-                    Match m1 = Regex.Match(s1.Name, "^\\d+");
-                    Match m2 = Regex.Match(s2.Name, "^\\d+");
-                    if (!m1.Success || !m2.Success)
-                    {
-                        return s1.Name.CompareTo(s2.Name);
-                    }
-
-                    if (!int.TryParse(m1.Value, out int v1) || !int.TryParse(m2.Value, out int v2))
-                    {
-                        return s1.Name.CompareTo(s2.Name);
-                    }
-                    return v1.CompareTo(v2);
-
-                });
-                if (_sortAsc)
-                {
-                    World.SkillsGroupManager.Groups.Reverse();
-                }
-
                 foreach (SkillsGroup g in World.SkillsGroupManager.Groups)
                 {
                     var skillEntries = new List<SkillListEntry>();

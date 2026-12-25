@@ -500,15 +500,12 @@ namespace ClassicUO.Game.UI.Controls
                 switch (obj.SubMenuType)
                 {
                     case 1:
-                        int count = 0;
-                        int offset = 0;
-                        Macro.GetBoundByCode(obj.Code, ref count, ref offset);
+                        MacroSubType[] subTypes = Macro.GetSubTypes(obj.Code);
+                        string[] names = new string[subTypes.Length];
 
-                        string[] names = new string[count];
-
-                        for (int i = 0; i < count; i++)
+                        for (int i = 0; i < subTypes.Length; i++)
                         {
-                            names[i] = Macro.GetSubTypeName(obj.Code, (MacroSubType)(i + offset), _allSubHotkeysNames[i + offset]);
+                            names[i] = Macro.GetSubTypeName(obj.Code, subTypes[i], _allSubHotkeysNames[(int)subTypes[i]]);
                         }
 
                         var sub = new Combobox
@@ -517,15 +514,13 @@ namespace ClassicUO.Game.UI.Controls
                             Height,
                             180,
                             names,
-                            (int) obj.SubCode - offset,
+                            Math.Max(0, Array.IndexOf(subTypes, obj.SubCode)),
                             300
                         );
 
                         sub.OnOptionSelected += (senderr, ee) =>
                         {
-                            Macro.GetBoundByCode(obj.Code, ref count, ref offset);
-                            var subType = (MacroSubType) (offset + ee);
-                            obj.SubCode = subType;
+                            obj.SubCode = subTypes[ee];
                         };
 
                         Add(sub);
