@@ -1153,7 +1153,15 @@ namespace ClassicUO.Game
             return result;
         }
 
-        public bool WalkTo(int x, int y, int z, int distance, bool run = true)
+        /// <summary>Finds a path to a spot and starts walking it.</summary>
+        /// <param name="x">The X coordinate to walk to.</param>
+        /// <param name="y">The Y coordinate to walk to.</param>
+        /// <param name="z">The height to walk to.</param>
+        /// <param name="distance">How many tiles away is close enough.</param>
+        /// <param name="run">Whether to run.</param>
+        /// <param name="maxNodes">How many tiles to search before giving up, or 0 for the player's own setting.</param>
+        /// <returns>True if a path was found and the walk started.</returns>
+        public bool WalkTo(int x, int y, int z, int distance, bool run = true, int maxNodes = 0)
         {
             if (_world.Player == null /*|| World.Player.Stamina == 0*/ || _world.Player.IsParalyzed)
             {
@@ -1177,7 +1185,7 @@ namespace ClassicUO.Game
             _pathfindDistance = distance;
             AutoWalking = true;
 
-            if (FindPath(MaxNodes, false, run))
+            if (FindPath(maxNodes > 0 ? maxNodes : MaxNodes, false, run))
             {
                 _pointIndex = 1;
                 ProcessAutoWalk();
