@@ -440,8 +440,8 @@ namespace ClassicUO.Configuration
         public bool ShowJournalSystem { get; set => SetProperty(ref field, value); } = true;
         public bool ShowJournalGuildAlly { get; set => SetProperty(ref field, value); } = true;
 
-        public int WorldMapWidth { get; set => SetProperty(ref field, value); } = 400;
-        public int WorldMapHeight { get; set => SetProperty(ref field, value); } = 400;
+        public int WorldMapWidth { get; set => SetProperty(ref field, value); } = 250;
+        public int WorldMapHeight { get; set => SetProperty(ref field, value); } = 250;
         public int WorldMapFont { get; set => SetProperty(ref field, value); } = 3;
         public string WorldMapTtfFont { get; set => SetProperty(ref field, value); } = EmbeddedFontNames.AVADONIAN;
         public int WorldMapTtfFontSize { get; set => SetProperty(ref field, value); } = 20;
