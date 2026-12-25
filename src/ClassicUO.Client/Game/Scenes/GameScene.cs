@@ -108,6 +108,10 @@ namespace ClassicUO.Game.Scenes
 
         private readonly World _world;
 
+        // The tile behind a followed mobile is always a few steps away, so a longer search means it can't be reached.
+        private const int FOLLOW_TRAIL_MAX_NODES = 400;
+        private readonly FollowTrail _followTrail = new();
+
         public GameScene(World world)
         {
             _world = world;
@@ -1184,31 +1188,7 @@ namespace ClassicUO.Game.Scenes
                 }
             }
 
-            if (currentProfile.FollowingMode && SerialHelper.IsMobile(currentProfile.FollowingTarget) && !_world.Player.Pathfinder.AutoWalking)
-            {
-                Mobile follow = _world.Mobiles.Get(currentProfile.FollowingTarget);
-
-                if (follow != null)
-                {
-                    int distance = follow.Distance;
-
-                    if (distance > _world.ClientViewRange)
-                    {
-                        StopFollowing();
-                    }
-                    else if (distance > currentProfile.AutoFollowDistance)
-                    {
-                        if (!_world.Player.Pathfinder.WalkTo(follow.X, follow.Y, follow.Z, currentProfile.AutoFollowDistance) && !_world.Player.IsParalyzed)
-                        {
-                            StopFollowing();
-                        }
-                    }
-                }
-                else
-                {
-                    StopFollowing();
-                }
-            }
+            UpdateFollowing(currentProfile);
             Profiler.ExitContext("Movement");
 
             _world.Macros.Update();
@@ -1998,6 +1978,58 @@ namespace ClassicUO.Game.Scenes
 
             return true;
 
+        }
+
+        private void UpdateFollowing(Profile profile)
+        {
+            if (!profile.FollowingMode || !SerialHelper.IsMobile(profile.FollowingTarget))
+            {
+                _followTrail.Clear();
+
+                return;
+            }
+
+            Mobile follow = _world.Mobiles.Get(profile.FollowingTarget);
+
+            if (follow != null)
+            {
+                // Recorded during a walk too, or the trail would miss the steps taken meanwhile.
+                follow.GetEndPosition(out int x, out int y, out sbyte z, out _);
+                _followTrail.Record(follow.Serial, new FollowTile(x, y, z), follow.Steps.Count != 0);
+            }
+
+            // Paths start from the tile the player is drawn on, which is behind until the last step finishes.
+            if (_world.Player.Pathfinder.AutoWalking || _world.Player.Steps.Count != 0)
+            {
+                return;
+            }
+
+            if (follow == null || follow.Distance > _world.ClientViewRange)
+            {
+                StopFollowing();
+
+                return;
+            }
+
+            if (TryWalkFollowTrail(profile.AutoFollowDistance) || follow.Distance <= profile.AutoFollowDistance)
+            {
+                return;
+            }
+
+            if (!_world.Player.Pathfinder.WalkTo(follow.X, follow.Y, follow.Z, profile.AutoFollowDistance)
+                && !_world.Player.IsParalyzed)
+            {
+                StopFollowing();
+            }
+        }
+
+        private bool TryWalkFollowTrail(int distance)
+        {
+            PlayerMobile player = _world.Player;
+
+            return !player.IsParalyzed
+                && _followTrail.TryGetNext(new FollowTile(player.X, player.Y, player.Z), distance, out FollowTile next)
+                && player.Pathfinder.WalkTo(next.X, next.Y, next.Z, 0, maxNodes: FOLLOW_TRAIL_MAX_NODES);
         }
 
         private void StopFollowing()

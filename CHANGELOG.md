@@ -9,6 +9,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Scripts are called macros throughout, and the name Legion is gone from everything players see. Macro Scripts is now Macros, and the window behind Automation is named Automation. The commands are `playmacro`, `stopmacro`, and `togglemacro`, and the old names still work
 * ***Change:*** Macros are saved in `Data/Macros` instead of `LegionScripts`. An existing folder is moved the first time a character logs in
 * ***Change:*** Also close doors is on by default for new installs, and the auto follow distance is `2` tiles instead of `1` for new characters
+* ***Fix:*** Auto follow falls in behind the target and rounds corners where it did, instead of walking alongside. It walks to the tile the follow distance behind on the target's own trail, and uses distance alone until there's a trail
 * ***Fix:*** Right-click menus open below and to the right of the mouse, instead of starting a little above it
 
 ## 12/24/26
