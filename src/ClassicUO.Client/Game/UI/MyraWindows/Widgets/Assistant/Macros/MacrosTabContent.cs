@@ -389,23 +389,15 @@ public static class MacrosTabContent
             // Sub-type dropdown
             if (capturedAction.SubMenuType == 1)
             {
-                int subCount = 0, subOffset = 0;
-                Macro.GetBoundByCode(capturedAction.Code, ref subCount, ref subOffset);
-
-                var subValues = new MacroSubType[subCount];
-                string[] subNames = new string[subCount];
-                for (int si = 0; si < subCount; si++)
-                {
-                    subValues[si] = (MacroSubType)(si + subOffset);
-                    subNames[si] = Macro.GetSubTypeName(capturedAction.Code, subValues[si]);
-                }
+                MacroSubType[] subValues = Macro.GetSubTypes(capturedAction.Code);
+                string[] subNames = subValues.Select(sub => Macro.GetSubTypeName(capturedAction.Code, sub)).ToArray();
 
                 // The gump-list macro types (Open/Close/Minimize/Maximize/ToggleGump) show a list
                 // of available gumps. Sort that list the same way as the main macro list and add
                 // spacing after capitals for legibility; other sub-type lists keep their natural order.
                 if (_gumpListMacroTypes.Contains(capturedAction.Code))
                 {
-                    int[] order = Enumerable.Range(0, subCount)
+                    int[] order = Enumerable.Range(0, subValues.Length)
                         .OrderBy(i => subNames[i], StringComparer.OrdinalIgnoreCase)
                         .ToArray();
                     subValues = order.Select(i => subValues[i]).ToArray();

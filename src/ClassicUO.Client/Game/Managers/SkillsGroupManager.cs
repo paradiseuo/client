@@ -156,6 +156,11 @@ namespace ClassicUO.Game.Managers
 
     public sealed class SkillsGroupManager
     {
+        /// <summary>
+        /// Raised when the default groups change. Groups saved under an older number are replaced with the new defaults.
+        /// </summary>
+        private const int DEFAULTS_VERSION = 1;
+
         private bool _isActive;
         public bool IsActive
         {
@@ -237,6 +242,14 @@ namespace ClassicUO.Game.Managers
             if (root != null)
             {
                 Boolean.TryParse(root.GetAttribute("isActive"), out _isActive);
+
+                if (!int.TryParse(root.GetAttribute("version"), out int version) || version < DEFAULTS_VERSION)
+                {
+                    MakeDefault();
+
+                    return;
+                }
+
                 foreach (XmlElement xml in root.GetElementsByTagName("group"))
                 {
                     var g = new SkillsGroup();
@@ -275,6 +288,7 @@ namespace ClassicUO.Game.Managers
                 xml.WriteStartDocument(true);
                 xml.WriteStartElement("skillsgroups");
                 xml.WriteAttributeString("isActive", IsActive.ToString());
+                xml.WriteAttributeString("version", DEFAULTS_VERSION.ToString());
 
                 foreach (SkillsGroup k in Groups)
                 {
@@ -291,274 +305,20 @@ namespace ClassicUO.Game.Managers
         {
             Groups.Clear();
 
-            if (!LoadMULFile(Client.Game.UO.FileManager.GetUOFilePath("skillgrp.mul")))
+            foreach ((string nameKey, SkillEntry.HardCodedName[] skills) in DefaultSkillGroups.All)
             {
-                MakeDefaultMiscellaneous();
-                MakeDefaultCombat();
-                MakeDefaultTradeSkills();
-                MakeDefaultMagic();
-                MakeDefaultWilderness();
-                MakeDefaultThieving();
-                MakeDefaultBard();
-            }
+                var group = new SkillsGroup { Name = TazLang.Get(nameKey) };
 
-            foreach (SkillsGroup g in Groups)
-            {
-                g.Sort();
+                foreach (SkillEntry.HardCodedName skill in skills)
+                {
+                    group.Add((byte)skill);
+                }
+
+                group.Sort();
+                Add(group);
             }
 
             Save();
-        }
-
-        private void MakeDefaultMiscellaneous()
-        {
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("miscellaneous");
-            g.Add(4);
-            g.Add(6);
-            g.Add(10);
-            g.Add(12);
-            g.Add(19);
-            g.Add(3);
-            g.Add(36);
-
-            Add(g);
-        }
-
-        private void MakeDefaultCombat()
-        {
-            int count = Client.Game.UO.FileManager.Skills.SkillsCount;
-
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("combat");
-            g.Add(1);
-            g.Add(31);
-            g.Add(42);
-            g.Add(17);
-            g.Add(41);
-            g.Add(5);
-            g.Add(40);
-            g.Add(27);
-
-            if (count > 57)
-            {
-                g.Add(57);
-            }
-
-            g.Add(43);
-
-            if (count > 50)
-            {
-                g.Add(50);
-            }
-
-            if (count > 51)
-            {
-                g.Add(51);
-            }
-
-            if (count > 52)
-            {
-                g.Add(52);
-            }
-
-            if (count > 53)
-            {
-                g.Add(53);
-            }
-
-            Add(g);
-        }
-
-        private void MakeDefaultTradeSkills()
-        {
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("trade_skills");
-            g.Add(0);
-            g.Add(7);
-            g.Add(8);
-            g.Add(11);
-            g.Add(13);
-            g.Add(23);
-            g.Add(44);
-            g.Add(45);
-            g.Add(34);
-            g.Add(37);
-
-            Add(g);
-        }
-
-        private void MakeDefaultMagic()
-        {
-            int count = Client.Game.UO.FileManager.Skills.SkillsCount;
-
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("magic");
-            g.Add(16);
-
-            if (count > 56)
-            {
-                g.Add(56);
-            }
-
-            g.Add(25);
-            g.Add(46);
-
-            if (count > 55)
-            {
-                g.Add(55);
-            }
-
-            g.Add(26);
-
-            if (count > 54)
-            {
-                g.Add(54);
-            }
-
-            g.Add(32);
-
-            if (count > 49)
-            {
-                g.Add(49);
-            }
-
-            Add(g);
-        }
-
-        private void MakeDefaultWilderness()
-        {
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("wilderness");
-            g.Add(2);
-            g.Add(35);
-            g.Add(18);
-            g.Add(20);
-            g.Add(38);
-            g.Add(39);
-
-            Add(g);
-        }
-
-        private void MakeDefaultThieving()
-        {
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("thieving");
-            g.Add(14);
-            g.Add(21);
-            g.Add(24);
-            g.Add(30);
-            g.Add(48);
-            g.Add(28);
-            g.Add(33);
-            g.Add(47);
-
-            Add(g);
-        }
-
-        private void MakeDefaultBard()
-        {
-            var g = new SkillsGroup();
-            g.Name = TazLang.Get("bard");
-            g.Add(15);
-            g.Add(29);
-            g.Add(9);
-            g.Add(22);
-
-            Add(g);
-        }
-
-        private bool LoadMULFile(string path)
-        {
-            var info = new FileInfo(path);
-
-            if (!info.Exists)
-            {
-                return false;
-            }
-
-            try
-            {
-                byte skillidx = 0;
-                bool unicode = false;
-
-                using (var bin = new BinaryReader(File.OpenRead(info.FullName)))
-                {
-                    int start = 4;
-                    int strlen = 17;
-                    int count = bin.ReadInt32();
-
-                    if (count == -1)
-                    {
-                        unicode = true;
-                        count = bin.ReadInt32();
-                        start *= 2;
-                        strlen *= 2;
-                    }
-
-
-                    var sb = new StringBuilder(17);
-
-                    var g = new SkillsGroup();
-                    g.Name = TazLang.Get("miscellaneous");
-
-                    var groups = new SkillsGroup[count];
-                    groups[0] = g;
-
-                    for (int i = 0; i < count - 1; ++i)
-                    {
-                        short strbuild;
-                        bin.BaseStream.Seek(start + i * strlen, SeekOrigin.Begin);
-
-                        if (unicode)
-                        {
-                            while ((strbuild = bin.ReadInt16()) != 0)
-                            {
-                                sb.Append((char)strbuild);
-                            }
-                        }
-                        else
-                        {
-                            while ((strbuild = bin.ReadByte()) != 0)
-                            {
-                                sb.Append((char)strbuild);
-                            }
-                        }
-
-                        groups[i + 1] = new SkillsGroup
-                        {
-                            Name = sb.ToString()
-                        };
-
-                        sb.Clear();
-                    }
-
-                    bin.BaseStream.Seek(start + (count - 1) * strlen, SeekOrigin.Begin);
-
-                    while (bin.BaseStream.Length != bin.BaseStream.Position)
-                    {
-                        int grp = bin.ReadInt32();
-
-                        if (grp < groups.Length && skillidx < Client.Game.UO.FileManager.Skills.SkillsCount)
-                        {
-                            groups[grp].Add(skillidx++);
-                        }
-                    }
-
-                    for (int i = 0; i < groups.Length; i++)
-                    {
-                        Add(groups[i]);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Error($"Error while reading skillgrp.mul, using CUO defaults! exception given is: {e}");
-
-                return false;
-            }
-
-            return Groups.Count != 0;
         }
     }
 }

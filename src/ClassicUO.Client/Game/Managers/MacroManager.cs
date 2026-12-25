@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-2-Clause
+using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
 using ClassicUO.Game.GameObjects;
@@ -3362,6 +3363,29 @@ namespace ClassicUO.Game.Managers
             }
 
             return fallback ?? sub.ToString();
+        }
+
+        /// <summary>
+        /// The sub-types a player can pick for a macro action, in enum order. Skills that aren't on the shard are left out.
+        /// </summary>
+        /// <param name="code">The macro action.</param>
+        /// <returns>The sub-types to list.</returns>
+        public static MacroSubType[] GetSubTypes(MacroType code)
+        {
+            int count = 0, offset = 0;
+            GetBoundByCode(code, ref count, ref offset);
+
+            var subTypes = new List<MacroSubType>(count);
+
+            for (int i = 0; i < count; i++)
+            {
+                var subType = (MacroSubType)(i + offset);
+
+                if (code != MacroType.UseSkill || GetUseSkillIndex(subType) < SkillEntry.SHARD_SKILL_COUNT)
+                    subTypes.Add(subType);
+            }
+
+            return subTypes.ToArray();
         }
 
         public static MacroObject Create(MacroType code)

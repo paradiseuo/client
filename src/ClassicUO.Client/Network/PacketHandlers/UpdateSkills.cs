@@ -31,10 +31,10 @@ internal static class UpdateSkills
             {
                 bool haveButton = p.ReadBool();
                 int nameLength = p.ReadUInt8();
+                string name = p.ReadASCII(nameLength);
 
-                Client.Game.UO.FileManager.Skills.Skills.Add(
-                    new SkillEntry(i, p.ReadASCII(nameLength), haveButton)
-                );
+                if (i < SkillEntry.SHARD_SKILL_COUNT)
+                    Client.Game.UO.FileManager.Skills.Skills.Add(new SkillEntry(i, name, haveButton));
             }
 
             Client.Game.UO.FileManager.Skills.SortedSkills.AddRange(Client.Game.UO.FileManager.Skills.Skills);

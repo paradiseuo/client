@@ -3,6 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/25/26
+* ***Change:*** Skills that aren't on the shard (Necromancy, Focus, Chivalry, Bushido, Ninjitsu, Spellweaving, Mysticism, Imbuing, and Throwing) no longer appear in the skills windows, macros, or the counter bar
+* ***Change:*** The skill groups are Fighting, Hunting, Magic, Taming, Music, Thievery, Crafting, and Gathering, in that order. Every character's saved groups are replaced with these once
 * ***New:*** Pathfind, near the top of the world map's right-click menu, walks to the spot that was clicked, with no coordinates to type. It replaces Pathfind to location
 * ***Change:*** The world map's right-click menu is Pathfind, Markers, and Options. Markers holds Toggle markers and Marker options. Follow player, Tilt map, Go to location, Info toggles, Web map, and Save & close are in Options. Labels share one style, and marker groups and zone files are listed by name alone
 * ***New:*** Macro Library, a button in the Macros window, lists the shard's own macros and runs them straight from the macros repository, with nothing to download. It has one for training each of 47 skills, and Auto Bandage. It replaces the Public Script Browser, which listed TazUO's scripts

@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using ClassicUO.Assets;
 using SkillId = ClassicUO.Assets.SkillEntry.HardCodedName;
 
 namespace ClassicUO.Game.UI.Gumps.CharCreation
@@ -59,9 +60,9 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         ];
 
         /// <summary>
-        /// Whether a new character can start with a skill. Everything from Necromancy on isn't on the shard.
+        /// Whether a new character can start with a skill.
         /// </summary>
         /// <param name="skillIndex">Index of the skill in the game's files.</param>
-        public static bool IsOffered(int skillIndex) => skillIndex < (int)SkillId.Necromancy && !_hiddenSkills.Contains((SkillId)skillIndex);
+        public static bool IsOffered(int skillIndex) => skillIndex < SkillEntry.SHARD_SKILL_COUNT && !_hiddenSkills.Contains((SkillId)skillIndex);
     }
 }
