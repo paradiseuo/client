@@ -2,6 +2,10 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/26/26
+* ***Change:*** The standard status window holds only what the shard uses: strength, dexterity, intelligence, hit points, stamina, mana, maximum stats, armor, weight, damage, gold, and followers. It has 12 cells instead of 24, cut from the original picture
+* ***New:*** Buffs, a button in the menu bar between Inventory and Journal, opens the buff bar, the same as the button in the status window
+
 ## 12/25/26
 * ***Change:*** Skills that aren't on the shard (Necromancy, Focus, Chivalry, Bushido, Ninjitsu, Spellweaving, Mysticism, Imbuing, and Throwing) no longer appear in the skills windows, macros, or the counter bar
 * ***Change:*** The skill groups are Fighting, Hunting, Magic, Taming, Music, Thievery, Crafting, and Gathering, in that order. Every character's saved groups are replaced with these once
