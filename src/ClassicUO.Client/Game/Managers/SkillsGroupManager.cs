@@ -159,7 +159,7 @@ namespace ClassicUO.Game.Managers
         /// <summary>
         /// Raised when the default groups change. Groups saved under an older number are replaced with the new defaults.
         /// </summary>
-        private const int DEFAULTS_VERSION = 1;
+        private const int DEFAULTS_VERSION = 2;
 
         private bool _isActive;
         public bool IsActive
