@@ -214,10 +214,24 @@ internal static class GameActions
     internal static void OpenStatusBar(World world)
     {
         Client.Game.Audio.StopWarMusic();
+        ShowStatusWindow(world);
+    }
 
-        if (StatusGumpBase.GetStatusGump() == null)
+    /// <summary>Opens the player's status window, or brings it to the front if it's already open.</summary>
+    /// <param name="world">The world the player belongs to.</param>
+    internal static void ShowStatusWindow(World world)
+    {
+        Gump status = StatusGumpBase.GetStatusGump();
+
+        if (status == null)
         {
-            UIManager.Add(StatusGumpBase.AddStatusGump(world, ProfileManager.CurrentProfile.StatusGumpPosition.X, ProfileManager.CurrentProfile.StatusGumpPosition.Y));
+            Point position = ProfileManager.CurrentProfile.StatusGumpPosition;
+            UIManager.Add(StatusGumpBase.AddStatusGump(world, position.X, position.Y));
+        }
+        else
+        {
+            status.SetInScreen();
+            status.BringOnTop();
         }
     }
 

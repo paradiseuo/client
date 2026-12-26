@@ -32,6 +32,10 @@ namespace ClassicUO.Game.UI.Gumps
         private const int REMOVED_WIDTH = CELL_WIDTH * 2;
         private const int REMOVED_HEIGHT = CELL_HEIGHT;
 
+        private const int HEADER_Y = 50;
+        private const int HEADER_CENTER = 202;
+        private const int NAME_MARGIN = 4;
+
         private const int CELLS_LEFT = 42;
         private const int CELLS_TOP = 69;
         private const int CELL_INNER_WIDTH = 79;
@@ -49,16 +53,9 @@ namespace ClassicUO.Game.UI.Gumps
 
             AddBackground();
 
-            Add(
-                new Button((int)ButtonType.BuffIcon, BUFF_BUTTON_NORMAL, BUFF_BUTTON_PRESSED, BUFF_BUTTON_PRESSED)
-                {
-                    X = 40,
-                    Y = 50,
-                    ButtonAction = ButtonAction.Activate
-                }
-            );
-
-            AddLabel(MobileStats.Name, 60, 50, 284);
+            // The name stays centered in what the buff button and its text leave free.
+            int nameLeft = AddBuffButton() + NAME_MARGIN;
+            AddLabel(MobileStats.Name, nameLeft, HEADER_Y, (HEADER_CENTER - nameLeft) * 2);
 
             AddLock(0, 76);
             AddLock(1, 102);
@@ -98,6 +95,41 @@ namespace ClassicUO.Game.UI.Gumps
             }
 
             base.Update();
+        }
+
+        /// <summary>Adds the button that opens the buff bar, with its name beside it, which can be clicked too.</summary>
+        /// <returns>The right edge of the text.</returns>
+        private int AddBuffButton()
+        {
+            const int buttonX = 40;
+            const int textX = 58;
+            const int textHeight = 16;
+
+            Add(
+                new Button((int)ButtonType.BuffIcon, BUFF_BUTTON_NORMAL, BUFF_BUTTON_PRESSED, BUFF_BUTTON_PRESSED)
+                {
+                    X = buttonX,
+                    Y = HEADER_Y,
+                    ButtonAction = ButtonAction.Activate
+                }
+            );
+
+            var text = new Label(TazLang.Get("topbargump_buffs"), false, TEXT_HUE, font: 1) { X = textX, Y = HEADER_Y };
+            Add(text);
+
+            var textArea = new HitBox(textX, HEADER_Y, text.Width, textHeight, null, 0) { CanMove = true };
+
+            textArea.MouseUp += (_, e) =>
+            {
+                if (e.Button == MouseButtonType.Left)
+                {
+                    GameActions.OpenBuffBar(World);
+                }
+            };
+
+            Add(textArea);
+
+            return textX + text.Width;
         }
 
         private void AddBackground()
