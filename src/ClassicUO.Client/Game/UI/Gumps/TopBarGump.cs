@@ -63,8 +63,8 @@ namespace ClassicUO.Game.UI.Gumps
             int[][] textTable =
             {
                 new[] { 1, (int) Buttons.Paperdoll },
+                new[] { 1, (int) Buttons.Status },
                 new[] { 1, (int) Buttons.Inventory },
-                new[] { 1, (int) Buttons.Buffs },
                 new[] { 1, (int) Buttons.Journal },
             };
 
@@ -72,9 +72,9 @@ namespace ClassicUO.Game.UI.Gumps
 
             string[] texts =
             {
-                TazLang.Get("topbargump_character", "Character"),
+                TazLang.Get("topbargump_paperdoll", "Paperdoll"),
+                TazLang.Get("topbargump_status", "Status"),
                 cliloc.GetString(3000431, TazLang.Get("inventory")),
-                TazLang.Get("topbargump_buffs", "Buffs"),
                 cliloc.GetString(3000129, TazLang.Get("journal")),
             };
 
@@ -148,7 +148,7 @@ namespace ClassicUO.Game.UI.Gumps
             AddActionButton(
                 ref startX,
                 largeWidth,
-                StringHelper.CapitalizeAllWords(cliloc.GetString(1015233, TazLang.Get("world_map"))),
+                TazLang.Get("topbargump_map", "Map"),
                 () => GameActions.OpenWorldMap(World)
             );
             AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
@@ -452,13 +452,13 @@ namespace ClassicUO.Game.UI.Gumps
 
                     break;
 
-                case Buttons.Inventory:
-                    GameActions.OpenBackpack(World);
+                case Buttons.Status:
+                    GameActions.ShowStatusWindow(World);
 
                     break;
 
-                case Buttons.Buffs:
-                    GameActions.OpenBuffBar(World);
+                case Buttons.Inventory:
+                    GameActions.OpenBackpack(World);
 
                     break;
 
@@ -482,7 +482,7 @@ namespace ClassicUO.Game.UI.Gumps
             Debug,
             NetStats,
             UOStore,
-            Buffs,
+            Status,
         }
 
         private class RighClickableButton : Button

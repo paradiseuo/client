@@ -358,7 +358,7 @@ namespace ClassicUO.Configuration
         public bool ShowHealCureButtonsFriends { get; set => SetProperty(ref field, value); }
         public bool ShowHealCureButtonsPets { get; set => SetProperty(ref field, value); } = false;
 
-        public bool ShowInfoBar { get; set => SetProperty(ref field, value); } = true;
+        public bool ShowInfoBar { get; set => SetProperty(ref field, value); }
         public int InfoBarHighlightType { get; set => SetProperty(ref field, value); } // 0 = text colour changes, 1 = underline
 
         public bool CounterBarEnabled { get; set => SetProperty(ref field, value); }

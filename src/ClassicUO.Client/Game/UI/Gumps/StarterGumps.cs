@@ -6,8 +6,8 @@ using ClassicUO.Game.Managers;
 namespace ClassicUO.Game.UI.Gumps;
 
 /// <summary>
-/// Opens the windows a character starts with on its first login: the info bar, the world map, and one empty action
-/// bar. All are then saved with the character's window layout, so a player who closes one keeps it closed.
+/// Opens the windows a character starts with on its first login: the world map, one empty action bar, and the info bar
+/// if the profile shows it. All are then saved with the character's window layout, so a player who closes one keeps it closed.
 /// </summary>
 internal static class StarterGumps
 {
