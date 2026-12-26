@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/26/26
+* ***Change:*** The standard status window holds only what the shard uses: strength, dexterity, intelligence, hit points, stamina, mana, maximum stats, armor, weight, damage, gold, and followers. It has 12 cells instead of 24, cut from the original picture
 * ***New:*** Buffs, a button in the menu bar between Inventory and Journal, opens the buff bar, the same as the button in the status window
 
 ## 12/25/26
