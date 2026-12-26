@@ -18,14 +18,16 @@ namespace ClassicUO.Game.Managers
         [
             ("skill_group_fighting",
             [
-                SkillId.Anatomy, SkillId.ArmsLore, SkillId.Fencing, SkillId.Healing,
-                SkillId.MaceFighting, SkillId.Parrying, SkillId.ResistingSpells, SkillId.Swordsmanship,
-                SkillId.Tactics, SkillId.Wrestling
+                SkillId.Anatomy, SkillId.ArmsLore, SkillId.Fencing, SkillId.MaceFighting,
+                SkillId.Swordsmanship, SkillId.Tactics, SkillId.Wrestling
+            ]),
+            ("skill_group_survival",
+            [
+                SkillId.Camping, SkillId.Healing, SkillId.Parrying, SkillId.ResistingSpells
             ]),
             ("skill_group_hunting",
             [
-                SkillId.Archery, SkillId.Camping, SkillId.ForensicEvaluation, SkillId.TasteIdentification,
-                SkillId.Tracking
+                SkillId.Archery, SkillId.ForensicEvaluation, SkillId.TasteIdentification, SkillId.Tracking
             ]),
             ("skill_group_magic",
             [
@@ -36,7 +38,7 @@ namespace ClassicUO.Game.Managers
             [
                 SkillId.AnimalLore, SkillId.AnimalTaming, SkillId.Herding, SkillId.Veterinary
             ]),
-            ("skill_group_music",
+            ("skill_group_barding",
             [
                 SkillId.Enticement, SkillId.Musicanship, SkillId.Peacemaking, SkillId.Provocation
             ]),
