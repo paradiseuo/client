@@ -65,7 +65,6 @@ namespace ClassicUO.Game.UI.Gumps
                 new[] { 1, (int) Buttons.Paperdoll },
                 new[] { 1, (int) Buttons.Status },
                 new[] { 1, (int) Buttons.Inventory },
-                new[] { 1, (int) Buttons.Buffs },
                 new[] { 1, (int) Buttons.Journal },
             };
 
@@ -76,7 +75,6 @@ namespace ClassicUO.Game.UI.Gumps
                 TazLang.Get("topbargump_paperdoll", "Paperdoll"),
                 TazLang.Get("topbargump_status", "Status"),
                 cliloc.GetString(3000431, TazLang.Get("inventory")),
-                TazLang.Get("topbargump_buffs", "Buffs"),
                 cliloc.GetString(3000129, TazLang.Get("journal")),
             };
 
@@ -464,11 +462,6 @@ namespace ClassicUO.Game.UI.Gumps
 
                     break;
 
-                case Buttons.Buffs:
-                    GameActions.OpenBuffBar(World);
-
-                    break;
-
                 case Buttons.Journal:
                     GameActions.OpenJournal(World);
 
@@ -489,7 +482,6 @@ namespace ClassicUO.Game.UI.Gumps
             Debug,
             NetStats,
             UOStore,
-            Buffs,
             Status,
         }
 

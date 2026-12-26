@@ -6,8 +6,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** Status, a button in the menu bar beside Paperdoll, opens the status window or brings it to the front
 * ***Change:*** In the menu bar, Character is now Paperdoll, and World Map is now Map
 * ***Change:*** The info bar is off by default for new characters. Show info bar, in the options, turns it on
-* ***Change:*** The standard status window holds only what the shard uses: strength, dexterity, intelligence, hit points, stamina, mana, maximum stats, armor, weight, damage, gold, and followers. It has 12 cells instead of 24, cut from the original picture. Its buff bar button is labeled Buffs
-* ***New:*** Buffs, a button in the menu bar between Inventory and Journal, opens the buff bar, the same as the button in the status window
+* ***Change:*** The standard status window holds only what the shard uses: strength, dexterity, intelligence, hit points, stamina, mana, maximum stats, armor, weight, damage, gold, and followers. It has 12 cells instead of 24, cut from the original picture. The button that opens the buff bar is labeled Buffs
 
 ## 12/25/26
 * ***Change:*** Skills that aren't on the shard (Necromancy, Focus, Chivalry, Bushido, Ninjitsu, Spellweaving, Mysticism, Imbuing, and Throwing) no longer appear in the skills windows, macros, or the counter bar

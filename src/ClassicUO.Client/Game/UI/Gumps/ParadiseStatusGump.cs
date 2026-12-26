@@ -114,7 +114,7 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             );
 
-            var text = new Label(TazLang.Get("topbargump_buffs"), false, TEXT_HUE, font: 1) { X = textX, Y = HEADER_Y };
+            var text = new Label(TazLang.Get("status_gump_buffs"), false, TEXT_HUE, font: 1) { X = textX, Y = HEADER_Y };
             Add(text);
 
             var textArea = new HitBox(textX, HEADER_Y, text.Width, textHeight, null, 0) { CanMove = true };
