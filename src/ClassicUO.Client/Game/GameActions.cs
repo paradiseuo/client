@@ -411,6 +411,26 @@ internal static class GameActions
         }
     }
 
+    /// <summary>
+    /// Opens the buff bar in the style chosen in the options, or brings it back on screen and to the front.
+    /// </summary>
+    /// <param name="world">The world the bar belongs to.</param>
+    internal static void OpenBuffBar(World world)
+    {
+        bool improved = ProfileManager.CurrentProfile.UseImprovedBuffBar;
+        Gump gump = improved ? UIManager.GetGump<ImprovedBuffGump>() : UIManager.GetGump<BuffGump>();
+
+        if (gump == null)
+        {
+            UIManager.Add(improved ? new ImprovedBuffGump(world) : new BuffGump(world, 100, 100));
+        }
+        else
+        {
+            gump.SetInScreen();
+            gump.BringOnTop();
+        }
+    }
+
     internal static void OpenWorldMapWebWindow()
     {
         MapWebServerManager server = MapWebServerManager.Instance;

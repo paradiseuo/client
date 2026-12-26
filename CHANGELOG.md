@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/26/26
+* ***New:*** Buffs, a button in the menu bar between Inventory and Journal, opens the buff bar, the same as the button in the status window
+
 ## 12/25/26
 * ***Change:*** Skills that aren't on the shard (Necromancy, Focus, Chivalry, Bushido, Ninjitsu, Spellweaving, Mysticism, Imbuing, and Throwing) no longer appear in the skills windows, macros, or the counter bar
 * ***Change:*** The skill groups are Fighting, Hunting, Magic, Taming, Music, Thievery, Crafting, and Gathering, in that order. Every character's saved groups are replaced with these once

@@ -61,34 +61,7 @@ namespace ClassicUO.Game.UI.Gumps
             switch ((ButtonType)buttonID)
             {
                 case ButtonType.BuffIcon:
-                    if (ProfileManager.CurrentProfile.UseImprovedBuffBar)
-                    {
-                        Gump gump = UIManager.GetGump<ImprovedBuffGump>();
-
-                        if (gump == null)
-                        {
-                            UIManager.Add(new ImprovedBuffGump(World));
-                        }
-                        else
-                        {
-                            gump.SetInScreen();
-                            gump.BringOnTop();
-                        }
-                    }
-                    else
-                    {
-                        BuffGump gump = UIManager.GetGump<BuffGump>();
-
-                        if (gump == null)
-                        {
-                            UIManager.Add(new BuffGump(World, 100, 100));
-                        }
-                        else
-                        {
-                            gump.SetInScreen();
-                            gump.BringOnTop();
-                        }
-                    }
+                    GameActions.OpenBuffBar(World);
 
                     break;
             }
