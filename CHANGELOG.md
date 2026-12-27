@@ -3,7 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
-* ***Change:*** The menu bar's labels are light on a plain dark backing instead of black on marble, and all sit at the same height
+* ***Change:*** The menu bar's labels are light on a plain dark backing instead of black on marble, and all sit at the same height. The bar itself is darker to match
 * ***Change:*** On an action bar cell, Set spell groups the spells by circle, Set skill lists only the skills the character has any of, with the rest under Others, and the bar's own settings are under Bar Options
 * ***Change:*** The login screen has no Options, Credits, or Quit buttons, and its two version numbers are in the top corners
 * ***Change:*** Right-clicking anywhere on an action bar, its label included, opens a menu with Rename bar, Hide label, Size, Show hotkeys, and Delete bar. On a cell, the same entries are under Bar Options

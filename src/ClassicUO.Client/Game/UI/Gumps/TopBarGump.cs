@@ -37,6 +37,11 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Space between buttons.</summary>
         private const int BUTTON_GAP = 5;
 
+        private const int BAR_HEIGHT = 27;
+
+        /// <summary>How far the bar's stone is darkened, from 0 to 1.</summary>
+        private const float BAR_SHADE = 0.7f;
+
         /// <summary>Nearly white, to stand out on the buttons' dark backing.</summary>
         private const ushort LABEL_HUE = 0x0481;
 
@@ -54,7 +59,8 @@ namespace ClassicUO.Game.UI.Gumps
             CanCloseWithRightClick = false;
 
             // little
-            Add(new ResizePic(0x13BE) { Width = 30, Height = 27 }, 2);
+            Add(new ResizePic(0x13BE) { Width = 30, Height = BAR_HEIGHT }, 2);
+            Add(new AlphaBlendControl(BAR_SHADE) { Width = 30, Height = BAR_HEIGHT }, 2);
 
             Add(
                 new Button(0, 0x15A1, 0x15A1, 0x15A1)
@@ -70,7 +76,10 @@ namespace ClassicUO.Game.UI.Gumps
             ClilocLoader cliloc = Client.Game.UO.FileManager.Clilocs;
             ResizePic background;
 
-            Add(background = new ResizePic(0x13BE) { Height = 27 }, 1);
+            Add(background = new ResizePic(0x13BE) { Height = BAR_HEIGHT }, 1);
+
+            AlphaBlendControl shade;
+            Add(shade = new AlphaBlendControl(BAR_SHADE) { Height = BAR_HEIGHT }, 1);
 
             Add(
                 new Button(0, 0x15A4, 0x15A4, 0x15A4)
@@ -153,7 +162,7 @@ namespace ClassicUO.Game.UI.Gumps
                 startX += XmlGumps.Width + BUTTON_GAP;
             }
 
-            background.Width = startX + 1;
+            background.Width = shade.Width = startX + 1;
 
             // A drag that starts on a button moves the bar, the same as one between buttons.
             foreach (IGui child in Children)
