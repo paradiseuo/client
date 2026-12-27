@@ -46,8 +46,8 @@ public sealed class ProfilePartsTests
         );
 
         JsonObject values = JsonSerializer.Deserialize(json, AccountOptionsJsonContext.Default.AccountOptions)!.Values;
-        Profile back = ProfileParts.Join(values, new JsonObject()).Deserialize(ProfileJsonContext.DefaultToUse.Profile)!;
 
-        back.SpeechDelay.Should().Be(42);
+        ((int)values["speech_delay"]!).Should().Be(42);
+        JsonNode.DeepEquals(values, Whole(new Profile { SpeechDelay = 42 })).Should().BeTrue();
     }
 }
