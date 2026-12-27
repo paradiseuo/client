@@ -18,9 +18,12 @@ namespace ClassicUO.Game.UI.Gumps.Login
     {
         /// <summary>Width of the login screen's art, which the gump's layout is based on.</summary>
         private const int SCREEN_WIDTH = 640;
+        private const int SCREEN_HEIGHT = 480;
 
         /// <summary>Space between the version numbers and the edges of the screen.</summary>
         private const int VERSION_MARGIN = 6;
+        private const ushort VERSION_HUE = 0x034E;
+        private const float VERSION_BAR_ALPHA = 0.7f;
 
         private readonly ushort _buttonNormal;
         private readonly ushort _buttonOver;
@@ -412,18 +415,26 @@ namespace ClassicUO.Game.UI.Gumps.Login
             Add(loadTimeLabel);
 #endif
 
-            // The UO version is in the top left corner, and ours is in the top right.
-            Add
-            (
-                new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, 0x034E, font: 9)
-                {
-                    X = VERSION_MARGIN,
-                    Y = VERSION_MARGIN
-                }
-            );
+            AddVersionBar();
+        }
 
-            var clientVersion = new Label(TazLang.Get("tazuoversion", [CUOEnviroment.Version]), false, 0x034E, font: 9) { Y = VERSION_MARGIN };
+        /// <summary>
+        /// Adds a see-through dark bar along the bottom of the screen, with the UO version on the left and ours on the right.
+        /// </summary>
+        private void AddVersionBar()
+        {
+            var uoVersion = new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, VERSION_HUE, font: 9);
+            var clientVersion = new Label(TazLang.Get("tazuoversion", [CUOEnviroment.Version]), false, VERSION_HUE, font: 9);
+
+            int barHeight = Math.Max(uoVersion.Height, clientVersion.Height) + VERSION_MARGIN * 2;
+            int barY = SCREEN_HEIGHT - barHeight;
+
+            uoVersion.X = VERSION_MARGIN;
             clientVersion.X = SCREEN_WIDTH - clientVersion.Width - VERSION_MARGIN;
+            uoVersion.Y = clientVersion.Y = barY + VERSION_MARGIN;
+
+            Add(new AlphaBlendControl(VERSION_BAR_ALPHA) { Y = barY, Width = SCREEN_WIDTH, Height = barHeight });
+            Add(uoVersion);
             Add(clientVersion);
         }
 
