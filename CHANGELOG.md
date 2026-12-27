@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** The world map's corner handle is back. It resizes the window, always 16:9, and never below 320 by 180
+* ***Change:*** Panning the world map in fullscreen no longer snaps back to the player. It does once the map is windowed again, if Follow player is on
+* ***Change:*** Follow player is in the world map's Options, above Tilt map, and the menu's first level has no gaps. The coordinates no longer show the zoom level
 * ***Change:*** The world map window is 16:9, in 320 by 180, 480 by 270, 640 by 360, or 960 by 540
 * ***Change:*** The world map has 4 zoom steps: an overview, a region view at 2 tiles to a pixel, a town view at 1, and a close-up at 4 pixels to a tile. It starts in the town view
 * ***Change:*** Tilt map is in the world map's Options again, and Go to location is gone. Clear destination shows in its place while a destination from a treasure map, the markers manager, or the web map is set

@@ -73,8 +73,11 @@ public class WorldMapGump : ResizableGump
     private static string _mapPngFilePath;
     private Map.Map _map = null;
 
-    /// <summary>The window's sizes in pixels, all 16:9, from small to extra large.</summary>
-    private static readonly Point[] _mapSizes = { new(320, 180), new(480, 270), new(640, 360), new(960, 540) };
+    /// <summary>The narrowest the window gets, which is also its smallest preset.</summary>
+    private const int MIN_WIDTH = 320;
+
+    /// <summary>The window's preset sizes in pixels, all 16:9, from small to extra large.</summary>
+    private static readonly Point[] _mapSizes = { new(MIN_WIDTH, 180), new(480, 270), new(640, 360), new(960, 540) };
 
     /// <summary>How far the mouse has to move with the right button held before a click becomes a drag.</summary>
     private const int PAN_THRESHOLD = 5;
@@ -106,6 +109,9 @@ public class WorldMapGump : ResizableGump
     private List<string> _hiddenMarkerFiles;
     private bool _rightButtonHeld;
     private bool _isPanning;
+
+    /// <summary>Whether a right-drag in fullscreen left the map away from the player. It goes back once windowed.</summary>
+    private bool _staysPanned;
     private bool _mapMarkersLoaded;
     private List<string> _hiddenZoneFiles;
     private ZoneSets _zoneSets = new ZoneSets();
@@ -185,10 +191,10 @@ public class WorldMapGump : ResizableGump
     public WorldMapGump(World world) : base
     (
         world,
-        400,
-        400,
-        100,
-        100,
+        MIN_WIDTH,
+        MIN_WIDTH * 9 / 16,
+        MIN_WIDTH,
+        MIN_WIDTH * 9 / 16,
         0,
         0
     )
@@ -241,6 +247,7 @@ public class WorldMapGump : ResizableGump
             if (_followPlayer != value)
             {
                 _followPlayer = value;
+                _staysPanned = false;
                 SaveSettings();
 
                 // The context menu is only rebuilt on certain events (not on every
@@ -265,7 +272,7 @@ public class WorldMapGump : ResizableGump
 
     private void LoadSettings()
     {
-        Point size = NearestMapSize(ProfileManager.CurrentProfile.WorldMapWidth);
+        Point size = ConstrainSize(new Point(ProfileManager.CurrentProfile.WorldMapWidth, 0));
         Width = size.X;
         Height = size.Y;
 
@@ -680,10 +687,6 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
-        ContextMenu.Add(_options["follow_player"]);
-        AddFollowMenu();
-        ContextMenu.Add(BuildSeparator());
-
         if (_rightClickedMap && IsPlayerOnPage())
             ContextMenu.Add(_options["pathfind"]);
 
@@ -695,12 +698,10 @@ public class WorldMapGump : ResizableGump
         if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
             ContextMenu.Add(sendAlert);
 
-        ContextMenu.Add(BuildSeparator());
         AddMapsMenu();
         ContextMenu.Add(BuildMarkersMenu());
         ContextMenu.Add(BuildShowMenu());
         ContextMenu.Add(BuildMapOptionsMenu());
-        ContextMenu.Add(BuildSeparator());
         ContextMenu.Add(_options["close_map"]);
     }
 
@@ -753,6 +754,8 @@ public class WorldMapGump : ResizableGump
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
 
+        menu.Add(_options["follow_player"]);
+        AddFollowMenu(menu);
         menu.Add(_options["flip_map"]);
         menu.Add(BuildMapSizeMenu());
         menu.Add(BuildTtfFontMenu());
@@ -799,10 +802,10 @@ public class WorldMapGump : ResizableGump
     }
 
     /// <summary>Adds a list of party members in sight to center the map on, when there are any.</summary>
-    private void AddFollowMenu()
+    private void AddFollowMenu(ContextMenuItemEntry parent)
     {
         if (following != null && following != World.Player)
-            ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
+            parent.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
 
         if (World.Party == null || World.Party.Leader == 0)
             return;
@@ -823,7 +826,7 @@ public class WorldMapGump : ResizableGump
         }
 
         if (menu.Items.Count > 0)
-            ContextMenu.Add(menu);
+            parent.Add(menu);
     }
 
     private ContextMenuItemEntry BuildToggleMarkersMenu()
@@ -961,6 +964,7 @@ public class WorldMapGump : ResizableGump
     /// <summary>Goes back to following the player, out of the overview that a chosen page opens in.</summary>
     private void ShowCurrentMap()
     {
+        _staysPanned = false;
         FollowPlayer = true;
 
         if (_zoomStep == 0)
@@ -1233,6 +1237,7 @@ public class WorldMapGump : ResizableGump
     {
         _fullMapPage = null;
         _page = null;
+        _staysPanned = false;
         ClearMapCache();
         Client.Game.UO.FileManager.Maps.LoadMap(index, World.ClientFeatures.Flags.HasFlag(CharacterListFlags.CLF_UNLOCK_FELUCCA_AREAS));
         _map = new Map.Map(World, index);
@@ -2994,7 +2999,7 @@ public class WorldMapGump : ResizableGump
             return false;
         }
 
-        if (!_isPanning && _followPlayer)
+        if (!_isPanning && !_staysPanned && _followPlayer)
         {
             Mobile target = following ?? World.Player;
             ShowSpot(target.X, target.Y);
@@ -3391,7 +3396,7 @@ public class WorldMapGump : ResizableGump
 
         if (_showCoordinates)
         {
-            string text = $"{World.Player.X}, {World.Player.Y}, {World.Player.Z} [{ZoomLevel}]";
+            string text = $"{World.Player.X}, {World.Player.Y}, {World.Player.Z}";
 
             if (_showSextantCoordinates && Sextant.FormatString(new Point(World.Player.X, World.Player.Y), _map, out string sextantCoords))
                 text += "\n" + sextantCoords;
@@ -4759,7 +4764,9 @@ public class WorldMapGump : ResizableGump
         _center = ShownPage.KeepOnPage(new Point(_panStart.X - tiles.X, _panStart.Y - tiles.Y));
     }
 
-    /// <summary>Ends a right-drag. The next draw goes back to the player if the map is following them.</summary>
+    /// <summary>
+    /// Ends a right-drag. The next draw goes back to the player if the map is following them, except in fullscreen.
+    /// </summary>
     private void StopPanning()
     {
         _rightButtonHeld = false;
@@ -4768,6 +4775,7 @@ public class WorldMapGump : ResizableGump
             return;
 
         _isPanning = false;
+        _staysPanned = _isFullscreen;
         Client.Game.UO.GameCursor.IsDraggingCursorForced = false;
     }
 
@@ -4797,14 +4805,16 @@ public class WorldMapGump : ResizableGump
         return true;
     }
 
-    /// <summary>The window never locks, and its size only changes through Map size, so it has no resize handle.</summary>
-    protected override void SetLockStatus(bool locked)
-    {
-        base.SetLockStatus(false);
-        ResizeButton.IsVisible = false;
-    }
+    /// <summary>The window never locks.</summary>
+    protected override void SetLockStatus(bool locked) => base.SetLockStatus(false);
 
-    private static Point NearestMapSize(int width) => _mapSizes.MinBy(size => Math.Abs(size.X - width));
+    /// <summary>Keeps the window 16:9, following whichever side is dragged out farther.</summary>
+    protected override Point ConstrainSize(Point size)
+    {
+        int width = Math.Max(MIN_WIDTH, Math.Max(size.X, size.Y * 16 / 9));
+
+        return new Point(width, width * 9 / 16);
+    }
 
     private void SetMapSize(Point size)
     {
@@ -4823,6 +4833,7 @@ public class WorldMapGump : ResizableGump
             // Remember the current windowed bounds so we can restore them later.
             _preFullscreenBounds = new Rectangle(X, Y, Width, Height);
             _isFullscreen = true;
+            ResizeButton.IsVisible = false;
 
             X = 0;
             Y = 0;
@@ -4831,6 +4842,8 @@ public class WorldMapGump : ResizableGump
         else
         {
             _isFullscreen = false;
+            _staysPanned = false;
+            ResizeButton.IsVisible = true;
 
             X = _preFullscreenBounds.X;
             Y = _preFullscreenBounds.Y;
