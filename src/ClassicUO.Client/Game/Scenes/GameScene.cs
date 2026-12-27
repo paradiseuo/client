@@ -564,7 +564,7 @@ namespace ClassicUO.Game.Scenes
         public void RequestQuitGame() => UIManager.Add(
                 new QuestionGump(
                     _world,
-                    Client.Game.UO.FileManager.Clilocs.GetString(3000000),
+                    TazLang.Get("quit_question", "Quit Paradise?"),
                     s =>
                     {
                         if (s)

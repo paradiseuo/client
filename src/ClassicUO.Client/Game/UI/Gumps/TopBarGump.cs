@@ -14,6 +14,7 @@ using ClassicUO.Utility.Platforms;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 using ClassicUO.Game.UI.MyraWindows;
+using OptionsWindow = ClassicUO.Game.UI.MyraWindows.Options.OptionsWindow;
 
 namespace ClassicUO.Game.UI.Gumps
 {
@@ -31,6 +32,9 @@ namespace ClassicUO.Game.UI.Gumps
 
         /// <summary>Space on each side of a button's label.</summary>
         private const int LABEL_PADDING = 10;
+
+        /// <summary>Space between buttons.</summary>
+        private const int BUTTON_GAP = 5;
 
         private RighClickableButton XmlGumps;
 
@@ -71,15 +75,15 @@ namespace ClassicUO.Game.UI.Gumps
 
             int startX = 30;
 
-            AddActionButton(ref startX, TazLang.Get("topbargump_paperdoll", "Paperdoll"), () => GameActions.OpenPaperdoll(World, World.Player));
-            AddActionButton(ref startX, TazLang.Get("topbargump_status", "Status"), () => GameActions.ShowStatusWindow(World));
-            AddActionButton(ref startX, cliloc.GetString(3000431, TazLang.Get("inventory")), () => GameActions.OpenBackpack(World));
-            AddActionButton(ref startX, TazLang.Get("topbargump_skills", "Skills"), () => GameActions.OpenSkills(World));
+            AddActionButton(ref startX, TazLang.Get("topbargump_paperdoll", "Paperdoll"), TogglePaperdoll);
+            AddActionButton(ref startX, TazLang.Get("topbargump_status", "Status"), ToggleStatus);
+            AddActionButton(ref startX, cliloc.GetString(3000431, TazLang.Get("inventory")), ToggleBackpack);
+            AddActionButton(ref startX, TazLang.Get("topbargump_skills", "Skills"), ToggleSkills);
 
             RighClickableButton journalButton = AddActionButton(
                 ref startX,
                 cliloc.GetString(3000129, TazLang.Get("journal")),
-                () => GameActions.OpenJournal(World)
+                ToggleJournal
             );
             journalButton.ContextMenu = new ContextMenuControl(this);
             journalButton.ContextMenu.Add(
@@ -94,12 +98,12 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             };
 
-            AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.RequestQuestMenu(World));
-            AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => GameActions.OpenWorldMap(World));
+            AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.ToggleQuestMenu(World));
+            AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)));
             AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
             AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
-            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => GameActions.OpenSettings(World));
-            AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Log Out"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
+            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)));
+            AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
 
             if (_showMoreMenu)
             {
@@ -136,10 +140,14 @@ namespace ClassicUO.Game.UI.Gumps
 
                 RefreshXmlGumps();
 
-                startX += XmlGumps.Width + 1;
+                startX += XmlGumps.Width + BUTTON_GAP;
             }
 
             background.Width = startX + 1;
+
+            // A drag that starts on a button moves the bar, the same as one between buttons.
+            foreach (IGui child in Children)
+                child.CanMove = true;
 
             //layer
             LayerOrder = UILayer.Over;
@@ -172,9 +180,77 @@ namespace ClassicUO.Game.UI.Gumps
                     onClick();
             };
             Add(button, 1);
-            startX += button.Width + 1;
+            startX += button.Width + BUTTON_GAP;
 
             return button;
+        }
+
+        /// <summary>Closes a window that's open, or opens it.</summary>
+        /// <param name="window">The open window, or null when it's closed.</param>
+        /// <param name="open">Opens the window.</param>
+        private static void Toggle(IGui window, System.Action open)
+        {
+            if (window == null)
+                open();
+            else
+                window.Dispose();
+        }
+
+        // A minimized window counts as closed, so its button brings it back instead.
+
+        private void TogglePaperdoll()
+        {
+            uint player = World.Player;
+            IGui paperdoll = UIManager.GetGump<ModernPaperdoll>(player);
+
+            if (paperdoll == null && UIManager.GetGump<PaperDollGump>(player) is { IsMinimized: false } standard)
+                paperdoll = standard;
+
+            Toggle(paperdoll, () => GameActions.OpenPaperdoll(World, player));
+        }
+
+        private void ToggleStatus() => Toggle(StatusGumpBase.GetStatusGump(), () => GameActions.ShowStatusWindow(World));
+
+        private void ToggleBackpack()
+        {
+            if (World.Player.Backpack is not { } backpack)
+                return;
+
+            IGui window = UIManager.GetGump<GridContainer>(backpack.Serial);
+
+            if (window == null && UIManager.GetGump<ContainerGump>(backpack.Serial) is { IsMinimized: false } container)
+                window = container;
+
+            Toggle(window, () => GameActions.OpenBackpack(World));
+        }
+
+        private void ToggleSkills()
+        {
+            IGui skills = UIManager.GetGump<SkillGumpAdvanced>();
+
+            if (skills == null && UIManager.GetGump<StandardSkillsGump>() is { IsMinimized: false } standard)
+                skills = standard;
+
+            Toggle(skills, () => GameActions.OpenSkills(World));
+        }
+
+        private void ToggleJournal()
+        {
+            if (!GameActions.CloseAllJournals())
+                GameActions.OpenJournal(World);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnDragBegin(int x, int y)
+        {
+            base.OnDragBegin(x, y);
+
+            // The button a drag starts on never hears that the mouse was let go, so it would stay pressed.
+            foreach (IGui child in Children)
+            {
+                if (child is Button button)
+                    button.IsClicked = false;
+            }
         }
 
         /// <summary>Adds a bar button that opens <paramref name="menu"/>, then advances <paramref name="startX"/>.</summary>

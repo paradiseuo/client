@@ -10,6 +10,12 @@ namespace ClassicUO.Game.UI.Gumps
     public class QuestionGump : Gump
     {
         public QuestionType Type = QuestionType.Unknown;
+
+        /// <summary>The space inside the frame that holds the message.</summary>
+        private const int MESSAGE_X = 27;
+        private const int MESSAGE_WIDTH = 120;
+        private const int MESSAGE_CENTER_Y = 46;
+
         private readonly Action<bool> _result;
 
         public QuestionGump(World world, string message, Action<bool> result) : base(world, 0, 0)
@@ -25,7 +31,9 @@ namespace ClassicUO.Game.UI.Gumps
             Width = gumpInfo.UV.Width;
             Height = gumpInfo.UV.Height;
 
-            Add(new Label(message, false, 0x0386, 165, font: 1) { X = 33, Y = 30 });
+            var label = new Label(message, false, 0x0386, MESSAGE_WIDTH, font: 1, align: TEXT_ALIGN_TYPE.TS_CENTER) { X = MESSAGE_X };
+            label.Y = MESSAGE_CENTER_Y - label.Height / 2;
+            Add(label);
 
             Add(
                 new Button((int)Buttons.Cancel, 0x817, 0x818, 0x0819)

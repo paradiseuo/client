@@ -42,14 +42,29 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly Label _skillsLabelSum;
         private readonly NiceButton _resetGroups;
 
-        /// <summary>How much of the scroll's height, in unscaled pixels, isn't the list of groups.</summary>
-        private const int HEIGHT_AROUND_LIST = 156;
+        /// <summary>From the title's middle to the middle of the empty space on either side of it.</summary>
+        private const int TITLE_TO_SIDE = 91;
+
+        /// <summary>From the top of the gump to the middle of the scroll's top roll.</summary>
+        private const int TOP_ROLL_Y = 38;
+
+        /// <summary>From the bottom of the gump to the middle of the scroll's bottom roll.</summary>
+        private const int BOTTOM_ROLL_Y = 45;
+
+        /// <summary>Space between the two checkboxes on the bottom roll.</summary>
+        private const int CHECKBOX_GAP = 24;
+
+        /// <summary>Room left below the last group when the scroll is fitted, in unscaled pixels.</summary>
+        private const int ROOM_BELOW_LIST = 4;
 
         /// <summary>Updates the list's height has to hold still for before the scroll is fitted to it.</summary>
         private const int SETTLED_UPDATES = 3;
 
         private int _settledUpdates;
         private int _lastListHeight;
+
+        /// <summary>The gump's height when its parts were last put in place.</summary>
+        private int _placedHeight;
 
         private static int last_x = 100, last_y = 100;
 
@@ -122,20 +137,20 @@ namespace ClassicUO.Game.UI.Gumps
             );
             _skillsLabelSum.SetInternalScale(GumpScale);
 
-            //new group
-            int x = S(60);
+            // New Group and Reset Groups are on the top roll, on either side of the title.
+            int middle = _scrollArea.Width / 2;
 
             Add
             (
                 _newGroupButton = new Button(0, 0x083A, 0x083A, 0x083A)
                 {
-                    X = x,
-                    Y = Height,
                     ContainsByBounds = true,
                     ButtonAction = ButtonAction.Activate
                 }
             );
             _newGroupButton.ApplyScale(GumpScale, scalePosition: false);
+            _newGroupButton.X = middle - S(TITLE_TO_SIDE) - _newGroupButton.Width / 2;
+            _newGroupButton.Y = S(TOP_ROLL_Y) - _newGroupButton.Height / 2;
 
             Add
             (
@@ -147,7 +162,7 @@ namespace ClassicUO.Game.UI.Gumps
                     1,
                     0x0386,
                     false
-                ) { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y - S(6) }
+                )
             );
             _checkReal.ApplyScale(GumpScale, scalePosition: false);
 
@@ -161,9 +176,13 @@ namespace ClassicUO.Game.UI.Gumps
                     1,
                     0x0386,
                     false
-                ) { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y + S(7) }
+                )
             );
             _checkCaps.ApplyScale(GumpScale, scalePosition: false);
+
+            // The checkboxes share one row, centered on the bottom roll.
+            _checkReal.X = middle - (_checkReal.Width + S(CHECKBOX_GAP) + _checkCaps.Width) / 2;
+            _checkCaps.X = _checkReal.X + _checkReal.Width + S(CHECKBOX_GAP);
 
             _checkReal.ValueChanged += UpdateSkillsValues;
             _checkCaps.ValueChanged += UpdateSkillsValues;
@@ -171,7 +190,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             LoadSkills();
 
-            Add(_resetGroups = new NiceButton(_scrollArea.X + S(25), _scrollArea.Y + S(7), S(100), S(18),
+            Add(_resetGroups = new NiceButton(middle + S(TITLE_TO_SIDE - 50), S(TOP_ROLL_Y - 9), S(100), S(18),
                                               ButtonAction.Activate, TazLang.Get("reset_groups"),
                                               unicode: false,
                                               font: 6)
@@ -336,14 +355,14 @@ namespace ClassicUO.Game.UI.Gumps
         protected void RepositionElements()
         {
             WantUpdateSize = true;
+            _placedHeight = Height;
 
             _bottomLine.Y = Height - S(98);
             _bottomComment.Y = Height - S(85);
             _area.Height = Height - S(150 + _diffY);
-            _newGroupButton.Y = Height - S(52);
             _skillsLabelSum.Y = _bottomComment.Y + S(2);
-            _checkReal.Y = _newGroupButton.Y - S(6);
-            _checkCaps.Y = _newGroupButton.Y + S(7);
+            _checkReal.Y = Height - S(BOTTOM_ROLL_Y) - _checkReal.Height / 2;
+            _checkCaps.Y = Height - S(BOTTOM_ROLL_Y) - _checkCaps.Height / 2;
         }
 
         public override void Update()
@@ -358,6 +377,10 @@ namespace ClassicUO.Game.UI.Gumps
                 _container.ForceSizeUpdate(false);
                 RepositionElements();
             }
+
+            // The gump learns its new height an update after the scroll changes size, so its parts have to move again.
+            if (Height != _placedHeight)
+                RepositionElements();
 
             FitToGroups();
         }
@@ -378,10 +401,10 @@ namespace ClassicUO.Game.UI.Gumps
             if (_settledUpdates < SETTLED_UPDATES)
                 return;
 
-            int needed = (int)Math.Ceiling(listHeight / GumpScale) + HEIGHT_AROUND_LIST;
+            int hidden = (int)Math.Ceiling((listHeight - _area.Height) / GumpScale) + ROOM_BELOW_LIST;
 
-            if (needed > _scrollArea.SpecialHeight)
-                _scrollArea.Resize(needed);
+            if (hidden > 0)
+                _scrollArea.Resize(_scrollArea.SpecialHeight + hidden);
         }
 
         public override void Dispose()
