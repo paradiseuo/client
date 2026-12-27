@@ -278,6 +278,9 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
+        /// <summary>Does nothing: the game view keeps itself in the window, with its border past the edge if need be.</summary>
+        public override void SnapInScreen() { }
+
         protected override void OnDragEnd(int x, int y)
         {
             base.OnDragEnd(x, y);

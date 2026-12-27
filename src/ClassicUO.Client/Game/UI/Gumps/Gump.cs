@@ -176,7 +176,7 @@ namespace ClassicUO.Game.UI.Gumps
         }
 
         /// <summary>Moves the window, along with any windows attached to it, so that all of it shows.</summary>
-        public void SnapInScreen()
+        public virtual void SnapInScreen()
         {
             Point spot = ScreenEdges.KeepInside(Bounds);
             Point move = spot - Location;

@@ -26,6 +26,15 @@ namespace ClassicUO.Game.Managers
         //private static readonly Dictionary<uint, TargetLineGump> _targetLineGumps = new Dictionary<uint, TargetLineGump>();
         private static Point _dragOrigin;
         private static bool _isDraggingControl;
+
+        /// <summary>Milliseconds the game window has to keep its size before windows are snapped into it.</summary>
+        private const uint RESIZE_SETTLE_TIME = 1000;
+
+        private static Point _lastSize;
+        private static uint _lastResize;
+
+        /// <summary>The size windows were last snapped to, or zero when they haven't been since login.</summary>
+        private static Point _snappedSize;
         private static IGui _keyboardFocusControl, _lastFocus;
         private static bool _needSort;
 
@@ -578,6 +587,7 @@ namespace ClassicUO.Game.Managers
         public static void Update()
         {
             SortControlsByInfo();
+            SnapAfterResize();
 
             LinkedListNode<IGui> first = Gumps.First;
 
@@ -1125,6 +1135,49 @@ namespace ClassicUO.Game.Managers
             }
         }
 
+        /// <summary>
+        /// Brings every window back into view after login, and whenever the game window or its scale changes. It waits for
+        /// the size to hold still, since the game window passes through other sizes on its way to being maximized.
+        /// </summary>
+        private static void SnapAfterResize()
+        {
+            if (!InGame)
+            {
+                _snappedSize = Point.Zero;
+
+                return;
+            }
+
+            var size = new Point(ScaleHelper.LogicalWindowWidth, ScaleHelper.LogicalWindowHeight);
+
+            if (size != _lastSize)
+            {
+                _lastSize = size;
+                _lastResize = Time.Ticks;
+            }
+
+            if (size == _snappedSize || _isDraggingControl || Time.Ticks - _lastResize < RESIZE_SETTLE_TIME)
+                return;
+
+            _snappedSize = size;
+
+            for (LinkedListNode<IGui> node = Gumps.Last; node != null; node = node.Previous)
+            {
+                if (node.Value.IsDisposed)
+                    continue;
+
+                switch (node.Value)
+                {
+                    case Gump gump:
+                        gump.SnapInScreen();
+                        break;
+                    case MyraControl window:
+                        window.SnapInScreen();
+                        break;
+                }
+            }
+        }
+
         private static void DoDragControl()
         {
             if (DraggingControl == null)
@@ -1203,10 +1256,8 @@ namespace ClassicUO.Game.Managers
             {
                 DoDragControl();
 
-                // Snapped before the drag ends, since that's when some windows save their place. The game view keeps itself
-                // in the window.
-                if (DraggingControl is Gump gump and not WorldViewportGump)
-                    gump.SnapInScreen();
+                // Snapped before the drag ends, since that's when some windows save their place.
+                (DraggingControl as Gump)?.SnapInScreen();
             }
 
             DraggingControl?.InvokeDragEnd(mousePosition);

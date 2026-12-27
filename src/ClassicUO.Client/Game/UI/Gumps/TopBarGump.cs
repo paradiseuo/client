@@ -278,7 +278,6 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
             menu.Add(TazLang.Get("topbargump_newactionbar", "New Action Bar"), PromptNewActionBar);
             menu.Add(TazLang.Get("topbargump_objectlookup", "Object Lookup"), TargetObjectLookup);
-            menu.Add(TazLang.Get("topbargump_restorewindows", "Restore Windows"), RestoreWindows);
 
             return menu;
         }
@@ -318,28 +317,6 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(devSubmenu);
 
             return menu;
-        }
-
-        /// <summary>Moves every window that's partly or fully off screen back onto it.</summary>
-        private static void RestoreWindows()
-        {
-            for (LinkedListNode<IGui> last = UIManager.Gumps.Last; last != null; last = last.Previous)
-            {
-                IGui c = last.Value;
-
-                if (c.IsDisposed)
-                    continue;
-
-                switch (c)
-                {
-                    case Gump g:
-                        g.SnapInScreen();
-                        break;
-                    case MyraControl m:
-                        m.SnapInScreen();
-                        break;
-                }
-            }
         }
 
         private void PromptNewActionBar() =>
