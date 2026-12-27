@@ -124,7 +124,6 @@ namespace ClassicUO
         protected override void Initialize() //Called during Game.Run() in FNA
         {
             MainThreadQueue.Load();
-            JsonSaveConflictDialog.Register();
 
             if (GraphicManager.GraphicsDevice.Adapter.IsProfileSupported(GraphicsProfile.HiDef))
             {
