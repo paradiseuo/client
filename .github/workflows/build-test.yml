@@ -46,7 +46,11 @@ jobs:
     - name: Build
       run: dotnet build -c Release
 
-    # Uses what Build just made. The compiler sometimes died without an error when it ran a second time.
+    # Building the solution leaves the tests out. One project at a time, since the compiler sometimes died without an
+    # error when several were built at once.
+    - name: Build Tests
+      run: dotnet build -c Release -m:1 -nodeReuse:false tests/ClassicUO.UnitTests
+
     - name: Test
       run: dotnet test -c Release --no-build --verbosity normal tests/ClassicUO.UnitTests
 
