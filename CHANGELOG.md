@@ -2,6 +2,12 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/27/26
+* ***New:*** The world map shows one map at a time: Britannia, the Lost Lands, or a dungeon with its floors side by side, with black around it. Britannia repeats past its edges. Maps, in the right-click menu, lists every map, and picking one turns Follow player off until Current map is picked. One map at a time, in Options, turns this off and brings back the full map
+* ***New:*** The maps are laid out in `Pages.txt`, in the markers repository, so changing a layout only needs a Markers-Deploy
+* ***Change:*** The world map has 3 zoom steps instead of 11: an overview that fits the whole map in the window, a region view, and a close-up. The overview is skipped when the region view already fits. Every marker group shows at every step on a dungeon's map
+* ***Change:*** Follow player and Tilt map are at the top of the world map's right-click menu. Pathfind shows only when the spot that was clicked is on the map the player is in
+
 ## 12/26/26
 * ***New:*** Status, a button in the menu bar beside Paperdoll, opens the status window or brings it to the front
 * ***Change:*** In the menu bar, Character is now Paperdoll, and World Map is now Map

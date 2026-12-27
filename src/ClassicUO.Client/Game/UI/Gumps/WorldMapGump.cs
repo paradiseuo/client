@@ -64,6 +64,12 @@ public class WorldMapGump : ResizableGump
     // path instead of streaming rendered GPU textures.
     public static readonly Dictionary<string, string> _markerIconPaths = new Dictionary<string, string>();
     private static readonly float[] _zooms = new float[11] { 0.125f, 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 4f, 6f, 8f, 10f };
+
+    /// <summary>
+    /// The entries of <see cref="_zooms"/> that the wheel steps through after the overview: the region view and the
+    /// close-up. Add an entry to add a step.
+    /// </summary>
+    private static readonly int[] _zoomSteps = { 4, 7 };
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;
@@ -78,6 +84,14 @@ public class WorldMapGump : ResizableGump
     /// nearest hidden marker.
     /// </summary>
     private Point _lastRightClickWorld;
+
+    /// <summary>Whether that right-click was on the map, rather than the black space around it.</summary>
+    private bool _rightClickedMap;
+
+    private WorldMapPages _pages = new WorldMapPages();
+    private WorldMapPage _page;
+    private WorldMapPage _fullMapPage;
+    private bool _showPages = true;
 
     /// <summary>The topmost marker the mouse was over when the map was last drawn, if any.</summary>
     private WMapMarker _markerUnderMouse;
@@ -125,7 +139,9 @@ public class WorldMapGump : ResizableGump
     private bool _showPlayerBar = true;
     private bool _showPlayerName;
     private bool _showResurrectionWaypoints = true;
-    private int _zoomIndex = 4;
+
+    /// <summary>The chosen zoom step: 0 for the overview, then one for each of <see cref="_zoomSteps"/>.</summary>
+    private int _zoomStep = 1;
     private bool _showGridIfZoomed = true;
     private bool _allowPositionalTarget = false;
     private WorldMapDoubleClickAction _doubleClickAction = WorldMapDoubleClickAction.ToggleLock;
@@ -192,14 +208,20 @@ public class WorldMapGump : ResizableGump
         ChangeMap(World.MapIndex);
         OnResize();
 
+        LoadPages();
         LoadMarkers();
         LoadZones();
+
+        if (World.Player != null)
+            ShowSpot(World.Player.X, World.Player.Y);
 
         BuildGump();
     }
 
     public override GumpType GumpType => GumpType.WorldMap;
-    public float Zoom => _zooms[_zoomIndex];
+
+    /// <summary>Screen pixels per tile.</summary>
+    public float Zoom => ZoomStep == 0 ? OverviewZoom : _zooms[ZoomLevel];
 
     /// <summary>
     /// Whether the map stays centered on the player. When off, the map can be dragged around freely.
@@ -260,7 +282,8 @@ public class WorldMapGump : ResizableGump
 
         World.WMapManager.SetEnable(_showPartyMembers);
 
-        _zoomIndex = ProfileManager.CurrentProfile.WorldMapZoomIndex;
+        _zoomStep = Math.Clamp(ProfileManager.CurrentProfile.WorldMapZoomStep, 0, _zoomSteps.Length);
+        _showPages = ProfileManager.CurrentProfile.WorldMapShowPages;
 
         _showCoordinates = ProfileManager.CurrentProfile.WorldMapShowCoordinates;
         _showSextantCoordinates = ProfileManager.CurrentProfile.WorldMapShowSextantCoordinates;
@@ -307,7 +330,8 @@ public class WorldMapGump : ResizableGump
         ProfileManager.CurrentProfile.WorldMapFreeView = !FollowPlayer;
         ProfileManager.CurrentProfile.WorldMapShowParty = _showPartyMembers;
 
-        ProfileManager.CurrentProfile.WorldMapZoomIndex = _zoomIndex;
+        ProfileManager.CurrentProfile.WorldMapZoomStep = _zoomStep;
+        ProfileManager.CurrentProfile.WorldMapShowPages = _showPages;
 
         ProfileManager.CurrentProfile.WorldMapShowCoordinates = _showCoordinates;
         ProfileManager.CurrentProfile.WorldMapShowSextantCoordinates = _showSextantCoordinates;
@@ -403,6 +427,8 @@ public class WorldMapGump : ResizableGump
             true,
             FollowPlayer
         );
+
+        _options["show_pages"] = new ContextMenuItemEntry(TazLang.Get("map_one_at_a_time", "One map at a time"), ToggleShowPages, true, _showPages);
 
         _options["show_party_members"] = new ContextMenuItemEntry
         (
@@ -592,8 +618,7 @@ public class WorldMapGump : ResizableGump
             ZoomIndex = 1
         };
 
-        _center.X = x;
-        _center.Y = y;
+        ShowSpot(x, y);
     }
 
     /// <summary>
@@ -673,7 +698,13 @@ public class WorldMapGump : ResizableGump
         ContextMenu = new ContextMenuControl(this);
 
         AddHideMarkerEntry();
-        ContextMenu.Add(_options["pathfind"]);
+        ContextMenu.Add(_options["follow_player"]);
+        ContextMenu.Add(_options["flip_map"]);
+        AddMapsMenu();
+
+        if (_rightClickedMap && IsPlayerOnPage())
+            ContextMenu.Add(_options["pathfind"]);
+
         ContextMenu.Add(BuildMarkersMenu());
         ContextMenu.Add(BuildMapOptionsMenu());
     }
@@ -695,7 +726,7 @@ public class WorldMapGump : ResizableGump
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_marker_options", "Marker options"));
         menu.Add(_options["show_marker_names"]);
         menu.Add(_options["show_marker_icons"]);
-        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), LoadMarkers));
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), () => { LoadPages(); LoadMarkers(); }));
         menu.Add(new ContextMenuItemEntry(TazLang.Get("map_menu_import_map_file", "Import map file"), ImportMapFile));
         menu.Add(_options["markers_manager"]);
 
@@ -705,10 +736,9 @@ public class WorldMapGump : ResizableGump
     private ContextMenuItemEntry BuildMapOptionsMenu()
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
-        menu.Add(_options["follow_player"]);
         AddFollowEntries(menu);
-        menu.Add(_options["flip_map"]);
         menu.Add(_options["goto_location"]);
+        menu.Add(_options["show_pages"]);
         menu.Add(BuildInfoMenu());
         menu.Add(BuildWebMapMenu());
         menu.Add(BuildTtfFontMenu());
@@ -845,6 +875,222 @@ public class WorldMapGump : ResizableGump
         return doubleClickEntry;
     }
 
+    #region Pages
+
+    /// <summary>The map being looked at. Falls back to the full map, so there's always one.</summary>
+    private WorldMapPage ShownPage => _page ??= FullMapPage;
+
+    /// <summary>The whole facet as one page, for spots that no page covers and for when pages are turned off.</summary>
+    private WorldMapPage FullMapPage
+    {
+        get
+        {
+            if (_fullMapPage == null)
+            {
+                int mapIndex = _map?.Index ?? 0;
+                int[,] sizes = Client.Game.UO.FileManager.Maps.MapsDefaultSize;
+
+                _fullMapPage = new WorldMapPage(string.Empty, wraps: false, listed: false, showsAllMarkers: false);
+                _fullMapPage.AddBox(new Rectangle(0, 0, sizes[mapIndex, 0], sizes[mapIndex, 1]), 0, 0);
+            }
+
+            return _fullMapPage;
+        }
+    }
+
+    /// <summary>The page spot in the middle of the window. The overview stays put unless its page wraps.</summary>
+    private Point ViewCenter => ShowsWholePage ? new Point(ShownPage.Width / 2, ShownPage.Height / 2) : _center;
+
+    private bool ShowsWholePage => ZoomStep == 0 && !ShownPage.Wraps;
+
+    /// <summary>The zoom that fits the whole page in the window.</summary>
+    private float OverviewZoom
+    {
+        get
+        {
+            float width = Math.Max(1, Width - 8);
+            float height = Math.Max(1, Height - 8);
+
+            if (!_flipMap)
+                return Math.Min(width / ShownPage.Width, height / ShownPage.Height);
+
+            // Turned 45 degrees, the page is as wide and as tall as its two sides together, over the square root of 2.
+            return Math.Min(width, height) * MathF.Sqrt(2f) / (ShownPage.Width + ShownPage.Height);
+        }
+    }
+
+    /// <summary>The overview is skipped when the page already fits at the next step.</summary>
+    private int LowestZoomStep => OverviewZoom >= _zooms[_zoomSteps[0]] ? 1 : 0;
+
+    private int ZoomStep => Math.Max(_zoomStep, LowestZoomStep);
+
+    /// <summary>The zoom as a level from 0 to 10, which is what markers' zoom rules use. The overview counts as 0.</summary>
+    private int ZoomLevel => ZoomStep == 0 ? 0 : _zoomSteps[ZoomStep - 1];
+
+    private bool IsZoomedOutPast(int minZoomLevel) => !ShownPage.ShowsAllMarkers && ZoomLevel < minZoomLevel;
+
+    private void LoadPages()
+    {
+        _pages = WorldMapPages.Load(BundledMarkers.FolderPath);
+        _page = null;
+    }
+
+    private WorldMapPage FindPage(int worldX, int worldY) =>
+        (_showPages ? _pages.Find(_map.Index, worldX, worldY) : null) ?? FullMapPage;
+
+    /// <summary>Turns to the page a spot is on, with the spot in the middle.</summary>
+    private void ShowSpot(int worldX, int worldY)
+    {
+        _page = FindPage(worldX, worldY);
+
+        if (_page.TryToPage(worldX, worldY, out Point spot))
+            _center = spot;
+    }
+
+    private bool IsPlayerOnPage() =>
+        World.Player != null && World.MapIndex == _map.Index && FindPage(World.Player.X, World.Player.Y) == ShownPage;
+
+    /// <summary>Shows a whole page chosen from the list. Following the player stops, so the map stays there.</summary>
+    private void ChoosePage(WorldMapPage page)
+    {
+        FollowPlayer = false;
+        _page = page;
+        _zoomStep = 0;
+        _center = World.Player != null && page.TryToPage(World.Player.X, World.Player.Y, out Point spot)
+            ? spot
+            : new Point(page.Width / 2, page.Height / 2);
+    }
+
+    /// <summary>Goes back to following the player, out of the overview that a chosen page opens in.</summary>
+    private void ShowCurrentMap()
+    {
+        FollowPlayer = true;
+        _zoomStep = Math.Max(_zoomStep, 1);
+    }
+
+    private void ToggleShowPages()
+    {
+        bool onMap = ShownPage.TryToWorld(ViewCenter.X, ViewCenter.Y, out Point spot);
+
+        _showPages = !_showPages;
+        _page = null;
+
+        if (onMap)
+            ShowSpot(spot.X, spot.Y);
+        else if (World.Player != null)
+            ShowSpot(World.Player.X, World.Player.Y);
+
+        SaveSettings();
+    }
+
+    /// <summary>Adds the list of maps, unless there are none to choose from.</summary>
+    private void AddMapsMenu()
+    {
+        if (!_showPages || _map.Index != 0 || _pages.Pages.Count == 0)
+            return;
+
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_maps", "Maps"));
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_current_map", "Current map"), ShowCurrentMap, true, FollowPlayer));
+
+        foreach (WorldMapPage page in _pages.Pages)
+        {
+            if (page.Listed)
+                menu.Add(new ContextMenuItemEntry(page.Name, () => ChoosePage(page), true, page == ShownPage));
+        }
+
+        ContextMenu.Add(menu);
+    }
+
+    /// <summary>
+    /// Finds how many tiles a spot in the world is from the middle of the window.
+    /// </summary>
+    /// <returns>False when the spot isn't on the page being looked at.</returns>
+    private bool TryGetOffset(int worldX, int worldY, out int offsetX, out int offsetY)
+    {
+        bool onPage = ShownPage.TryToPage(worldX, worldY, out Point spot);
+        Point offset = onPage ? ShownPage.OffsetFrom(ViewCenter, spot) : Point.Zero;
+
+        offsetX = offset.X;
+        offsetY = offset.Y;
+
+        return onPage;
+    }
+
+    /// <summary>Draws the page's boxes, each on its own part of the page.</summary>
+    /// <param name="batcher">The batcher to draw with.</param>
+    /// <param name="middle">The middle of the window on screen.</param>
+    /// <param name="hue">The hue to draw with.</param>
+    private void DrawPage(UltimaBatcher2D batcher, Vector2 middle, Vector3 hue)
+    {
+        WorldMapPage page = ShownPage;
+        Point center = ViewCenter;
+
+        foreach (WorldMapPage.Box box in page.Boxes)
+        {
+            if (!page.Wraps)
+            {
+                DrawBox(batcher, box.Source, box.PageX, box.PageY, center, middle, hue);
+
+                continue;
+            }
+
+            // One page's worth of tiles around the center, taken from whichever copies of the box reach into it.
+            var view = new Rectangle(center.X - page.Width / 2, center.Y - page.Height / 2, page.Width, page.Height);
+
+            for (int column = -1; column <= 1; column++)
+            {
+                for (int row = -1; row <= 1; row++)
+                {
+                    int copyX = box.PageX + column * page.Width;
+                    int copyY = box.PageY + row * page.Height;
+                    Rectangle seen = Rectangle.Intersect(view, new Rectangle(copyX, copyY, box.Source.Width, box.Source.Height));
+
+                    if (seen.Width <= 0 || seen.Height <= 0)
+                        continue;
+
+                    var source = new Rectangle(box.Source.X + seen.X - copyX, box.Source.Y + seen.Y - copyY, seen.Width, seen.Height);
+                    DrawBox(batcher, source, seen.X, seen.Y, center, middle, hue);
+                }
+            }
+        }
+    }
+
+    private void DrawBox(UltimaBatcher2D batcher, Rectangle source, int pageX, int pageY, Point center, Vector2 middle, Vector3 hue)
+    {
+        // The map texture has a 1-pixel border (OFFSET_PIX_HALF in Map's PNG builder), so tile X is texel X + 1.
+        var texels = new Rectangle(source.X + 1, source.Y + 1, source.Width, source.Height);
+
+        // Pivot on the middle of the center tile, so each tile's middle lands where RotatePoint puts that tile's
+        // markers, players, and paths.
+        var pivot = new Vector2(center.X - pageX + 0.5f, center.Y - pageY + 0.5f);
+        float rotation = _flipMap ? Microsoft.Xna.Framework.MathHelper.ToRadians(45) : 0f;
+
+        batcher.Draw(_mapTexture, middle, texels, hue, rotation, pivot, Zoom, SpriteEffects.None, 0f);
+    }
+
+    /// <summary>Draws a line from the player to a spot, unless either is on another page.</summary>
+    private void DrawLineToPlayer(UltimaBatcher2D batcher, int worldX, int worldY, Color color, int middleX, int middleY)
+    {
+        if (!TryGetOffset(worldX, worldY, out int spotX, out int spotY)
+            || !TryGetOffset(World.Player.X, World.Player.Y, out int playerX, out int playerY))
+            return;
+
+        Point spot = RotatePoint(spotX, spotY, Zoom, 1, _flipMap ? 45f : 0f);
+        Point player = RotatePoint(playerX, playerY, Zoom, 1, _flipMap ? 45f : 0f);
+
+        batcher.DrawLine
+        (
+            SolidColorTextureCache.GetTexture(color),
+            new Vector2(spot.X + middleX - 2, spot.Y + middleY - 2),
+            new Vector2(player.X + middleX, player.Y + middleY),
+            ShaderHueTranslator.GetHueVector(0),
+            1,
+            0f
+        );
+    }
+
+    #endregion
+
     #region Hidden markers
 
     /// <summary>Puts an entry for hiding the right-clicked marker at the top of the menu, when there is one.</summary>
@@ -978,6 +1224,8 @@ public class WorldMapGump : ResizableGump
 
     public void ChangeMap(int index)
     {
+        _fullMapPage = null;
+        _page = null;
         ClearMapCache();
         Client.Game.UO.FileManager.Maps.LoadMap(index, World.ClientFeatures.Flags.HasFlag(CharacterListFlags.CLF_UNLOCK_FELUCCA_AREAS));
         _map = new Map.Map(World, index);
@@ -1072,7 +1320,9 @@ public class WorldMapGump : ResizableGump
         newY = y;
     }
 
-    private void CanvasToWorld
+    /// <summary>Finds the spot in the world under a point in the map window.</summary>
+    /// <returns>False when the point is on the black space around the map.</returns>
+    private bool CanvasToWorld
     (
         int a_x,
         int a_y,
@@ -1106,8 +1356,18 @@ public class WorldMapGump : ResizableGump
 
         // Calulate Click cords to Map Cords
         // (x,y) = MapCenter - ScaeldMapWidth/2 + ScaledMouseCords
-        out_x = _center.X - (int)(newWidth / 2) + (int)newX;
-        out_y = _center.Y - (int)(newHeight / 2) + (int)newY;
+        Point center = ViewCenter;
+        bool onMap = ShownPage.TryToWorld
+        (
+            center.X - (int)(newWidth / 2) + (int)newX,
+            center.Y - (int)(newHeight / 2) + (int)newY,
+            out Point world
+        );
+
+        out_x = world.X;
+        out_y = world.Y;
+
+        return onMap;
     }
 
     private int GetOffset(int x, int y, int centerX, int centerY)
@@ -1142,7 +1402,10 @@ public class WorldMapGump : ResizableGump
         Point position = Mouse.Position;
         int x = position.X - X - ParentX;
         int y = position.Y - Y - ParentY;
-        CanvasToWorld(x, y, out int xMap, out int yMap);
+
+        if (!CanvasToWorld(x, y, out int xMap, out int yMap))
+            return;
+
         World.TargetManager.Target
         (
             0,
@@ -2728,16 +2991,8 @@ public class WorldMapGump : ResizableGump
 
         if (!_isScrolling && _followPlayer)
         {
-            if (following != null)
-            {
-                _center.X = following.X;
-                _center.Y = following.Y;
-            }
-            else
-            {
-                _center.X = World.Player.X;
-                _center.Y = World.Player.Y;
-            }
+            Mobile target = following ?? World.Player;
+            ShowSpot(target.X, target.Y);
         }
 
 
@@ -2746,18 +3001,10 @@ public class WorldMapGump : ResizableGump
         int gWidth = Width - 8;
         int gHeight = Height - 8;
 
-        // The map texture has a 1-pixel border (OFFSET_PIX_HALF in Map's PNG builder), so tile X is texel X + 1.
-        int centerX = _center.X + 1;
-        int centerY = _center.Y + 1;
-
         int size = (int)Math.Max(gWidth * 1.75f, gHeight * 1.75f);
 
         int size_zoom = (int)(size / Zoom);
         int size_zoom_half = size_zoom >> 1;
-
-        // Drawn at exactly Zoom pixels per tile; `size` itself would stretch the texture slightly whenever
-        // size / Zoom isn't whole, drifting it away from the markers toward the edges.
-        int destSize = (int)Math.Ceiling(size_zoom * Zoom);
 
         int halfWidth = gWidth >> 1;
         int halfHeight = gHeight >> 1;
@@ -2801,41 +3048,10 @@ public class WorldMapGump : ResizableGump
         {
             if (batcher.ClipBegin(gX, gY, gWidth, gHeight))
             {
-                var destRect = new Rectangle
-                (
-                    gX + halfWidth,
-                    gY + halfHeight,
-                    destSize,
-                    destSize
-                );
+                Point center = ViewCenter;
+                var srcRect = new Rectangle(center.X - size_zoom_half, center.Y - size_zoom_half, size_zoom, size_zoom);
 
-                var srcRect = new Rectangle
-                (
-                    centerX - size_zoom_half,
-                    centerY - size_zoom_half,
-                    size_zoom,
-                    size_zoom
-                );
-
-                // Pivot on the center of the _center tile, so each tile's center lands where RotatePoint
-                // puts that tile's markers, players, and paths.
-                var origin = new Vector2
-                (
-                    size_zoom_half + 0.5f,
-                    size_zoom_half + 0.5f
-                );
-
-                batcher.Draw
-                (
-                    _mapTexture,
-                    destRect,
-                    srcRect,
-                    hueVector,
-                    _flipMap ? Microsoft.Xna.Framework.MathHelper.ToRadians(45) : 0,
-                    origin,
-                    SpriteEffects.None,
-                    0
-                );
+                DrawPage(batcher, new Vector2(gX + halfWidth, gY + halfHeight), hueVector);
 
                 DrawAll
                 (
@@ -2869,10 +3085,7 @@ public class WorldMapGump : ResizableGump
     {
         foreach (Zone zone in _zoneSets.GetZonesForMapIndex(_map.Index))
         {
-            if (zone.BoundingRectangle.Intersects(srcRect))
-            {
-                DrawZone(batcher, zone, gX, gY, halfWidth, halfHeight, Zoom);
-            }
+            DrawZone(batcher, zone, gX, gY, halfWidth, halfHeight, Zoom);
         }
 
         if (_showMultis)
@@ -2907,7 +3120,7 @@ public class WorldMapGump : ResizableGump
 
             foreach (WMapMarkerFile file in _markerFiles)
             {
-                if (file.Hidden || _zoomIndex < file.MinZoomIndex)
+                if (file.Hidden || IsZoomedOutPast(file.MinZoomIndex))
                 {
                     continue;
                 }
@@ -2953,23 +3166,7 @@ public class WorldMapGump : ResizableGump
             );
             if (_gotoMarker.MapId == World.Map.Index)
             {
-                Point pdrot = RotatePoint(_gotoMarker.X - _center.X, _gotoMarker.Y - _center.Y, Zoom, 1, _flipMap ? 45f : 0f);
-                pdrot.X += gX + halfWidth;
-                pdrot.Y += gY + halfHeight;
-
-                Point prot = RotatePoint(World.Player.X - _center.X, World.Player.Y - _center.Y, Zoom, 1, _flipMap ? 45f : 0f);
-                prot.X += gX + halfWidth;
-                prot.Y += gY + halfHeight;
-
-                batcher.DrawLine
-                (
-                   SolidColorTextureCache.GetTexture(Color.YellowGreen),
-                   new Vector2(pdrot.X - 2, pdrot.Y - 2),
-                   new Vector2(prot.X, prot.Y),
-                   ShaderHueTranslator.GetHueVector(0),
-                   1,
-                   0f
-                );
+                DrawLineToPlayer(batcher, _gotoMarker.X, _gotoMarker.Y, Color.YellowGreen, gX + halfWidth, gY + halfHeight);
             }
         }
 
@@ -3143,23 +3340,7 @@ public class WorldMapGump : ResizableGump
                 );
             if (World.WMapManager._corpse.Map == World.Map.Index)
             {
-                Point pdrot = RotatePoint(World.WMapManager._corpse.X - _center.X, World.WMapManager._corpse.Y - _center.Y, Zoom, 1, _flipMap ? 45f : 0f);
-                pdrot.X += gX + halfWidth;
-                pdrot.Y += gY + halfHeight;
-
-                Point prot = RotatePoint(World.Player.X - _center.X, World.Player.Y - _center.Y, Zoom, 1, _flipMap ? 45f : 0f);
-                prot.X += gX + halfWidth;
-                prot.Y += gY + halfHeight;
-
-                batcher.DrawLine
-                (
-                   SolidColorTextureCache.GetTexture(Color.YellowGreen),
-                   new Vector2(pdrot.X - 2, pdrot.Y - 2),
-                   new Vector2(prot.X, prot.Y),
-                   ShaderHueTranslator.GetHueVector(0),
-                   1,
-                   0f
-                );
+                DrawLineToPlayer(batcher, World.WMapManager._corpse.X, World.WMapManager._corpse.Y, Color.YellowGreen, gX + halfWidth, gY + halfHeight);
             }
 
         }
@@ -3177,21 +3358,8 @@ public class WorldMapGump : ResizableGump
 
         if (_world.Player.Pathfinder.AutoWalking && World.Player.Pathfinder.PathSize > 0)
         {
-            Point end = RotatePoint(World.Player.Pathfinder.EndPoint.X - _center.X, World.Player.Pathfinder.EndPoint.Y - _center.Y, Zoom, 1, _flipMap ? 45f : 0f);
-            end.X += gX + halfWidth;
-            end.Y += gY + halfHeight;
-            Point start = RotatePoint(World.Player.X - _center.X, World.Player.Y - _center.Y, Zoom, 1, _flipMap ? 45f : 0f);
-            start.X += gX + halfWidth;
-            start.Y += gY + halfHeight;
-
-            batcher.DrawLine(
-                SolidColorTextureCache.GetTexture(Color.Green),
-                new Vector2(end.X - 2, end.Y - 2),
-                new Vector2(start.X, start.Y),
-                ShaderHueTranslator.GetHueVector(0),
-                1,
-                0f
-                );
+            Point end = new(World.Player.Pathfinder.EndPoint.X, World.Player.Pathfinder.EndPoint.Y);
+            DrawLineToPlayer(batcher, end.X, end.Y, Color.Green, gX + halfWidth, gY + halfHeight);
         }
 
         DrawMobile
@@ -3218,7 +3386,7 @@ public class WorldMapGump : ResizableGump
 
         if (_showCoordinates)
         {
-            string text = $"{World.Player.X}, {World.Player.Y}, {World.Player.Z} [{_zoomIndex}]";
+            string text = $"{World.Player.X}, {World.Player.Y}, {World.Player.Z} [{ZoomLevel}]";
 
             if (_showSextantCoordinates && Sextant.FormatString(new Point(World.Player.X, World.Player.Y), _map, out string sextantCoords))
                 text += "\n" + sextantCoords;
@@ -3230,10 +3398,9 @@ public class WorldMapGump : ResizableGump
             batcher.DrawString(Fonts.Bold, text, gX + 5, gY + 5, hueVector);
         }
 
-        if (_showMouseCoordinates && _lastMousePosition != null)
+        if (_showMouseCoordinates && _lastMousePosition != null
+            && CanvasToWorld(_lastMousePosition.Value.X, _lastMousePosition.Value.Y, out int mouseWorldX, out int mouseWorldY))
         {
-            CanvasToWorld(_lastMousePosition.Value.X, _lastMousePosition.Value.Y, out int mouseWorldX, out int mouseWorldY);
-
             string mouseCoordinateString = $"{mouseWorldX} {mouseWorldY}";
 
             if (_showSextantCoordinates && Sextant.FormatString(new Point(mouseWorldX, mouseWorldY), _map, out string sextantCoords))
@@ -3285,8 +3452,8 @@ public class WorldMapGump : ResizableGump
     {
         Vector3 hueVector = ShaderHueTranslator.GetHueVector(0);
 
-        int sx = mobile.X - _center.X;
-        int sy = mobile.Y - _center.Y;
+        if (!TryGetOffset(mobile.X, mobile.Y, out int sx, out int sy))
+            return;
 
         Point rot = RotatePoint
         (
@@ -3457,7 +3624,7 @@ public class WorldMapGump : ResizableGump
         // A marker's ZoomIndex is the minimum zoom at which it becomes fully visible;
         // below that it degrades to a small dot (or is skipped entirely when its color
         // is transparent). Bundled markers carry 0 and are gated per file instead.
-        bool zoomGated = _zoomIndex < marker.ZoomIndex;
+        bool zoomGated = IsZoomedOutPast(marker.ZoomIndex);
 
         if (zoomGated && marker.Color == Color.Transparent)
         {
@@ -3466,8 +3633,8 @@ public class WorldMapGump : ResizableGump
 
             Vector3 hueVector = ShaderHueTranslator.GetHueVector(0, false, 1f);
 
-        int sx = marker.X - _center.X;
-        int sy = marker.Y - _center.Y;
+        if (!TryGetOffset(marker.X, marker.Y, out int sx, out int sy))
+            return false;
 
         Point rot = RotatePoint
         (
@@ -3539,8 +3706,8 @@ public class WorldMapGump : ResizableGump
         if (string.IsNullOrEmpty(marker.Name))
             return;
 
-        int sx = marker.X - _center.X;
-        int sy = marker.Y - _center.Y;
+        if (!TryGetOffset(marker.X, marker.Y, out int sx, out int sy))
+            return;
 
         Point rot = RotatePoint
         (
@@ -3664,8 +3831,8 @@ public class WorldMapGump : ResizableGump
             for (int i = 0; i < _navPath.Count; i += step)
             {
                 Point p = _navPath[i];
-                int psx = p.X - _center.X;
-                int psy = p.Y - _center.Y;
+                if (!TryGetOffset(p.X, p.Y, out int psx, out int psy))
+                    continue;
                 Point prot = RotatePoint(psx, psy, Zoom, 1, _flipMap ? 45f : 0f);
                 int pdx = prot.X + x + width;
                 int pdy = prot.Y + y + height;
@@ -3678,8 +3845,8 @@ public class WorldMapGump : ResizableGump
         }
 
         // Destination marker (small square).
-        int sx = _navDest.Value.X - _center.X;
-        int sy = _navDest.Value.Y - _center.Y;
+        if (!TryGetOffset(_navDest.Value.X, _navDest.Value.Y, out int sx, out int sy))
+            return;
 
         Point rot = RotatePoint(sx, sy, Zoom, 1, _flipMap ? 45f : 0f);
         int drawX = rot.X + x + width;
@@ -3707,8 +3874,9 @@ public class WorldMapGump : ResizableGump
         float zoom
     )
     {
-        int sx = multiX - _center.X;
-        int sy = multiY - _center.Y;
+        if (!TryGetOffset(multiX, multiY, out int sx, out int sy))
+            return;
+
         int sW = Math.Abs(house.Bounds.Width - house.Bounds.X);
         int sH = Math.Abs(house.Bounds.Height - house.Bounds.Y);
 
@@ -3755,27 +3923,13 @@ public class WorldMapGump : ResizableGump
         );
     }
 
-    private Vector2 WorldPointToGumpPoint(int wpx, int wpy, int x, int y, int width, int height, float zoom)
+    /// <summary>Finds where a tile offset from the view's center lands on screen, inside the window or not.</summary>
+    private Vector2 OffsetToGumpPoint(int offsetX, int offsetY, int x, int y, int width, int height, float zoom)
     {
-        int sx = wpx - _center.X;
-        int sy = wpy - _center.Y;
+        // AdjustPosition() would distort anything that extends past the window, so it isn't used here.
+        Point rot = RotatePoint(offsetX, offsetY, zoom, 1, _flipMap ? 45f : 0f);
 
-        Point rot = RotatePoint
-        (
-            sx,
-            sy,
-            zoom,
-            1,
-            _flipMap ? 45f : 0f
-        );
-
-        /* N.B. You don't want AdjustPosition() here if you want to draw rects
-         * that extend beyond the gump's viewport without distoring them. */
-
-        rot.X += x + width;
-        rot.Y += y + height;
-
-        return new Vector2(rot.X, rot.Y);
+        return new Vector2(rot.X + x + width, rot.Y + y + height);
     }
 
     private void DrawZone
@@ -3798,8 +3952,12 @@ public class WorldMapGump : ResizableGump
         {
             if (j >= zone.Vertices.Count) j = 0;
 
-            Vector2 start = WorldPointToGumpPoint(zone.Vertices[i].X, zone.Vertices[i].Y, x, y, width, height, zoom);
-            Vector2 end = WorldPointToGumpPoint(zone.Vertices[j].X, zone.Vertices[j].Y, x, y, width, height, zoom);
+            if (!TryGetOffset(zone.Vertices[i].X, zone.Vertices[i].Y, out int startX, out int startY)
+                || !TryGetOffset(zone.Vertices[j].X, zone.Vertices[j].Y, out int endX, out int endY))
+                continue;
+
+            Vector2 start = OffsetToGumpPoint(startX, startY, x, y, width, height, zoom);
+            Vector2 end = OffsetToGumpPoint(endX, endY, x, y, width, height, zoom);
 
             //if(start.X < topleft.X)
             //{
@@ -3842,18 +4000,29 @@ public class WorldMapGump : ResizableGump
 
         batcher.SetBlendState(BlendState.Additive);
 
-        for (int worldY = (srcRect.Y / GRID_SKIP) * GRID_SKIP; worldY < srcRect.Y + srcRect.Height; worldY += GRID_SKIP)
+        Point center = ViewCenter;
+
+        // The lines follow the world's own 8 by 8 blocks, wherever the page puts them.
+        if (!ShownPage.TryToWorld(center.X, center.Y, out Point worldCenter))
+            worldCenter = center;
+
+        int west = srcRect.X - center.X;
+        int north = srcRect.Y - center.Y;
+        int firstX = west + (GRID_SKIP - (worldCenter.X + west) % GRID_SKIP) % GRID_SKIP;
+        int firstY = north + (GRID_SKIP - (worldCenter.Y + north) % GRID_SKIP) % GRID_SKIP;
+
+        for (int offsetY = firstY; offsetY < north + srcRect.Height; offsetY += GRID_SKIP)
         {
-            Vector2 start = WorldPointToGumpPoint(srcRect.X, worldY, x, y, width, height, zoom);
-            Vector2 end = WorldPointToGumpPoint(srcRect.X + srcRect.Width, worldY, x, y, width, height, zoom);
+            Vector2 start = OffsetToGumpPoint(west, offsetY, x, y, width, height, zoom);
+            Vector2 end = OffsetToGumpPoint(west + srcRect.Width, offsetY, x, y, width, height, zoom);
 
             batcher.DrawLine(colorTexture, start, end, hueVector, 1, 0f);
         }
 
-        for (int worldX = (srcRect.X / GRID_SKIP) * GRID_SKIP; worldX < srcRect.X + srcRect.Width; worldX += GRID_SKIP)
+        for (int offsetX = firstX; offsetX < west + srcRect.Width; offsetX += GRID_SKIP)
         {
-            Vector2 start = WorldPointToGumpPoint(worldX, srcRect.Y, x, y, width, height, zoom);
-            Vector2 end = WorldPointToGumpPoint(worldX, srcRect.Y + srcRect.Height, x, y, width, height, zoom);
+            Vector2 start = OffsetToGumpPoint(offsetX, north, x, y, width, height, zoom);
+            Vector2 end = OffsetToGumpPoint(offsetX, north + srcRect.Height, x, y, width, height, zoom);
 
             batcher.DrawLine(colorTexture, start, end, hueVector, 1, 0f);
         }
@@ -3906,8 +4075,8 @@ public class WorldMapGump : ResizableGump
             color = Color.DarkGray;
         }
 
-        int sx = entity.X - _center.X;
-        int sy = entity.Y - _center.Y;
+        if (!TryGetOffset(entity.X, entity.Y, out int sx, out int sy))
+            return;
 
         Point rot = RotatePoint
         (
@@ -4060,8 +4229,8 @@ public class WorldMapGump : ResizableGump
 
         foreach (EnhancedMapRemoteUser user in users.Values)
         {
-            int sx = user.X - _center.X;
-            int sy = user.Y - _center.Y;
+            if (!TryGetOffset(user.X, user.Y, out int sx, out int sy))
+                continue;
 
             Point rot = RotatePoint(sx, sy, zoom, 1, _flipMap ? 45f : 0f);
             AdjustPosition(rot.X, rot.Y, width - 4, height - 4, out rot.X, out rot.Y);
@@ -4127,8 +4296,8 @@ public class WorldMapGump : ResizableGump
 
         foreach (EnhancedMapAlert alert in alerts.Values)
         {
-            int sx = alert.X - _center.X;
-            int sy = alert.Y - _center.Y;
+            if (!TryGetOffset(alert.X, alert.Y, out int sx, out int sy))
+                continue;
 
             Point rot = RotatePoint(sx, sy, zoom, 1, _flipMap ? 45f : 0f);
             AdjustPosition(rot.X, rot.Y, width - 4, height - 4, out rot.X, out rot.Y);
@@ -4300,7 +4469,7 @@ public class WorldMapGump : ResizableGump
         {
             // Right-click opens the context menu (base shows it). Remember the clicked map
             // location for the menu's entries and rebuild so the menu reflects current state.
-            CanvasToWorld(x, y, out _lastRightClickWorld.X, out _lastRightClickWorld.Y);
+            _rightClickedMap = CanvasToWorld(x, y, out _lastRightClickWorld.X, out _lastRightClickWorld.Y);
             BuildContextMenu();
         }
 
@@ -4339,7 +4508,8 @@ public class WorldMapGump : ResizableGump
         {
             if (button == MouseButtonType.Left && HotKeys.IsPressed(HotKeyRegistrar.WorldMapMarkerId) && !Keyboard.Alt)
             {
-                CanvasToWorld(x, y, out int wX, out int wY);
+                if (!CanvasToWorld(x, y, out int wX, out int wY))
+                    return;
 
                 WMapMarkerFile userFile = _markerFiles.Where(f => f.Name == USER_MARKERS_FILE).FirstOrDefault();
                 if (userFile == null)
@@ -4353,7 +4523,9 @@ public class WorldMapGump : ResizableGump
 
             if (button == MouseButtonType.Right && HotKeys.IsPressed(HotKeyRegistrar.WorldMapPathfindId) && !Keyboard.Alt)
             {
-                CanvasToWorld(x, y, out int wX, out int wY);
+                if (!CanvasToWorld(x, y, out int wX, out int wY) || !IsPlayerOnPage())
+                    return;
+
                 int mapIndex = _world.Map.Index;
 
                 // The append modifier (Shift by default, rebindable) extends the active route:
@@ -4568,6 +4740,10 @@ public class WorldMapGump : ResizableGump
 
         if (_isScrolling && offset != Point.Zero)
         {
+            // The overview of a page that doesn't wrap already shows all of it, so there's nothing to drag to.
+            if (ShowsWholePage)
+                return;
+
             _scroll.X = _scroll.Y = 0;
 
             if (Mouse.LButtonPressed)
@@ -4595,28 +4771,7 @@ public class WorldMapGump : ResizableGump
                 _flipMap ? 45f : 0f
             );
 
-            _center.X = _lastScroll.X - _scroll.X;
-            _center.Y = _lastScroll.Y - _scroll.Y;
-
-            if (_center.X < 0)
-            {
-                _center.X = 0;
-            }
-
-            if (_center.Y < 0)
-            {
-                _center.Y = 0;
-            }
-
-            if (_center.X > Client.Game.UO.FileManager.Maps.MapsDefaultSize[_map.Index, 0])
-            {
-                _center.X = Client.Game.UO.FileManager.Maps.MapsDefaultSize[_map.Index, 0];
-            }
-
-            if (_center.Y > Client.Game.UO.FileManager.Maps.MapsDefaultSize[_map.Index, 1])
-            {
-                _center.Y = Client.Game.UO.FileManager.Maps.MapsDefaultSize[_map.Index, 1];
-            }
+            _center = ShownPage.KeepOnPage(new Point(_lastScroll.X - _scroll.X, _lastScroll.Y - _scroll.Y));
         }
         else
         {
@@ -4628,23 +4783,12 @@ public class WorldMapGump : ResizableGump
     {
         if (delta == MouseEventType.WheelScrollUp)
         {
-            _zoomIndex++;
-
-            if (_zoomIndex >= _zooms.Length)
-            {
-                _zoomIndex = _zooms.Length - 1;
-            }
+            _zoomStep = Math.Min(ZoomStep + 1, _zoomSteps.Length);
         }
         else
         {
-            _zoomIndex--;
-
-            if (_zoomIndex < 0)
-            {
-                _zoomIndex = 0;
-            }
+            _zoomStep = Math.Max(ZoomStep - 1, LowestZoomStep);
         }
-
 
         base.OnMouseWheel(delta);
     }
