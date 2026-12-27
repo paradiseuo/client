@@ -223,7 +223,7 @@ namespace ClassicUO.Game.UI.Gumps
                 return;
             }
 
-            if (ProfileManager.CurrentProfile.GameWindowFullSize)
+            if (ProfileManager.CurrentProfile is { GameWindowFullSize: true })
             {
                 FillWindow();
                 return;
