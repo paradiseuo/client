@@ -985,7 +985,7 @@ namespace ClassicUO.Configuration
             world.SkillsGroupManager.Save();
         }
 
-        private static void WriteGumpsXml(World world, string gumpsXmlPath)
+        private void WriteGumpsXml(World world, string gumpsXmlPath)
         {
             using (var xml = new XmlTextWriter(gumpsXmlPath, Encoding.UTF8)
             {
