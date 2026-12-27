@@ -46,8 +46,9 @@ jobs:
     - name: Build
       run: dotnet build -c Release
 
+    # Uses what Build just made. Compiling everything a second time ran the machine out of memory now and then.
     - name: Test
-      run: dotnet test --verbosity normal tests/ClassicUO.UnitTests
+      run: dotnet test -c Release --verbosity normal tests/ClassicUO.UnitTests
 
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
