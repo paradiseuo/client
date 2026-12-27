@@ -359,8 +359,9 @@ public class MyraControl : IGui, IDisposable
     public virtual void Save(XmlTextWriter xml)
     {
         xml.WriteAttributeString("type", GetType().FullName);
-        xml.WriteAttributeString("x", X.ToString());
-        xml.WriteAttributeString("y", Y.ToString());
+        Point home = WindowSpots.HomeOf(this);
+        xml.WriteAttributeString("x", home.X.ToString());
+        xml.WriteAttributeString("y", home.Y.ToString());
     }
 
     public virtual void Load(XmlElement xml)

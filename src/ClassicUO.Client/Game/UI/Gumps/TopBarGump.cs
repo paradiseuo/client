@@ -276,7 +276,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             // Whatever moved it off, such as a smaller game window or an old saved spot, the bar always comes back.
             if (!IsDisposed && UIManager.DraggingControl != this)
-                SnapInScreen();
+                WindowSpots.Fit(this);
         }
 
         /// <inheritdoc/>
@@ -477,7 +477,7 @@ namespace ClassicUO.Game.UI.Gumps
                 X = 0;
                 Y = 0;
 
-                ProfileManager.CurrentProfile.TopbarGumpPosition = Location;
+                ProfileManager.CurrentProfile.TopbarGumpPosition = Home;
             }
         }
 
@@ -490,7 +490,7 @@ namespace ClassicUO.Game.UI.Gumps
         protected override void OnDragEnd(int x, int y)
         {
             base.OnDragEnd(x, y);
-            ProfileManager.CurrentProfile.TopbarGumpPosition = Location;
+            ProfileManager.CurrentProfile.TopbarGumpPosition = Home;
         }
 
         /// <summary>Does nothing: each button runs its own action when it's clicked.</summary>

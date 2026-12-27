@@ -110,7 +110,7 @@ namespace ClassicUO.Game.UI.Gumps
                 }
 
                 if (ProfileManager.CurrentProfile != null)
-                    ProfileManager.CurrentProfile.PaperdollPosition = Location;
+                    ProfileManager.CurrentProfile.PaperdollPosition = Home;
             }
 
             Clear();
@@ -464,7 +464,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 if(ProfileManager.CurrentProfile != null)
                     if (Location != ProfileManager.CurrentProfile.PaperdollPosition)
-                        ProfileManager.CurrentProfile.PaperdollPosition = Location;
+                        ProfileManager.CurrentProfile.PaperdollPosition = Home;
             }
 
             base.PreDraw();
@@ -618,7 +618,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             writer.WriteAttributeString("isminimized", IsMinimized.ToString());
             if (LocalSerial == World.Player.Serial && ProfileManager.CurrentProfile != null)
-                ProfileManager.CurrentProfile.PaperdollPosition = Location;
+                ProfileManager.CurrentProfile.PaperdollPosition = Home;
         }
 
         public override void Restore(XmlElement xml)

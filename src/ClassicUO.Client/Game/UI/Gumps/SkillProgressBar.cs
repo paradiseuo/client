@@ -46,7 +46,7 @@ namespace ClassicUO.Game.UI.Gumps
         protected override void OnMove(int x, int y)
         {
             base.OnMove(x, y);
-            ProfileManager.CurrentProfile.SkillProgressBarPosition = Location;
+            ProfileManager.CurrentProfile.SkillProgressBarPosition = Home;
         }
 
         private void BuildGump()

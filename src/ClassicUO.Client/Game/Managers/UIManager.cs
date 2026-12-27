@@ -1136,7 +1136,8 @@ namespace ClassicUO.Game.Managers
         }
 
         /// <summary>
-        /// Brings every window back into view after login, and whenever the game window or its scale changes. It waits for
+        /// Brings every window into view after login, and whenever the game window or its scale changes, and puts back
+        /// the ones a smaller game window had pushed. It waits for
         /// the size to hold still, since the game window passes through other sizes on its way to being maximized.
         /// </summary>
         private static void SnapAfterResize()
@@ -1161,21 +1162,15 @@ namespace ClassicUO.Game.Managers
 
             _snappedSize = size;
 
-            for (LinkedListNode<IGui> node = Gumps.Last; node != null; node = node.Previous)
-            {
-                if (node.Value.IsDisposed)
-                    continue;
+            var windows = new List<IGui>(Gumps.Count);
 
-                switch (node.Value)
-                {
-                    case Gump gump:
-                        gump.SnapInScreen();
-                        break;
-                    case MyraControl window:
-                        window.SnapInScreen();
-                        break;
-                }
+            foreach (IGui window in Gumps)
+            {
+                if (!window.IsDisposed && window is MyraControl or Gump { KeepsOwnPlace: false })
+                    windows.Add(window);
             }
+
+            WindowSpots.Fit(windows, size.X, size.Y);
         }
 
         private static void DoDragControl()

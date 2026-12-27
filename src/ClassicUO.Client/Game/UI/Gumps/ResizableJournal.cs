@@ -446,7 +446,7 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 _lastX = X;
                 _lastY = Y;
-                ProfileManager.CurrentProfile.JournalPosition = Location;
+                ProfileManager.CurrentProfile.JournalPosition = Home;
             }
             if (((Width != _lastWidth || Height != _lastHeight) && !Mouse.LButtonPressed))
                 Reposition();

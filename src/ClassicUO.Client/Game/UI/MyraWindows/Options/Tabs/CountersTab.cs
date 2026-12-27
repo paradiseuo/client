@@ -102,7 +102,7 @@ public static class CountersTab
             rows,
             columns,
             TazLang.Get("actionbar_defaultname", "Action Bar")
-        );
+        ) { IsCentered = false };
 
         int cells = rows * columns;
 
