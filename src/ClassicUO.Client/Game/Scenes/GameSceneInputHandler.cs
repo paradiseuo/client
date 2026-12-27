@@ -378,8 +378,7 @@ namespace ClassicUO.Game.Scenes
 
         internal override bool OnMouseDown(MouseButtonType button)
         {
-            // Profile is unloaded as the scene tears down, but the SDL save-conflict prompt shown during the
-            // final settings save keeps pumping mouse events back in. Nothing here is actionable without a
+            // Profile is unloaded as the scene tears down, but mouse events can still arrive. Nothing here is actionable without a
             // profile, so bail rather than dereference it.
             if (ProfileManager.CurrentProfile == null)
             {
@@ -1387,8 +1386,7 @@ namespace ClassicUO.Game.Scenes
 
         internal override void OnKeyDown(SDL.SDL_KeyboardEvent e)
         {
-            // The profile is unloaded while the scene tears down, but the SDL save-conflict prompt shown
-            // during the final settings save keeps pumping key events back into this scene. Nothing here
+            // The profile is unloaded while the scene tears down, but key events can still arrive. Nothing here
             // is actionable without a profile, so bail rather than dereference it.
             if (ProfileManager.CurrentProfile == null)
             {

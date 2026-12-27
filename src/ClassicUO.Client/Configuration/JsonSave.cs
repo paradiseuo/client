@@ -5,13 +5,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using System.Threading;
 using ClassicUO.Game;
 using ClassicUO.IO;
 using ClassicUO.IO.Persistency.Migrations;
@@ -21,7 +18,7 @@ namespace ClassicUO.Configuration;
 
 /// <summary>
 ///     Base class for JSON save files that live in a scoped location on disk (see
-///     <see cref="SettingsScope" /> and <see cref="JsonSaveLocationHelper" />).
+///     <see cref="SettingsScope" /> and <see cref="SettingsFolders" />).
 ///     Provides:
 ///     <list type="bullet">
 ///         <item>
@@ -89,7 +86,7 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
 
     /// <summary>The directory this file is saved in, resolved from <see cref="Scope" />.</summary>
     [JsonIgnore]
-    public string SaveDirectory => JsonSaveLocationHelper.GetScopeDirectory(Scope);
+    public string SaveDirectory => SettingsFolders.For(Scope);
 
     /// <summary>The full path to the save file.</summary>
     [JsonIgnore]
@@ -114,16 +111,16 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
     private bool _savesSuppressed;
 
     /// <summary>
-    ///     The last-known identity of the file behind <see cref="_fingerprintPath"/>, captured after
-    ///     every load and successful save. A later save whose file no longer matches this saw an
-    ///     external change and asks before overwriting it.
+    ///     The file this instance was last read from or written to. A Save-As to another path replaces what
+    ///     is there instead of merging with it.
     /// </summary>
-    private FileFingerprint? _fingerprint;
+    private string? _boundPath;
+
     /// <summary>
-    ///     The path <see cref="_fingerprint"/> describes. A Save-As to another path is not compared
-    ///     against it.
+    ///     This instance as text when it was last read or written, so a later save can tell what was changed here from
+    ///     what another client changed.
     /// </summary>
-    private string? _fingerprintPath;
+    private JsonObject? _baseline;
 
     /// <summary>
     ///     How two file paths are compared: case-insensitively on Windows, whose filesystem folds
@@ -163,187 +160,94 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
     protected void SaveTo(string filePath) => SaveChecked(filePath);
 
     /// <summary>
-    ///     Writes this instance to <paramref name="filePath"/>, first checking that the file has not
-    ///     changed on disk since this instance loaded or last wrote it. On a change the write is
-    ///     withheld and the user is asked which copy to keep - see
-    ///     <see cref="JsonSaveConflictHandler"/>.
+    ///     Writes the settings changed here over the file's own copy of the rest, so two open clients don't
+    ///     undo each other's changes. A setting changed in both takes the newest value.
     /// </summary>
     /// <param name="filePath">The file to write.</param>
     private void SaveChecked(string filePath)
     {
-        bool conflicted = false;
-        DateTime diskModifiedUtc = default;
-
         using (AcquireLock(filePath))
         {
-            if (HasExternalChange(filePath, out FileFingerprint disk))
-            {
-                conflicted = true;
-                diskModifiedUtc = disk.LastWriteUtc;
-            }
-            else
-            {
-                SaveCore(filePath);
-                CaptureFingerprint(filePath);
-            }
-        }
-
-        if (conflicted)
-            RaiseConflict(filePath, diskModifiedUtc);
-    }
-
-    /// <summary>
-    ///     Remembers the current file identity so a later external change can be told apart from our
-    ///     own writes. Called after every load and successful save.
-    /// </summary>
-    /// <param name="filePath">The file to fingerprint.</param>
-    private void CaptureFingerprint(string filePath)
-    {
-        _fingerprintPath = filePath;
-        _fingerprint = FileFingerprint.Capture(filePath);
-    }
-
-    /// <summary>
-    ///     Whether the file changed since <see cref="CaptureFingerprint"/> last ran, judged by content
-    ///     so a rewrite that leaves the bytes identical is not a conflict. False for a path this
-    ///     instance never loaded, so a Save-As is never mistaken for a conflict.
-    /// </summary>
-    /// <param name="filePath">The file being saved to.</param>
-    /// <param name="disk">The file's identity now, for the caller's conflict message.</param>
-    private bool HasExternalChange(string filePath, out FileFingerprint disk)
-    {
-        disk = default;
-
-        if (_fingerprint is not { } fingerprint || !string.Equals(filePath, _fingerprintPath, PathComparison))
-            return false;
-
-        disk = FileFingerprint.Capture(filePath);
-
-        return fingerprint.DiffersFrom(disk);
-    }
-
-    /// <summary>
-    ///     Withholds the write and asks the user which copy to keep. The on-disk version wins when
-    ///     there is no prompt (headless, or before the UI is up).
-    /// </summary>
-    /// <param name="filePath">The conflicted file.</param>
-    /// <param name="diskModifiedUtc">When the on-disk file was last written.</param>
-    private void RaiseConflict(string filePath, DateTime diskModifiedUtc)
-    {
-        // The disk state the user is being asked about. The prompt can stay open a while, so a
-        // change made meanwhile must be told apart from the one the question was raised over.
-        FileFingerprint promptTimeDisk = FileFingerprint.Capture(filePath);
-        IReadOnlyList<JsonValueChange> changes = DescribeChanges(filePath, out string? diskJson, out string? localJson);
-
-        var conflict = new JsonSaveConflict(
-            filePath,
-            diskModifiedUtc,
-            changes,
-            diskJson,
-            localJson,
-            overwriteLocal =>
-            {
-                if (overwriteLocal)
-                {
-                    OverwritePromptedFile(filePath, promptTimeDisk);
-                    return;
-                }
-
-                OnKeptDiskVersion();
-            });
-
-        if (!JsonSaveConflictHandler.Request(conflict))
-        {
-            Log.Warn($"JSON save '{filePath}' changed on disk since it was loaded; keeping the disk version.");
-            OnKeptDiskVersion();
+            SaveCore(filePath, string.Equals(filePath, _boundPath, PathComparison));
+            Bind(filePath);
         }
     }
 
-    /// <summary>
-    ///     Lists what differs between the file on disk and this instance, for the conflict prompt,
-    ///     and hands back both documents in the same shape for the full-diff report.
-    ///     Best effort: an unreadable, unmigratable, or malformed disk file yields no list rather than
-    ///     blocking the question, which is answerable without one.
-    /// </summary>
-    /// <param name="filePath">The conflicted file to compare against.</param>
-    /// <param name="diskJson">The normalised on-disk document, or null when it could not be read.</param>
-    /// <param name="localJson">The normalised in-memory document, or null when the comparison failed.</param>
-    private IReadOnlyList<JsonValueChange> DescribeChanges(string filePath, out string? diskJson, out string? localJson)
+    /// <summary>Treats what this instance holds now as what its file holds. Does nothing if it has no file yet.</summary>
+    protected void TakeAsSaved()
     {
-        diskJson = null;
-        localJson = null;
+        if (_boundPath != null)
+            Bind(_boundPath);
+    }
+
+    /// <summary>Remembers what this instance holds, so the next save writes only what changes from here on.</summary>
+    /// <param name="filePath">The file it was just read from or written to.</param>
+    private void Bind(string filePath)
+    {
+        _boundPath = filePath;
 
         try
         {
-            if (!File.Exists(filePath))
-                return Array.Empty<JsonValueChange>();
-
-            ConfigMigrationPipeline<JsonObject>? pipeline = MigrationPipeline;
-            string localText = JsonSerializer.Serialize((T)this, TypeInfo);
-            string diskText = File.ReadAllText(filePath);
-
-            // Both sides are brought to the current shape and version first, so a migrated disk
-            // file does not read as a pile of renamed fields.
-            if (pipeline != null)
-            {
-                localText = pipeline.Stamp(localText);
-                diskText = pipeline.Migrate(diskText).Text;
-            }
-
-            JsonNode? diskNode = JsonNode.Parse(diskText);
-            JsonNode? localNode = JsonNode.Parse(localText);
-
-            diskJson = diskText;
-            localJson = localText;
-
-            return JsonDiff.Compare(diskNode, localNode);
+            _baseline = JsonNode.Parse(ToText()) as JsonObject;
         }
         catch (Exception e)
         {
-            Log.Warn($"Could not describe the changes in conflicted JSON save '{filePath}': {e.Message}");
-            return Array.Empty<JsonValueChange>();
+            Log.Warn($"Could not remember the state of '{filePath}': {e.Message}");
+            _baseline = null;
         }
     }
 
     /// <summary>
-    ///     Writes this instance over the conflicted file after the user answered "keep this client's
-    ///     version". Re-checks the file against the state the prompt was raised over: a change made
-    ///     while the prompt was open was never shown to the user, so it is not clobbered - the
-    ///     conflict is raised anew against the newer state instead.
+    ///     Turns the text about to bind into what the type expects, for a save kept in more than one file.
+    ///     Runs before any migration.
     /// </summary>
-    /// <param name="filePath">The conflicted file to write.</param>
-    /// <param name="promptTimeDisk">The disk state at the moment the prompt was raised.</param>
-    private void OverwritePromptedFile(string filePath, FileFingerprint promptTimeDisk)
+    /// <param name="json">The file's text.</param>
+    protected virtual string OnReading(string json) => json;
+
+    /// <summary>Picks what belongs in this file, for a save kept in more than one. Must not write anything itself.</summary>
+    /// <param name="json">The whole instance as text.</param>
+    protected virtual string OnWriting(string json) => json;
+
+    /// <summary>This instance as the text its file holds, version stamp included.</summary>
+    private string ToText()
     {
-        bool conflicted = false;
-        DateTime diskModifiedUtc = default;
+        string json = OnWriting(JsonSerializer.Serialize((T)this, TypeInfo));
+        ConfigMigrationPipeline<JsonObject>? pipeline = MigrationPipeline;
 
-        using (AcquireLock(filePath))
-        {
-            FileFingerprint disk = FileFingerprint.Capture(filePath);
-
-            if (disk.DiffersFrom(promptTimeDisk))
-            {
-                conflicted = true;
-                diskModifiedUtc = disk.LastWriteUtc;
-            }
-            else
-            {
-                SaveCore(filePath);
-                CaptureFingerprint(filePath);
-            }
-        }
-
-        if (conflicted)
-            RaiseConflict(filePath, diskModifiedUtc);
+        // Stamped rather than serialized off a property, which could drift from the migration list.
+        return pipeline == null ? json : pipeline.Stamp(json);
     }
 
-    /// <summary>
-    ///     Invoked when a save was withheld because the file on disk changed and the disk version was
-    ///     kept - either by the user or because no prompt was available. Override to reload the disk
-    ///     content into this instance so it stops diverging from the file.
-    /// </summary>
-    protected virtual void OnKeptDiskVersion() { }
+    /// <summary>Puts the settings changed here over the file's own copy.</summary>
+    /// <param name="filePath">The file being saved to.</param>
+    /// <param name="json">This instance as text.</param>
+    /// <returns>The text to write. This instance's own when the file is gone or can't be read.</returns>
+    private string AddToDiskCopy(string filePath, string json)
+    {
+        try
+        {
+            if (_baseline == null || !File.Exists(filePath))
+                return json;
+
+            string diskText = File.ReadAllText(filePath);
+            ConfigMigrationPipeline<JsonObject>? pipeline = MigrationPipeline;
+
+            if (pipeline != null)
+                diskText = pipeline.Migrate(diskText).Text;
+
+            if (JsonNode.Parse(diskText) is not JsonObject disk || JsonNode.Parse(json) is not JsonObject mine)
+                return json;
+
+            JsonMerge.Apply(disk, _baseline, mine);
+
+            return disk.ToJsonString(TypeInfo.Options);
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"Could not merge with the copy of '{filePath}' on disk, so it is replaced: {e.Message}");
+            return json;
+        }
+    }
 
     /// <summary>
     ///     Reads <paramref name="filePath" /> into a fresh instance, optionally binding the instance to
@@ -361,9 +265,7 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
         {
             result = instance.LoadCore(filePath);
 
-            // Captured while the lock is still held so a concurrent writer cannot slip in between the
-            // load and the fingerprint read.
-            result.CaptureFingerprint(filePath);
+            result.Bind(filePath);
         }
 
         if (pinSource)
@@ -455,7 +357,8 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
     ///     the file lock.
     /// </summary>
     /// <param name="filePath">The file to write.</param>
-    private void SaveCore(string filePath)
+    /// <param name="mergesWithDisk">Whether to keep what another client may have changed in the file.</param>
+    private void SaveCore(string filePath, bool mergesWithDisk = false)
     {
         if (_savesSuppressed)
         {
@@ -465,11 +368,8 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
 
         try
         {
-            string json = JsonSerializer.Serialize((T)this, TypeInfo);
-            ConfigMigrationPipeline<JsonObject>? pipeline = MigrationPipeline;
-
-            // Stamped rather than serialized off a property, which could drift from the migration list.
-            WriteJson(filePath, pipeline == null ? json : pipeline.Stamp(json));
+            string json = ToText();
+            WriteJson(filePath, mergesWithDisk ? AddToDiskCopy(filePath, json) : json);
         }
         catch (Exception e)
         {
@@ -556,7 +456,7 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
 
         try
         {
-            jsonText = File.ReadAllText(path);
+            jsonText = OnReading(File.ReadAllText(path));
         }
         catch (Exception e)
         {
@@ -718,43 +618,7 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
     ///     Account/Char files can also collide when the same server/account/character is logged in from more
     ///     than one client - so every scope is protected with a named mutex keyed on the file path.
     /// </summary>
-    private CrossProcessLock AcquireLock(string? filePath = null) => new CrossProcessLock(filePath ?? FilePath);
-
-    /// <summary>
-    ///     A file's content at one moment, used to detect that another process created, deleted or
-    ///     changed the file since this instance last touched it. Judged by SHA-256 rather than
-    ///     timestamps so a rewrite that leaves the bytes identical is not mistaken for a change.
-    /// </summary>
-    private readonly record struct FileFingerprint(bool Exists, byte[]? Sha256, DateTime LastWriteUtc)
-    {
-        /// <summary>Reads the current identity of <paramref name="filePath"/>, missing file included.</summary>
-        public static FileFingerprint Capture(string filePath)
-        {
-            var info = new FileInfo(filePath);
-
-            if (!info.Exists)
-                return new FileFingerprint(false, null, default);
-
-            try
-            {
-                using var stream = File.OpenRead(filePath);
-                return new FileFingerprint(true, SHA256.HashData(stream), info.LastWriteTimeUtc);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // The read raced a delete, an exclusive lock, or a revoked permission. Report it as
-                // missing so the caller treats an uncertain state as changed rather than as unchanged.
-                return new FileFingerprint(false, null, default);
-            }
-        }
-
-        /// <summary>Whether <paramref name="other"/> describes a different file state.</summary>
-        public bool DiffersFrom(FileFingerprint other) =>
-            Exists != other.Exists || !Equals(Sha256, other.Sha256);
-
-        private static bool Equals(byte[]? left, byte[]? right) =>
-            left == null ? right == null : right != null && left.AsSpan().SequenceEqual(right);
-    }
+    private CrossProcessLock AcquireLock(string? filePath = null) => new(filePath ?? FilePath);
 
     /// <summary>
     ///     Why one candidate file did not yield an instance, which decides whether another is worth trying.
@@ -775,54 +639,5 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
         ///     replaced - see <see cref="NewLeavingFileIntact" />.
         /// </summary>
         AheadOfThisBuild
-    }
-
-    private sealed class CrossProcessLock : IDisposable
-    {
-        private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
-
-        private readonly Mutex _mutex;
-        private readonly bool _acquired;
-
-        public CrossProcessLock(string key)
-        {
-            _mutex = new Mutex(false, BuildMutexName(key));
-
-            try
-            {
-                _acquired = _mutex.WaitOne(Timeout);
-
-                if (!_acquired)
-                    Log.Warn($"Timed out acquiring cross-process lock for '{key}'; proceeding anyway.");
-            }
-            catch (AbandonedMutexException)
-            {
-                // A previous owner crashed without releasing; we now own the mutex.
-                _acquired = true;
-            }
-        }
-
-        public void Dispose()
-        {
-            if (_acquired)
-                try { _mutex.ReleaseMutex(); }
-                catch
-                {
-                    /* best effort */
-                }
-
-            _mutex.Dispose();
-        }
-
-        private static string BuildMutexName(string key)
-        {
-            // Named mutexes can't contain path separators, so hash the path into a stable, valid name.
-            string hash = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(key)));
-
-            // The Global\ prefix makes the mutex machine-wide on Windows; it isn't used on Unix.
-            string prefix = CUOEnviroment.IsUnix ? string.Empty : "Global\\";
-
-            return $"{prefix}TazUO_JsonSave_{hash}";
-        }
     }
 }

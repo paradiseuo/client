@@ -106,7 +106,7 @@ namespace ClassicUO.Game.Managers
             // letting it resume against the freshly loaded macros on the next login.
             StopExecution();
 
-            string path = Path.Combine(ProfileManager.ProfilePath, "macros.xml");
+            string path = Path.Combine(SettingsFolders.Account, "macros.xml");
 
             if (!File.Exists(path))
             {
@@ -148,13 +148,13 @@ namespace ClassicUO.Game.Managers
             }
         }
 
-        public void Save(string path = null)
+        public void Save()
         {
             List<Macro> list = GetAllMacros();
 
             string tempPath = Path.GetTempFileName();
 
-            path ??= Path.Combine(ProfileManager.ProfilePath, "macros.xml");
+            string path = Path.Combine(SettingsFolders.Account, "macros.xml");
 
             if (!File.Exists(tempPath))
             {
@@ -279,8 +279,6 @@ namespace ClassicUO.Game.Managers
 
         private void CreateDefaultMacros()
         {
-            if (LoadFromDefaultMacroSave()) return;
-
             PushToBack
             (
                 new Macro
@@ -382,41 +380,6 @@ namespace ClassicUO.Game.Managers
                     Items = new MacroObject(MacroType.LastTarget, MacroSubType.Overview)
                 }
             );
-        }
-
-        private bool LoadFromDefaultMacroSave()
-        {
-            string defaultMacroXmlPath = Path.Combine(ProfileManager.RootPath, "macros.xml");
-
-            if (!Path.Exists(defaultMacroXmlPath)) return false;
-
-            var doc = new XmlDocument();
-
-            try
-            {
-                doc.Load(defaultMacroXmlPath);
-                Clear();
-
-                XmlElement root = doc["macros"];
-
-                if (root != null)
-                {
-                    foreach (XmlElement xml in root.GetElementsByTagName("macro"))
-                    {
-                        var macro = new Macro(xml.GetAttribute("name"));
-                        macro.Load(xml);
-                        PushToBack(macro);
-                    }
-
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex.ToString());
-            }
-
-            return false;
         }
 
         public List<Macro> GetAllMacros()

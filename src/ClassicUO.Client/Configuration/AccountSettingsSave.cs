@@ -6,7 +6,7 @@ using ClassicUO.Game.Managers;
 namespace ClassicUO.Configuration
 {
     /// <summary>
-    /// Per-account settings that live in <c>Data/&lt;ServerName&gt;/&lt;Account&gt;</c>. Loaded once both the
+    /// Per-account settings that live in the account's folder. Loaded once both the
     /// server and account are known (see <see cref="ProfileManager.LoadAccountSettings"/>) and persisted when
     /// leaving the account/server.
     /// </summary>
@@ -30,8 +30,8 @@ namespace ClassicUO.Configuration
         public Dictionary<Season, Season> SeasonFilters { get; set => SetProperty(ref field, value); } = new Dictionary<Season, Season>();
 
         /// <summary>
-        /// Per-character last-equipment snapshots used by the character selection paperdoll, keyed by a
-        /// composite server+account+character id. Per-account so it follows the account across characters.
+        /// Per-character last-equipment snapshots used by the character selection paperdoll, keyed by
+        /// shard and character. Per-account so it follows the account across characters.
         /// </summary>
         public Dictionary<string, string> LastEquipmentData { get; set => SetProperty(ref field, value); } = new Dictionary<string, string>();
     }

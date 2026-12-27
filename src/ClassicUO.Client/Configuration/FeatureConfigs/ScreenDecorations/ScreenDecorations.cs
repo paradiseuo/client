@@ -44,7 +44,7 @@ public class ScreenDecorations : JsonSave<ScreenDecorations>, INotifyPropertyCha
     #region Persistence
 
     /// <summary>Lives in the profile folder alongside the other per-character configs.</summary>
-    protected override SettingsScope Scope => SettingsScope.Char;
+    protected override SettingsScope Scope => SettingsScope.Account;
 
     /// <inheritdoc />
     protected override string FileName => ConfigFileName;
@@ -61,7 +61,7 @@ public class ScreenDecorations : JsonSave<ScreenDecorations>, INotifyPropertyCha
     private static ScreenDecorations? _current;
 
     /// <summary>Decoration settings for the currently loaded profile.</summary>
-    public static ScreenDecorations Current => _current ??= LoadForProfile(ProfileManager.ProfilePath);
+    public static ScreenDecorations Current => _current ??= LoadForProfile(string.IsNullOrEmpty(ProfileManager.ProfilePath) ? null : SettingsFolders.Account);
 
     /// <summary>
     /// Replaces <see cref="Current"/> with the settings stored beside <paramref name="profilePath"/>.

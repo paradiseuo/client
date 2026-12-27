@@ -1,3 +1,4 @@
+using ClassicUO.Configuration;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -48,7 +49,7 @@ namespace ClassicUO.Game.Managers
         private readonly SqliteTableSchema? _schema;
 
         /// <summary>The default directory databases live in when the constructor is not given one.</summary>
-        internal static string DefaultDataDirectory => Path.Combine(CUOEnviroment.ExecutablePath, "Data");
+        internal static string DefaultDataDirectory => SettingsFolders.Shared;
 
         /// <summary>The directory that contains the database file.</summary>
         protected string DataDirectory { get; }
@@ -65,7 +66,7 @@ namespace ClassicUO.Game.Managers
         /// <param name="dbFileName">The database file name, e.g. <c>"mything.db"</c>.</param>
         /// <param name="dataDirectory">
         /// The directory to place the database in. Defaults to the shared
-        /// <c>{ExecutablePath}/Data</c> directory used by the other managers. Provide an explicit
+        /// settings folder used by the other managers. Provide an explicit
         /// directory (e.g. a temp path) to make a subclass unit-testable.
         /// </param>
         protected SqliteDatabase(string dbFileName, string dataDirectory = null)

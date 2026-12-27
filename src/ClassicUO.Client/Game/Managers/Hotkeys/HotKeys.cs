@@ -35,7 +35,7 @@ namespace ClassicUO.Game.Managers.Hotkeys
         // suppressor finishes first would clear out from under the others.
         private static int _suppressCount;
 
-        public static string FilePath => Path.Combine(ProfileManager.ProfilePath, "hotkeys.json");
+        public static string FilePath => Path.Combine(SettingsFolders.Account, "hotkeys.json");
 
         /// <summary>
         /// True when all hotkeys are globally disabled: either the persistent shutoff flag

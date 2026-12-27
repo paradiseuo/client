@@ -70,54 +70,27 @@ namespace ClassicUO.Game.Managers
         {
             OtherCharacterConfigs.Clear();
 
-            string rootpath;
-            if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.ProfilesPath))
-                rootpath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Profiles");
-            else
-                rootpath = Settings.GlobalSettings.ProfilesPath;
-
-            if (!Directory.Exists(rootpath))
-                return;
-
             try
             {
-                string[] allAccounts = Directory.GetDirectories(rootpath);
-                string currentCharacterName = ProfileManager.CurrentProfile?.CharacterName ?? "";
-
-                foreach (string account in allAccounts)
+                foreach ((string characterName, string characterPath) in SettingsFolders.GetOtherCharacters())
                 {
-                    string[] allServers = Directory.GetDirectories(account);
+                    string configFilePath = Path.Combine(characterPath, SaveFileName);
 
-                    foreach (string server in allServers)
+                    if (!File.Exists(configFilePath))
+                        continue;
+
+                    try
                     {
-                        string[] allCharacters = Directory.GetDirectories(server);
-
-                        foreach (string characterPath in allCharacters)
+                        foreach (DressConfig config in DressConfigSave.ReadConfigsFromFile(configFilePath))
                         {
-                            string characterName = Path.GetFileName(characterPath);
-
-                            // Skip current character (already loaded above)
-                            if (characterName == currentCharacterName)
-                                continue;
-
-                            string configFilePath = Path.Combine(characterPath, SaveFileName);
-                            if (File.Exists(configFilePath))
-                                try
-                                {
-                                    List<DressConfig> configs = DressConfigSave.ReadConfigsFromFile(configFilePath);
-
-                                    foreach (DressConfig config in configs)
-                                    {
-                                        config.CharacterName = characterName; // Ensure character name is set
-                                        CleanupNullItems(config);
-                                        OtherCharacterConfigs.Add(config);
-                                    }
-                                }
-                                catch (Exception ex)
-                                {
-                                    Utility.Logging.Log.Error($"Error loading dress configs for {characterName}: {ex.Message}");
-                                }
+                            config.CharacterName = characterName; // Ensure character name is set
+                            CleanupNullItems(config);
+                            OtherCharacterConfigs.Add(config);
                         }
+                    }
+                    catch (Exception ex)
+                    {
+                        Utility.Logging.Log.Error($"Error loading dress configs for {characterName}: {ex.Message}");
                     }
                 }
             }
@@ -510,7 +483,7 @@ namespace ClassicUO.Game.Managers
         // Older versions stored a bare JSON array; rewrite it once into the wrapped format JsonSave expects.
         private static void MigrateLegacyFormatIfNeeded()
         {
-            string path = Path.Combine(JsonSaveLocationHelper.GetScopeDirectory(SettingsScope.Char), DressConfigsFileName);
+            string path = Path.Combine(SettingsFolders.For(SettingsScope.Char), DressConfigsFileName);
 
             if (!File.Exists(path))
                 return;

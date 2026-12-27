@@ -163,7 +163,7 @@ public class CrashReporter
     /// </summary>
     private static string ResolveInstallId()
     {
-        string path = Path.Combine(JsonSaveLocationHelper.DataDirectory, INSTALL_ID_FILE_NAME);
+        string path = Path.Combine(SettingsFolders.Shared, INSTALL_ID_FILE_NAME);
 
         try
         {
@@ -171,7 +171,7 @@ public class CrashReporter
                 return FormatInstallId(stored);
 
             string generated = FormatInstallId(Guid.NewGuid());
-            Directory.CreateDirectory(JsonSaveLocationHelper.DataDirectory);
+            Directory.CreateDirectory(SettingsFolders.Shared);
             File.WriteAllText(path, generated, new UTF8Encoding(false));
 
             return generated;

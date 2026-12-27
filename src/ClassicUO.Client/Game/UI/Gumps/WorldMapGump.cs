@@ -46,11 +46,11 @@ public class WorldMapGump : ResizableGump
 {
     public const string USER_MARKERS_FILE = "userMarkers";
 
-    private static readonly string[] _mapFilesPath = [Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client"), BundledMarkers.FolderPath, Path.Combine(Settings.GlobalSettings.ResolvedUltimaOnlineDirectory, "MapMarkers"), Path.Combine(CUOEnviroment.ExecutablePath, "Data", FileSystemHelper.RemoveInvalidChars(World.Instance.ServerName), "MapMarkers")];
-    private static readonly string[] _mapIconsPath = [Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", "MapIcons"), BundledMarkers.IconsPath, Path.Combine(Settings.GlobalSettings.ResolvedUltimaOnlineDirectory, "MapIcons"), Path.Combine(CUOEnviroment.ExecutablePath, "Data", FileSystemHelper.RemoveInvalidChars(World.Instance.ServerName), "MapIcons")];
+    private static readonly string[] _mapFilesPath = [SettingsFolders.MapMarkers, BundledMarkers.FolderPath, Path.Combine(Settings.GlobalSettings.ResolvedUltimaOnlineDirectory, "MapMarkers")];
+    private static readonly string[] _mapIconsPath = [SettingsFolders.MapIcons, BundledMarkers.IconsPath, Path.Combine(Settings.GlobalSettings.ResolvedUltimaOnlineDirectory, "MapIcons")];
 
     private static readonly string _mapsCachePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", "MapsCache");
-    private static readonly string UserMarkersFilePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", $"{USER_MARKERS_FILE}.usr");
+    private static readonly string UserMarkersFilePath = Path.Combine(SettingsFolders.MapMarkers, $"{USER_MARKERS_FILE}.usr");
     public static readonly List<WMapMarkerFile> _markerFiles = new List<WMapMarkerFile>();
     public static readonly Dictionary<string, Texture2D> _markerIcons = new Dictionary<string, Texture2D>();
     // Maps a marker icon name (file name without extension, lowercased) to the full path of the
@@ -2273,9 +2273,8 @@ public class WorldMapGump : ResizableGump
 
     private void ImportMapFile()
     {
-        // Copy the chosen marker file into this server's marker directory
-        // (Data/<ServerName>/MapMarkers) so it is picked up by LoadMarkers.
-        string targetDir = Path.Combine(CUOEnviroment.ExecutablePath, "Data", FileSystemHelper.RemoveInvalidChars(World.Instance.ServerName), "MapMarkers");
+        // Copied with the player's own markers so that LoadMarkers picks it up.
+        string targetDir = SettingsFolders.MapMarkers;
 
         FileSelector.ShowFileBrowser
         (
@@ -2327,6 +2326,8 @@ public class WorldMapGump : ResizableGump
         foreach (Texture2D t in _markerIcons.Values)
             if (t is { IsDisposed: false })
                 t.Dispose();
+
+        Directory.CreateDirectory(SettingsFolders.MapMarkers);
 
         if (!File.Exists(UserMarkersFilePath))
             using (File.Create(UserMarkersFilePath)) { }

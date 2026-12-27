@@ -484,7 +484,7 @@ namespace ClassicUO.Game.Managers
         // Older versions stored a bare JSON array; rewrite it once into the wrapped format JsonSave expects.
         private static void MigrateLegacyFormatIfNeeded()
         {
-            string path = Path.Combine(JsonSaveLocationHelper.GetScopeDirectory(SettingsScope.Char), OrganizerConfigFileName);
+            string path = Path.Combine(SettingsFolders.For(SettingsScope.Char), OrganizerConfigFileName);
 
             if (!File.Exists(path))
                 return;

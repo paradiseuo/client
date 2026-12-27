@@ -17,6 +17,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
@@ -97,10 +98,12 @@ namespace ClassicUO.Configuration
 
         private static Profile _defaultPreview;
 
-        /// <summary>Lives in the profile folder as <c>profile.json</c>.</summary>
+        /// <summary>
+        /// The character's part lives in the character's folder, and the rest in <see cref="AccountOptions" />.
+        /// </summary>
         protected override SettingsScope Scope => SettingsScope.Char;
 
-        protected override string FileName => "profile.json";
+        protected override string FileName => SettingsFolders.CHARACTER_FILE;
 
         protected override JsonTypeInfo<Profile> TypeInfo => ProfileJsonContext.DefaultToUse.Profile;
 
@@ -935,15 +938,14 @@ namespace ClassicUO.Configuration
             LastLoaded = DateTime.Now.ToUniversalTime().ToString();
         }
 
-        internal void Save(World world, string path, bool saveGumps = true)
+        internal void Save(World world, string path)
         {
             if (Time.Ticks - lastSave < 10) //Don't save if saved in the last 10 ms, prevent duplcate saving when exiting game with options menu open
                 return;
 
             Log.Trace($"Saving path:\t\t{path}");
 
-            // Atomic write with rotating backups, handled by JsonSave.
-            SaveTo(Path.Combine(path, "profile.json"));
+            Save();
 
             // Grid highlights live in a separate grid_highlights.json (see GridHighlightsConfig); persist
             // them alongside the profile so in-place rule edits are saved on the same cadence as before.
@@ -956,16 +958,66 @@ namespace ClassicUO.Configuration
             }
 
             // Save opened gumps
-            if (saveGumps)
-                SaveGumps(world, path);
+            SaveGumps(world, path);
 
             Log.Trace("Saving done!");
             lastSave = Time.Ticks;
         }
 
-        public void SaveAsFile(string path, string filename) => SaveTo(Path.Combine(path, filename));
+        private AccountOptions _accountOptions;
 
-        public void SaveAs(string path, string filename = "default.json") => SaveTo(Path.Combine(path, filename));
+        /// <summary>Loads the character in <see cref="ProfileManager.ProfilePath" /> with the account's options.</summary>
+        internal static Profile LoadCharacter() => WithAccountOptions(Load());
+
+        /// <summary>Makes the profile of a character with nothing saved yet, which starts with the account's options.</summary>
+        internal static Profile NewCharacter()
+        {
+            try
+            {
+                JsonObject account = ProfileParts.Join(AccountOptions.Load().Values, new JsonObject());
+
+                return WithAccountOptions(account.Deserialize(ProfileJsonContext.DefaultToUse.Profile));
+            }
+            catch (JsonException e)
+            {
+                Log.Error($"Couldn't use the account's options for a new character: {e.Message}");
+
+                return WithAccountOptions(new Profile());
+            }
+        }
+
+        private static Profile WithAccountOptions(Profile profile)
+        {
+            profile._accountOptions = AccountOptions.Load();
+            profile._accountOptions.Complete(profile.GetAccountPart());
+
+            return profile;
+        }
+
+        public override void Save()
+        {
+            base.Save();
+
+            if (_accountOptions == null)
+                return;
+
+            _accountOptions.Values = GetAccountPart();
+            _accountOptions.Save();
+        }
+
+        protected override string OnReading(string json)
+        {
+            if (JsonNode.Parse(json) is not JsonObject character)
+                return json;
+
+            return ProfileParts.Join(AccountOptions.Load().Values, character).ToJsonString();
+        }
+
+        protected override string OnWriting(string json) =>
+            ProfileParts.GetCharacterPart((JsonObject)JsonNode.Parse(json)).ToJsonString(TypeInfo.Options);
+
+        private JsonObject GetAccountPart() =>
+            ProfileParts.GetAccountPart((JsonObject)JsonSerializer.SerializeToNode(this, ProfileJsonContext.DefaultToUse.Profile));
 
         private void SaveGumps(World world, string path)
         {
@@ -1127,7 +1179,7 @@ namespace ClassicUO.Configuration
         /// <summary>Puts every window back where a new character's opens. The options themselves are kept.</summary>
         private void ResetWindowPositions()
         {
-            Profile fresh = ProfileManager.NewFromDefault();
+            var fresh = new Profile();
 
             TopbarGumpPosition = fresh.TopbarGumpPosition;
             ModernPaperdollPosition = fresh.ModernPaperdollPosition;

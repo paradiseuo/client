@@ -25,7 +25,7 @@ namespace ClassicUO.Game.Managers.SpellVisualRange
         public Dictionary<int, SpellRangeInfo> SpellRangeCache => spellRangeCache;
 
         private SpellVisualRangeConfig config;
-        private string overridePath = Path.Combine(ProfileManager.ProfilePath ?? "", "SpellVisualRange.json");
+        private string overridePath = Path.Combine(SettingsFolders.Account, "SpellVisualRange.json");
 
         private Dictionary<int, SpellRangeInfo> spellRangeCache = new();
         private Dictionary<int, SpellRangeInfo> spellRangeOverrideCache = new();

@@ -115,8 +115,8 @@ public class JournalFilterManager
 }
 
 /// <summary>
-/// JSON-backed store for a character's journal filters. Persisted to <c>journal_filters.json</c> in the
-/// current profile folder. Saving/loading (with rotating backups) is handled by <see cref="JsonSave{T}"/>.
+/// JSON-backed store for an account's journal filters. Persisted to <c>journal_filters.json</c> in the
+/// account's folder. Saving/loading (with rotating backups) is handled by <see cref="JsonSave{T}"/>.
 /// </summary>
 public sealed class JournalFilterSave : JsonSave<JournalFilterSave>, INotifyPropertyChanged
 {
@@ -124,13 +124,13 @@ public sealed class JournalFilterSave : JsonSave<JournalFilterSave>, INotifyProp
 
     public HashSet<string> Filters { get; set; } = new();
 
-    protected override SettingsScope Scope => SettingsScope.Char;
+    protected override SettingsScope Scope => SettingsScope.Account;
 
     protected override string FileName => JournalFiltersFileName;
 
     protected override JsonTypeInfo<JournalFilterSave> TypeInfo => JournalFilterJsonContext.Default.JournalFilterSave;
 
-    /// <summary>Migrates any legacy bare-array file to the wrapped format, then loads the current profile's save.</summary>
+    /// <summary>Migrates any legacy bare-array file to the wrapped format, then loads the account's save.</summary>
     public static JournalFilterSave LoadForCurrentProfile()
     {
         MigrateLegacyFormatIfNeeded();
@@ -140,7 +140,7 @@ public sealed class JournalFilterSave : JsonSave<JournalFilterSave>, INotifyProp
     // Older versions stored a bare JSON array; rewrite it once into the wrapped format JsonSave expects.
     private static void MigrateLegacyFormatIfNeeded()
     {
-        string path = Path.Combine(JsonSaveLocationHelper.GetScopeDirectory(SettingsScope.Char), JournalFiltersFileName);
+        string path = Path.Combine(SettingsFolders.Account, JournalFiltersFileName);
 
         if (!File.Exists(path))
             return;

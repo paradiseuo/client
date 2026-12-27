@@ -335,7 +335,7 @@ namespace ClassicUO.Game.Managers
             _keyHotkeyPressed = false;
             _modifierHotkeyOption = null;
 
-            string path = Path.Combine(ProfileManager.ProfilePath, "nameoverhead.xml");
+            string path = Path.Combine(SettingsFolders.Account, "nameoverhead.xml");
 
             if (!File.Exists(path))
             {
@@ -389,7 +389,7 @@ namespace ClassicUO.Game.Managers
         {
             List<NameOverheadOption> list = Options;
 
-            string path = Path.Combine(ProfileManager.ProfilePath, "nameoverhead.xml");
+            string path = Path.Combine(SettingsFolders.Account, "nameoverhead.xml");
             string tempPath = path + ".tmp";
 
             try

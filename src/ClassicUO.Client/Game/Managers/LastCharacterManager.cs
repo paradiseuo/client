@@ -19,8 +19,8 @@ namespace ClassicUO.Game.Managers
 
     public static class LastCharacterManager
     {
-        private static readonly string _lastCharacterFilePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Profiles");
-        private static readonly string _lastCharacterFile = Path.Combine(_lastCharacterFilePath, "lastcharacter.json");
+        // Asked for each time, since a launch option uses this class before the account is known.
+        private static string LastCharacterFile => Path.Combine(CUOEnviroment.IsLauncherAccount ? SettingsFolders.Account : SettingsFolders.Shared, "last_character.json");
 
         private static List<LastCharacterInfo> LastCharacters { get; set; }
 
@@ -30,14 +30,14 @@ namespace ClassicUO.Game.Managers
         {
             LastCharacters = new List<LastCharacterInfo>();
 
-            if (!File.Exists(_lastCharacterFile))
+            if (!File.Exists(LastCharacterFile))
             {
-                ConfigurationResolver.Save(LastCharacters, _lastCharacterFile, LastCharacterJsonContext.Default.ListLastCharacterInfo);
+                ConfigurationResolver.Save(LastCharacters, LastCharacterFile, LastCharacterJsonContext.Default.ListLastCharacterInfo);
             }
 
             try
             {
-                LastCharacters = ConfigurationResolver.Load<List<LastCharacterInfo>>(_lastCharacterFile, LastCharacterJsonContext.Default.ListLastCharacterInfo);
+                LastCharacters = ConfigurationResolver.Load<List<LastCharacterInfo>>(LastCharacterFile, LastCharacterJsonContext.Default.ListLastCharacterInfo);
             }
             catch (Exception e)
             {
@@ -53,6 +53,7 @@ namespace ClassicUO.Game.Managers
 
         public static void Save(string account, string server, string name)
         {
+            account = GetKey(account);
             LastCharacterInfo lastChar = LastCharacters.FirstOrDefault(c => c.AccountName.Equals(account) && c.ServerName == server);
 
             // Check to see if they passed in -lastcharactername but picked another character, clear override then
@@ -75,7 +76,7 @@ namespace ClassicUO.Game.Managers
                 });
             }
 
-            ConfigurationResolver.Save(LastCharacters, _lastCharacterFile, LastCharacterJsonContext.Default.ListLastCharacterInfo);
+            ConfigurationResolver.Save(LastCharacters, LastCharacterFile, LastCharacterJsonContext.Default.ListLastCharacterInfo);
         }
 
         public static string GetLastCharacter(string account, string server)
@@ -91,10 +92,14 @@ namespace ClassicUO.Game.Managers
                 return LastCharacterNameOverride;
             }
 
+            account = GetKey(account);
             LastCharacterInfo lastChar = LastCharacters.FirstOrDefault(c => c.AccountName.Equals(account) && c.ServerName == server);
 
             return lastChar != null ? lastChar.LastCharacterName : string.Empty;
         }
+
+        /// <summary>The launcher keeps account names hidden, and its file only ever holds one account.</summary>
+        private static string GetKey(string account) => CUOEnviroment.IsLauncherAccount ? string.Empty : account;
 
         public static void OverrideLastCharacter(string name) => LastCharacterNameOverride = name;
     }

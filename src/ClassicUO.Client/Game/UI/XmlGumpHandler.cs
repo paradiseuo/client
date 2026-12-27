@@ -1,4 +1,5 @@
-﻿using ClassicUO.Assets;
+﻿using ClassicUO.Configuration;
+using ClassicUO.Assets;
 using ClassicUO.Game.GameObjects;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Scenes;
@@ -18,7 +19,7 @@ namespace ClassicUO.Game.UI
 {
     public class XmlGumpHandler
     {
-        public static string XmlGumpPath => Path.Combine(CUOEnviroment.ExecutablePath, "Data", "XmlGumps");
+        public static string XmlGumpPath => Path.Combine(SettingsFolders.Shared, "XmlGumps");
 
         public static XmlGump CreateGumpFromFile(World world, string filePath)
         {

@@ -43,7 +43,7 @@ namespace ClassicUO.Game.UI.Gumps.GridHighLight
                 Rarities = ProfileManager.CurrentProfile.ConfigurableRarities?.ToList()
             };
 
-            string path = Path.Combine(CUOEnviroment.ExecutablePath, "Data", CONFIG_FILE_NAME);
+            string path = Path.Combine(SettingsFolders.Shared, CONFIG_FILE_NAME);
 
             string json = JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
             FileSystemHelper.WriteAllTextSafe(path, json);
@@ -51,7 +51,7 @@ namespace ClassicUO.Game.UI.Gumps.GridHighLight
 
         public static void LoadGridHighlightConfiguration()
         {
-            string path = Path.Combine(CUOEnviroment.ExecutablePath, "Data", CONFIG_FILE_NAME);
+            string path = Path.Combine(SettingsFolders.Shared, CONFIG_FILE_NAME);
 
             if (!File.Exists(path))
             {
