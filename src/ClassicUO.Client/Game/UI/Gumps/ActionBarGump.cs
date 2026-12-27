@@ -41,6 +41,8 @@ namespace ClassicUO.Game.UI.Gumps
         private const string HotkeyCategory = "Bar";
 
         private AlphaBlendControl _background;
+        /// <summary>White.</summary>
+        private const ushort NAME_HUE = 0xFFFF;
         private Label _nameLabel;
 
         private int _rows,
@@ -194,7 +196,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             if (_showLabel)
             {
-                Add(_nameLabel = new Label(_name, true, 0x35, 0, 1, FontStyle.BlackBorder) { Y = 1 });
+                Add(_nameLabel = new Label(_name, true, NAME_HUE, 0, 1, FontStyle.BlackBorder) { Y = 1 });
                 CenterNameLabel();
             }
 
@@ -375,7 +377,7 @@ namespace ClassicUO.Game.UI.Gumps
             if (_showLabel)
             {
                 if (_nameLabel == null)
-                    Add(_nameLabel = new Label(_name, true, 0x35, 0, 1, FontStyle.BlackBorder) { Y = 1 });
+                    Add(_nameLabel = new Label(_name, true, NAME_HUE, 0, 1, FontStyle.BlackBorder) { Y = 1 });
             }
             else if (_nameLabel != null)
             {

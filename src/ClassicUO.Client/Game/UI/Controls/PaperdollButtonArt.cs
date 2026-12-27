@@ -65,12 +65,31 @@ public static class PaperdollButtonArt
     };
 
     private static readonly Dictionary<string, Images> _cache = new();
+    private static Point _cachedSize;
     private static Picture? _blank;
 
-    /// <summary>Gets a button's images, making them the first time.</summary>
+    /// <summary>Gets a button's images at the size they're drawn, making them the first time.</summary>
     /// <param name="word">The word on the button, in lowercase.</param>
-    public static Images Get(string word)
+    /// <param name="width">The button's width on screen.</param>
+    /// <param name="height">The button's height on screen.</param>
+    public static Images Get(string word, int width, int height)
     {
+        var size = new Point(width, height);
+
+        // Every button is the same size, so a new one means the paperdoll's scale changed.
+        if (size != _cachedSize)
+        {
+            foreach (Images old in _cache.Values)
+            {
+                old.Normal?.Dispose();
+                old.Over?.Dispose();
+                old.Pressed?.Dispose();
+            }
+
+            _cache.Clear();
+            _cachedSize = size;
+        }
+
         if (!_cache.TryGetValue(word, out Images? images))
             _cache[word] = images = Make(word);
 
@@ -107,10 +126,59 @@ public static class PaperdollButtonArt
         if (picture == null)
             return null;
 
-        var texture = new Texture2D(Client.Game.GraphicsDevice, picture.Width, picture.Height);
-        texture.SetData(picture.Pixels);
+        var texture = new Texture2D(Client.Game.GraphicsDevice, _cachedSize.X, _cachedSize.Y);
+        texture.SetData(Resize(picture.Pixels, picture.Width, picture.Height, _cachedSize.X, _cachedSize.Y));
 
         return texture;
+    }
+
+    /// <summary>
+    /// Stretches or shrinks a picture by blending the pixels that each new pixel covers, in proportion. The graphics
+    /// card would only repeat or drop whole pixels, which leaves some strokes of a letter wider than others.
+    /// </summary>
+    /// <param name="pixels">The picture's pixels.</param>
+    /// <param name="width">The picture's width.</param>
+    /// <param name="height">The picture's height.</param>
+    /// <param name="newWidth">The width to make it.</param>
+    /// <param name="newHeight">The height to make it.</param>
+    /// <returns>The new pixels, their colors multiplied by their alpha.</returns>
+    internal static uint[] Resize(uint[] pixels, int width, int height, int newWidth, int newHeight)
+    {
+        if (newWidth == width && newHeight == height)
+            return pixels;
+
+        uint[] resized = new uint[newWidth * newHeight];
+
+        for (int newY = 0; newY < newHeight; newY++)
+        {
+            float top = newY * height / (float)newHeight;
+            float bottom = (newY + 1) * height / (float)newHeight;
+
+            for (int newX = 0; newX < newWidth; newX++)
+            {
+                float left = newX * width / (float)newWidth;
+                float right = (newX + 1) * width / (float)newWidth;
+                Vector4 sum = Vector4.Zero;
+                float covered = 0;
+
+                for (int y = (int)top; y < height && y < bottom; y++)
+                {
+                    float rows = Math.Min(bottom, y + 1) - Math.Max(top, y);
+
+                    for (int x = (int)left; x < width && x < right; x++)
+                    {
+                        float share = rows * (Math.Min(right, x + 1) - Math.Max(left, x));
+                        Vector4 color = new Color { PackedValue = pixels[y * width + x] }.ToVector4();
+                        sum += new Vector4(color.X * color.W, color.Y * color.W, color.Z * color.W, color.W) * share;
+                        covered += share;
+                    }
+                }
+
+                resized[newY * newWidth + newX] = new Color(sum / covered).PackedValue;
+            }
+        }
+
+        return resized;
     }
 
     /// <summary>

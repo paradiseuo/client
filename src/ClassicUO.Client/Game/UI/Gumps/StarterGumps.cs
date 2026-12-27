@@ -14,8 +14,8 @@ internal static class StarterGumps
     /// <summary>Puts the info bar just below the top bar.</summary>
     private const int INFO_BAR_Y = 30;
 
-    /// <summary>Gap between the bottom of the window and the starter action bar.</summary>
-    private const int ACTION_BAR_BOTTOM_MARGIN = 60;
+    /// <summary>Puts the action bar in the corner, just below the top bar, where a window of any size shows it.</summary>
+    private const int ACTION_BAR_Y = 30;
 
     /// <summary>Wider than a normal new bar, for extra room and so the configure hint in its name fits.</summary>
     private const int ACTION_BAR_COLUMNS = 8;
@@ -34,9 +34,11 @@ internal static class StarterGumps
                 TazLang.Get("actionbar_startername", "Action Bar - Right Click to Configure"),
                 ACTION_BAR_COLUMNS
             );
-            bar.X = (ScaleHelper.LogicalWindowWidth - bar.Width) / 2;
-            bar.Y = ScaleHelper.LogicalWindowHeight - bar.Height - ACTION_BAR_BOTTOM_MARGIN;
-            bar.SetInScreen();
+            bar.X = 0;
+            bar.Y = ACTION_BAR_Y;
+
+            if (UIManager.GetGump<InfoBarGump>() is { } infoBar)
+                bar.Y += infoBar.Height;
         }
     }
 }

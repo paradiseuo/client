@@ -18,7 +18,7 @@ public class PaperdollButton : Control
 
     private readonly int _buttonId;
     private bool _isPressed;
-    private PaperdollButtonArt.Images _images;
+    private string _word;
 
     /// <summary>Creates a button that reports its clicks to the gump's <c>OnButtonClick</c>.</summary>
     /// <param name="buttonId">The ID the gump receives when the button is clicked.</param>
@@ -31,7 +31,7 @@ public class PaperdollButton : Control
         AcceptMouseInput = true;
         CanMove = false;
         WantUpdateSize = false;
-        _images = PaperdollButtonArt.Get(word);
+        _word = word;
     }
 
     /// <inheritdoc/>
@@ -39,14 +39,18 @@ public class PaperdollButton : Control
 
     /// <summary>Switches to another button's images, keeping the button's size and place.</summary>
     /// <param name="word">The word on the button, such as <c>war</c>.</param>
-    public void SetImage(string word) => _images = PaperdollButtonArt.Get(word);
+    public void SetImage(string word) => _word = word;
 
     /// <inheritdoc/>
     public override bool Draw(UltimaBatcher2D batcher, int x, int y)
     {
-        Texture2D? texture = !MouseIsOver ? _images.Normal : _isPressed ? _images.Pressed : _images.Over;
+        if (IsDisposed || Width <= 0 || Height <= 0)
+            return false;
 
-        if (IsDisposed || texture == null)
+        PaperdollButtonArt.Images images = PaperdollButtonArt.Get(_word, Width, Height);
+        Texture2D? texture = !MouseIsOver ? images.Normal : _isPressed ? images.Pressed : images.Over;
+
+        if (texture == null)
             return false;
 
         Vector3 hue = ShaderHueTranslator.GetHueVector(0, false, Alpha, true);
