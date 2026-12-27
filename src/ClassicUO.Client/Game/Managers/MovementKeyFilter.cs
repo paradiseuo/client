@@ -22,11 +22,8 @@ internal sealed class MovementKeyFilter
     /// <summary>How long, in milliseconds, one of two keys counts as still being let go of.</summary>
     internal const uint RELEASE_PERIOD = 50;
 
-    /// <summary>How long a lone key waits for a second one before the first step, when the player already faces its way.</summary>
+    /// <summary>How long, in milliseconds, a lone key waits for a second one before the first step.</summary>
     internal const uint STEP_WAIT = 50;
-
-    /// <summary>The same, when the key turned the player. It's longer, so that a tap can turn without stepping.</summary>
-    internal const uint STEP_WAIT_AFTER_TURN = 100;
 
     private Direction _active = Direction.NONE;
     private bool _activeUsesOneKey;
@@ -55,7 +52,7 @@ internal sealed class MovementKeyFilter
         if (_active == Direction.NONE && usesOneKey)
         {
             _turned = held != facing;
-            _stepAt = now + (_turned ? STEP_WAIT_AFTER_TURN : STEP_WAIT);
+            _stepAt = now + STEP_WAIT;
 
             return Activate(held, usesOneKey, false);
         }

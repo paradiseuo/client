@@ -3,7 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
-* ***Change:*** Turning no longer pauses movement. A second movement key turns and starts running at once, and changing direction while moving is instant. A lone key from a standstill turns at once, then waits up to a tenth of a second for a second key before the first step. With the mouse, a turn from a standstill still pauses
+* ***Change:*** Turning no longer pauses movement. A second movement key turns and starts running at once, and changing direction while moving is instant. A lone key from a standstill turns at once, then waits up to 50 milliseconds for a second key before the first step. With the mouse, a turn from a standstill still pauses
 * ***Removed:*** The starting point, stat, and skill screens of character creation. It goes from appearance straight to the starting town, since the server starts every character the same way
 * ***New:*** The view fades to a new brightness over 1.5 seconds, such as on entering a dungeon or casting Night Sight. Lightning flashes and the first light after login still apply at once
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen

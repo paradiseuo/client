@@ -18,13 +18,13 @@ public class MovementKeyFilterTests
     public void ALoneKeyTurnsAtOnceButStepsAfterAWait()
     {
         Check(Direction.Up, true, Direction.Down, START, Direction.Up, canStep: false);
-        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT_AFTER_TURN - 1, Direction.Up, canStep: false);
-        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT_AFTER_TURN, Direction.Up, canStep: true);
+        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT - 1, Direction.Up, canStep: false);
+        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT, Direction.Up, canStep: true);
         Check(Direction.Up, true, Direction.Up, START + 5000, Direction.Up, canStep: true);
     }
 
     [Fact]
-    public void ALoneKeyAlreadyFacedStepsSooner()
+    public void ALoneKeyAlreadyFacedStepsAfterTheSameWait()
     {
         Check(Direction.Up, true, Direction.Up, START, Direction.Up, canStep: false);
         Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT, Direction.Up, canStep: true);
@@ -34,8 +34,8 @@ public class MovementKeyFilterTests
     public void ASecondKeyStepsAtOnce()
     {
         Check(Direction.Up, true, Direction.Down, START, Direction.Up, canStep: false);
-        Check(Direction.North, false, Direction.Up, START + 60, Direction.North, canStep: true);
-        Check(Direction.North, false, Direction.North, START + 70, Direction.North, canStep: true);
+        Check(Direction.North, false, Direction.Up, START + 30, Direction.North, canStep: true);
+        Check(Direction.North, false, Direction.North, START + 40, Direction.North, canStep: true);
     }
 
     [Fact]
