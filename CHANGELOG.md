@@ -9,6 +9,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen
 * ***New:*** The Scripts window lists the shard's shared scripts under the player's own, in the same categories as the skills window, folded until opened. The separate library window is gone
 * ***Change:*** The Python files are called scripts, and macros are only the lists of actions that a key or button sets off. The scripts folder moves to `Data/Scripts` by itself, and the commands are `playscript`, `stopscript`, and `togglescript`, with the old names still working
+* ***New:*** A new character's action bar holds their guide book, bread, lantern, and dagger
+* ***Fix:*** Action bars count and use what's in the backpack from the moment of login, without the backpack being opened first
 * ***New:*** The menu bar shows the FPS and ping on two buttons between Info and Options. Clicking one opens its full window, and both are gone from the Info menu
 * ***New:*** Keep at bottom center, in the action bar's menu, holds the bar above the chat line at any window size. It's on for new bars, and dragging the bar away turns it off. Several such bars stack
 * ***Fix:*** Windows pushed inward by a smaller game window go back to their own spots once it's large again, and those spots are what gets saved. Windows attached to each other move as one instead of scattering

@@ -48,6 +48,8 @@ internal static class LoginComplete
                 StarterGumps.Create(world);
             else // Opens the paperdoll.
                 ObjectActionQueue.Instance.Enqueue(ObjectActionQueueItem.DoubleClick(world.Player | 0x8000_0000), ActionPriority.UseItem);
+
+            QuietBackpack.Request(world);
         }
     }
 }

@@ -6,7 +6,7 @@ using ClassicUO.Game.Managers;
 namespace ClassicUO.Game.UI.Gumps;
 
 /// <summary>
-/// Opens the windows a character starts with on its first login: one empty action bar, and the info bar if the profile
+/// Opens the windows a character starts with on its first login: an action bar holding what they carry, and the info bar if the profile
 /// shows it. Both are then saved with the character's window layout, so a player who closes one keeps it closed.
 /// </summary>
 internal static class StarterGumps
@@ -17,6 +17,12 @@ internal static class StarterGumps
     /// <summary>Wider than a normal new bar, for extra room and so the configure hint in its name fits.</summary>
     private const int ACTION_BAR_COLUMNS = 8;
 
+    /// <summary>
+    /// The art of what the server gives a new character, in the bar's order: The Adventurer's Guide, bread, the lantern
+    /// while unlit, and the dagger. Gold is left out, since using it does nothing.
+    /// </summary>
+    private static readonly ushort[] _startingItems = [0x0FF1, 0x103B, 0x0A25, 0x0F52];
+
     /// <summary>Creates the starter windows that are not already open. Call after the saved gumps are restored.</summary>
     /// <param name="world">The world the windows belong to.</param>
     public static void Create(World world)
@@ -26,11 +32,14 @@ internal static class StarterGumps
 
         if (UIManager.GetGump<ActionBarGump>() == null)
         {
-            ActionBarGump.Create(
+            ActionBarGump bar = ActionBarGump.Create(
                 world,
                 TazLang.Get("actionbar_startername", "Action Bar - Right Click to Configure"),
                 ACTION_BAR_COLUMNS
             );
+
+            for (int i = 0; i < _startingItems.Length; i++)
+                bar.GetActionItem(i)?.SetGraphic(_startingItems[i], 0);
         }
     }
 }
