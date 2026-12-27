@@ -23,7 +23,7 @@ internal static class OptionsUi
             () =>
             {
                 Widget[] widgets = children.Select(c => c.Render()).ToArray();
-                return OptionTabCommons.StyledVerticalWrapPanel(widgets);
+                return OptionTabCommons.StyledColumn(widgets);
             },
             children
         );

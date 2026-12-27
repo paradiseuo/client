@@ -1202,6 +1202,11 @@ namespace ClassicUO.Game.Managers
             if (_isDraggingControl)
             {
                 DoDragControl();
+
+                // Snapped before the drag ends, since that's when some windows save their place. The game view keeps itself
+                // in the window.
+                if (DraggingControl is Gump gump and not WorldViewportGump)
+                    gump.SnapInScreen();
             }
 
             DraggingControl?.InvokeDragEnd(mousePosition);

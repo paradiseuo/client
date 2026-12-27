@@ -33,7 +33,7 @@ public class AssistantWindow : MyraControl
     private SkillsTabContent _skillsTabContent;
     private MyraTabControl _tabs;
 
-    public AssistantWindow() : base(TazLang.Get("assistantwindow_title", "Automation"))
+    public AssistantWindow() : base(TazLang.Get("assistantwindow_title", "Assistant"))
     {
         CanBeSaved = true;
         Build();

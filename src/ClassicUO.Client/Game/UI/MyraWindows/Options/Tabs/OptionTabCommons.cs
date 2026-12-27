@@ -24,10 +24,29 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// </summary>
 public static class OptionTabCommons
 {
-    /// <summary>Creates a vertically-oriented styled <see cref="WrapPanel"/> containing <paramref name="children"/></summary>
-    /// <param name="children">The widgets to add to the panel</param>
-    /// <returns>A configured vertical <see cref="WrapPanel"/></returns>
-    internal static WrapPanel StyledVerticalWrapPanel(params Widget[] children) => StyledWrapPanel(Orientation.Vertical, children);
+    /// <summary>
+    /// Creates a styled column containing <paramref name="children"/>. It never wraps into a second column, which would
+    /// run off the side of the options window.
+    /// </summary>
+    /// <param name="children">The widgets to add to the column; <see langword="null"/> entries are skipped</param>
+    /// <returns>A configured <see cref="VerticalStackPanel"/></returns>
+    internal static VerticalStackPanel StyledColumn(params Widget[] children)
+    {
+        var column = new VerticalStackPanel
+        {
+            Spacing = MyraStyle.STANDARD_SPACING,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(MyraStyle.STANDARD_SPACING, 10, MyraStyle.STANDARD_SPACING, 10)
+        };
+
+        foreach (Widget child in children)
+        {
+            if (child != null)
+                column.Widgets.Add(child);
+        }
+
+        return column;
+    }
 
     /// <summary>Creates a horizontally-oriented styled <see cref="WrapPanel"/> containing <paramref name="children"/></summary>
     /// <param name="children">The widgets to add to the panel</param>

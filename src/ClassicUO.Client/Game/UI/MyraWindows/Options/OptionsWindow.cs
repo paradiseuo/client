@@ -38,7 +38,9 @@ public class OptionsWindow : MyraControl
     #region Consts/Readonly
 
     private const int MIN_HEIGHT = 250;
-    private const int MIN_WIDTH = 350;
+
+    /// <summary>Wide enough that no page's longest row is cut off.</summary>
+    private const int MIN_WIDTH = 640;
 
     private const int MAX_HEIGHT = 1050;
     private const int MAX_WIDTH = 1200;
@@ -57,9 +59,8 @@ public class OptionsWindow : MyraControl
     /// </summary>
     private const int RESULTS_CHROME_ALLOWANCE = 24;
 
-    /// <summary>Fallback rail width, matching the category buttons' own minimum.</summary>
-    private const int RAIL_WIDTH_FALLBACK = 125;
-
+    /// <summary>Width of every category button, so the longest name doesn't stick out of the column.</summary>
+    private const int RAIL_WIDTH = 135;
 
     /// <summary>
     ///     Resize fires once per mouse-move tick, and re-deciding a row's presentation rebuilds its
@@ -337,7 +338,7 @@ public class OptionsWindow : MyraControl
         AddOptionSource(TazLang.Get("options_page_general", "General"), GeneralPage.GetContent(), CategorySynonyms("optsearch_cat_sound"));
         AddOptionSource(TazLang.Get("options_page_controls", "Controls"), ControlsPage.GetContent());
         AddOptionSource(TazLang.Get("options_page_combat", "Combat"), CombatPage.GetContent());
-        AddOptionSource(TazLang.Get("options_page_healthbars", "Health Bars and Names"), HealthBarsPage.GetContent());
+        AddOptionSource(TazLang.Get("options_page_healthbars", "Bars and Names"), HealthBarsPage.GetContent());
         AddOptionSource(TazLang.Get("options_page_windows", "Windows"), WindowsPage.GetContent(), CategorySynonyms("optsearch_cat_interface"));
         AddOptionSource(TazLang.Get("options_page_containers", "Containers"), ContainersPage.GetContent());
         AddOptionSource(TazLang.Get("options_page_chat", "Chat"), ChatPage.GetContent(), CategorySynonyms("optsearch_cat_chat"));
@@ -537,7 +538,7 @@ public class OptionsWindow : MyraControl
 
     private ButtonBase2 GetCategoryButton(string category)
     {
-        var unstyledButton = new ToggleTextButton(category, _ => NavigateTo(new SearchPath(category))) { SpringLoaded = true };
+        var unstyledButton = new ToggleTextButton(category, _ => NavigateTo(new SearchPath(category))) { SpringLoaded = true, Width = RAIL_WIDTH };
 
         // Each button listens to the category selection event and updates its pressed state accordingly
         SelectedCategoryChanged += (_, _) => unstyledButton.IsPressed = _currentCategory == category;
@@ -1095,9 +1096,9 @@ public class OptionsWindow : MyraControl
         int rail = _categoryScroller?.ActualBounds.Width ?? 0;
 
         if (rail <= 0)
-            rail = RAIL_WIDTH_FALLBACK;
+            rail = RAIL_WIDTH;
 
-        return Math.Max(window - rail - RESULTS_CHROME_ALLOWANCE, RAIL_WIDTH_FALLBACK);
+        return Math.Max(window - rail - RESULTS_CHROME_ALLOWANCE, RAIL_WIDTH);
     }
 
     private static double CurrentInlineThreshold() =>
@@ -1118,8 +1119,7 @@ public class OptionsWindow : MyraControl
                 BorderThickness = new Thickness(0, 0, 1, 1),
                 LabelStyle = { Font = MyraStyle.UiFont },
                 OverBackground = new SolidBrush(new Color(0, 0, 0, 55)),
-                PressedBackground = new SolidBrush(new Color(0, 0, 0, 155)),
-                MinWidth = 125
+                PressedBackground = new SolidBrush(new Color(0, 0, 0, 155))
             };
         }
 
