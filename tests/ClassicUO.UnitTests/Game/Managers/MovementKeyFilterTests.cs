@@ -7,68 +7,81 @@ using Xunit;
 
 namespace ClassicUO.UnitTests.Game.Managers;
 
-/// <summary>Covers when a movement key acts at once and when it waits for a second key.</summary>
+/// <summary>Covers when a movement key turns, when it steps, and when it waits for a second key.</summary>
 public class MovementKeyFilterTests
 {
-    private const uint AFTER_GRACE = MovementKeyFilter.GRACE_PERIOD;
+    private const uint START = 1000;
+
+    private readonly MovementKeyFilter _filter = new();
 
     [Fact]
-    public void TwoKeysPressedALittleApartNeverTurnTheFirstWay()
+    public void ALoneKeyTurnsAtOnceButStepsAfterAWait()
     {
-        var filter = new MovementKeyFilter();
-
-        filter.Update(Direction.Up, true, 1000).Should().Be(Direction.NONE);
-        filter.Update(Direction.Up, true, 1020).Should().Be(Direction.NONE);
-        filter.Update(Direction.North, false, 1030).Should().Be(Direction.North);
+        Check(Direction.Up, true, Direction.Down, START, Direction.Up, canStep: false);
+        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT - 1, Direction.Up, canStep: false);
+        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT, Direction.Up, canStep: true);
+        Check(Direction.Up, true, Direction.Up, START + 5000, Direction.Up, canStep: true);
     }
 
     [Fact]
-    public void AHeldKeyMovesAfterTheWait()
+    public void ALoneKeyAlreadyFacedStepsAfterTheSameWait()
     {
-        var filter = new MovementKeyFilter();
-
-        filter.Update(Direction.Up, true, 1000).Should().Be(Direction.NONE);
-        filter.Update(Direction.Up, true, 1000 + AFTER_GRACE).Should().Be(Direction.Up);
-        filter.Update(Direction.Up, true, 1001 + AFTER_GRACE).Should().Be(Direction.Up);
+        Check(Direction.Up, true, Direction.Up, START, Direction.Up, canStep: false);
+        Check(Direction.Up, true, Direction.Up, START + MovementKeyFilter.STEP_WAIT, Direction.Up, canStep: true);
     }
 
     [Fact]
-    public void AQuickTapStillCounts()
+    public void ASecondKeyStepsAtOnce()
     {
-        var filter = new MovementKeyFilter();
+        Check(Direction.Up, true, Direction.Down, START, Direction.Up, canStep: false);
+        Check(Direction.North, false, Direction.Up, START + 30, Direction.North, canStep: true);
+        Check(Direction.North, false, Direction.North, START + 40, Direction.North, canStep: true);
+    }
 
-        filter.Update(Direction.Up, true, 1000).Should().Be(Direction.NONE);
-        filter.Update(Direction.NONE, false, 1010).Should().Be(Direction.Up);
-        filter.Update(Direction.NONE, false, 1020).Should().Be(Direction.NONE);
+    [Fact]
+    public void TwoKeysTogetherStepAtOnce() => Check(Direction.North, false, Direction.Down, START, Direction.North, canStep: true);
+
+    [Fact]
+    public void ATapThatTurnsDoesNotStep()
+    {
+        Check(Direction.Up, true, Direction.Down, START, Direction.Up, canStep: false);
+        Check(Direction.NONE, false, Direction.Up, START + 40, Direction.NONE, canStep: false);
+    }
+
+    [Fact]
+    public void ATapAlreadyFacedStepsOnce()
+    {
+        Check(Direction.Up, true, Direction.Up, START, Direction.Up, canStep: false);
+        Check(Direction.NONE, false, Direction.Up, START + 10, Direction.Up, canStep: true);
+        Check(Direction.NONE, false, Direction.Up, START + 20, Direction.NONE, canStep: false);
     }
 
     [Fact]
     public void LettingGoALittleApartKeepsFacingDiagonally()
     {
-        var filter = new MovementKeyFilter();
-
-        filter.Update(Direction.North, false, 1000).Should().Be(Direction.North);
-        filter.Update(Direction.Up, true, 1100).Should().Be(Direction.North);
-        filter.Update(Direction.NONE, false, 1120).Should().Be(Direction.NONE);
+        Check(Direction.North, false, Direction.North, START, Direction.North, canStep: true);
+        Check(Direction.Up, true, Direction.North, START + 100, Direction.North, canStep: true);
+        Check(Direction.NONE, false, Direction.North, START + 120, Direction.NONE, canStep: false);
     }
 
     [Fact]
     public void KeepingOneOfTwoKeysTurnsAfterTheWait()
     {
-        var filter = new MovementKeyFilter();
-
-        filter.Update(Direction.North, false, 1000).Should().Be(Direction.North);
-        filter.Update(Direction.Up, true, 1100).Should().Be(Direction.North);
-        filter.Update(Direction.Up, true, 1100 + AFTER_GRACE).Should().Be(Direction.Up);
+        Check(Direction.North, false, Direction.North, START, Direction.North, canStep: true);
+        Check(Direction.Up, true, Direction.North, START + 100, Direction.North, canStep: true);
+        Check(Direction.Up, true, Direction.North, START + 100 + MovementKeyFilter.RELEASE_PERIOD, Direction.Up, canStep: true);
     }
 
     [Fact]
     public void ChangingFromOneKeyToAnotherIsInstant()
     {
-        var filter = new MovementKeyFilter();
+        Check(Direction.Up, true, Direction.Up, START, Direction.Up, canStep: false);
+        Check(Direction.Down, true, Direction.Up, START + 200, Direction.Down, canStep: true);
+    }
 
-        filter.Update(Direction.Up, true, 1000);
-        filter.Update(Direction.Up, true, 1000 + AFTER_GRACE).Should().Be(Direction.Up);
-        filter.Update(Direction.Down, true, 1200).Should().Be(Direction.Down);
+    private void Check(Direction held, bool usesOneKey, Direction facing, uint now, Direction expected, bool canStep)
+    {
+        _filter.Update(held, usesOneKey, facing, now).Should().Be(expected);
+        _filter.CanStep.Should().Be(canStep);
     }
 }
