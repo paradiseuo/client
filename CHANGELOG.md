@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** The menu bar is Paperdoll, Status, Inventory, Skills, Journal, Quests, Map, Tools, Info, Options, and Log Out, with each button only as wide as its label
+* ***Change:*** Tools holds Macros, Automation, Loot Helper, New Action Bar, Object Lookup, and Restore Windows, which brings back windows that are off screen. Info holds Commands, Wiki, Patch Notes, Help, Nameplates, Buffs, FPS, and Ping
+* ***Change:*** The skills window opens just tall enough to show every group without a scroll bar
 * ***Change:*** The world map's corner handle is back. It resizes the window, always 16:9, and never below 320 by 180
 * ***Change:*** Panning the world map in fullscreen no longer snaps back to the player. It does once the map is windowed again, if Follow player is on
 * ***Change:*** Follow player is in the world map's Options, above Tilt map, and the menu's first level has no gaps. The coordinates no longer show the zoom level

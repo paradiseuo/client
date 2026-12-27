@@ -4,11 +4,13 @@
 using ClassicUO.Assets;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
+using ClassicUO.Game.Scenes;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Input;
 using ClassicUO.Network;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
+using ClassicUO.Utility.Platforms;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 using ClassicUO.Game.UI.MyraWindows;
@@ -18,10 +20,17 @@ namespace ClassicUO.Game.UI.Gumps
     public class TopBarGump : Gump
     {
         /// <summary>
-        /// Shows the "More +" menu, which holds the entries players don't need: Help, Radar Map, the extra tools, and
+        /// Shows the "More +" menu, which holds the entries players don't need: Radar Map, the extra tools, and
         /// the developer windows. To bring back a single entry, move its line into the Tools or Info menu.
         /// </summary>
         private static readonly bool _showMoreMenu = false;
+
+        private const string WIKI_URL = "https://paradiseuo.com/";
+
+        private const byte LABEL_FONT = 1;
+
+        /// <summary>Space on each side of a button's label.</summary>
+        private const int LABEL_PADDING = 10;
 
         private RighClickableButton XmlGumps;
 
@@ -45,39 +54,7 @@ namespace ClassicUO.Game.UI.Gumps
             );
 
             // big
-            int smallWidth = 50;
-            ref readonly Renderer.SpriteInfo gumpInfo = ref Client.Game.UO.Gumps.GetGump(0x098B);
-            if (gumpInfo.Texture != null)
-            {
-                smallWidth = gumpInfo.UV.Width;
-            }
-
-            int largeWidth = 100;
-
-            gumpInfo = ref Client.Game.UO.Gumps.GetGump(0x098D);
-            if (gumpInfo.Texture != null)
-            {
-                largeWidth = gumpInfo.UV.Width;
-            }
-
-            int[][] textTable =
-            {
-                new[] { 1, (int) Buttons.Paperdoll },
-                new[] { 1, (int) Buttons.Status },
-                new[] { 1, (int) Buttons.Inventory },
-                new[] { 1, (int) Buttons.Journal },
-            };
-
             ClilocLoader cliloc = Client.Game.UO.FileManager.Clilocs;
-
-            string[] texts =
-            {
-                TazLang.Get("topbargump_paperdoll", "Paperdoll"),
-                TazLang.Get("topbargump_status", "Status"),
-                cliloc.GetString(3000431, TazLang.Get("inventory")),
-                cliloc.GetString(3000129, TazLang.Get("journal")),
-            };
-
             ResizePic background;
 
             Add(background = new ResizePic(0x13BE) { Height = 27 }, 1);
@@ -94,69 +71,39 @@ namespace ClassicUO.Game.UI.Gumps
 
             int startX = 30;
 
-            RighClickableButton journalButton = null;
+            AddActionButton(ref startX, TazLang.Get("topbargump_paperdoll", "Paperdoll"), () => GameActions.OpenPaperdoll(World, World.Player));
+            AddActionButton(ref startX, TazLang.Get("topbargump_status", "Status"), () => GameActions.ShowStatusWindow(World));
+            AddActionButton(ref startX, cliloc.GetString(3000431, TazLang.Get("inventory")), () => GameActions.OpenBackpack(World));
+            AddActionButton(ref startX, TazLang.Get("topbargump_skills", "Skills"), () => GameActions.OpenSkills(World));
 
-            for (int i = 0; i < textTable.Length; i++)
-            {
-                ushort graphic = (ushort)(textTable[i][0] != 0 ? 0x098D : 0x098B);
-
-                RighClickableButton button = new RighClickableButton(
-                    textTable[i][1],
-                    graphic,
-                    graphic,
-                    graphic,
-                    texts[i],
-                    1,
-                    true,
-                    0,
-                    0x0036
-                )
-                {
-                    ButtonAction = ButtonAction.Activate,
-                    X = startX,
-                    Y = 1,
-                    FontCenter = true
-                };
-
-                Add(button, 1);
-
-                if (textTable[i][1] == (int)Buttons.Journal)
-                {
-                    journalButton = button;
-                }
-
-                startX += (textTable[i][0] != 0 ? largeWidth : smallWidth) + 1;
-                background.Width = startX;
-            }
-
-            if (journalButton != null)
-            {
-                journalButton.ContextMenu = new ContextMenuControl(this);
-                journalButton.ContextMenu.Add(
-                    TazLang.Get("topbargump_openoriginaljournal", "Open original journal"),
-                    () => UIManager.Add(new JournalGump(world))
-                );
-                journalButton.MouseUp += (s, e) =>
-                {
-                    if (e.Button == MouseButtonType.Right)
-                    {
-                        journalButton.ContextMenu?.Show();
-                    }
-                };
-            }
-
-            AddActionButton(
+            RighClickableButton journalButton = AddActionButton(
                 ref startX,
-                largeWidth,
-                TazLang.Get("topbargump_map", "Map"),
-                () => GameActions.OpenWorldMap(World)
+                cliloc.GetString(3000129, TazLang.Get("journal")),
+                () => GameActions.OpenJournal(World)
             );
-            AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
-            AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
+            journalButton.ContextMenu = new ContextMenuControl(this);
+            journalButton.ContextMenu.Add(
+                TazLang.Get("topbargump_openoriginaljournal", "Open original journal"),
+                () => UIManager.Add(new JournalGump(world))
+            );
+            journalButton.MouseUp += (s, e) =>
+            {
+                if (e.Button == MouseButtonType.Right)
+                {
+                    journalButton.ContextMenu?.Show();
+                }
+            };
+
+            AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.RequestQuestMenu(World));
+            AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => GameActions.OpenWorldMap(World));
+            AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
+            AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
+            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => GameActions.OpenSettings(World));
+            AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Log Out"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
 
             if (_showMoreMenu)
             {
-                AddMenuButton(ref startX, largeWidth, TazLang.Get("topbargump_more", "More +"), BuildMoreMenu());
+                AddMenuButton(ref startX, TazLang.Get("topbargump_more", "More +"), BuildMoreMenu());
             }
 
             string[] xmls = XmlGumpHandler.GetAllXmlGumps();
@@ -189,7 +136,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 RefreshXmlGumps();
 
-                startX += largeWidth + 1;
+                startX += XmlGumps.Width + 1;
             }
 
             background.Width = startX + 1;
@@ -200,45 +147,52 @@ namespace ClassicUO.Game.UI.Gumps
 
         public bool IsMinimized { get; private set; }
 
-        /// <summary>Adds a full-width bar button at <paramref name="startX"/> that runs <paramref name="onClick"/>, then advances <paramref name="startX"/>.</summary>
+        /// <summary>
+        /// Adds a bar button at <paramref name="startX"/>, just wide enough for its label, then advances
+        /// <paramref name="startX"/>.
+        /// </summary>
         /// <param name="startX">Left edge for the new button; moved past it on return.</param>
-        /// <param name="width">Width of the large button graphic.</param>
         /// <param name="text">Button label.</param>
         /// <param name="onClick">Action run when the button is clicked.</param>
-        private void AddActionButton(ref int startX, int width, string text, System.Action onClick)
+        /// <returns>The new button.</returns>
+        private RighClickableButton AddActionButton(ref int startX, string text, System.Action onClick)
         {
-            var button = new RighClickableButton(998877, 0x098D, 0x098D, 0x098D, text, 1, true, 0, 0x0036)
+            var button = new RighClickableButton(998877, 0x098D, 0x098D, 0x098D, text, LABEL_FONT, true, 0, 0x0036)
             {
                 ButtonAction = ButtonAction.Activate,
                 X = startX,
                 Y = 1,
-                FontCenter = true
+                Width = Client.Game.UO.FileManager.Fonts.GetWidthUnicode(LABEL_FONT, text) + LABEL_PADDING * 2,
+                FontCenter = true,
+                ContainsByBounds = true
             };
             button.MouseUp += (s, e) =>
             {
-                if (e.Button == MouseButtonType.Left)
+                if (e.Button == MouseButtonType.Left && button.MouseIsOver)
                     onClick();
             };
             Add(button, 1);
-            startX += width + 1;
+            startX += button.Width + 1;
+
+            return button;
         }
 
-        /// <summary>Adds a full-width bar button that opens <paramref name="menu"/>, then advances <paramref name="startX"/>.</summary>
+        /// <summary>Adds a bar button that opens <paramref name="menu"/>, then advances <paramref name="startX"/>.</summary>
         /// <param name="startX">Left edge for the new button; moved past it on return.</param>
-        /// <param name="width">Width of the large button graphic.</param>
         /// <param name="text">Button label.</param>
         /// <param name="menu">Menu shown when the button is clicked.</param>
-        private void AddMenuButton(ref int startX, int width, string text, ContextMenuControl menu) =>
-            AddActionButton(ref startX, width, text, menu.Show);
+        private void AddMenuButton(ref int startX, string text, ContextMenuControl menu) =>
+            AddActionButton(ref startX, text, menu.Show);
 
         private ContextMenuControl BuildToolsMenu()
         {
             var menu = new ContextMenuControl(this);
-            menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
-            menu.Add(TazLang.Get("topbargump_assistant", "Automation"), AssistantWindow.Show);
             menu.Add(TazLang.Get("topbargump_macros", "Macros"), ScriptManagerWindow.Show);
-            menu.Add(TazLang.Get("topbargump_actionbars", "Action Bars"), PromptNewActionBar);
+            menu.Add(TazLang.Get("topbargump_assistant", "Automation"), AssistantWindow.Show);
+            menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
+            menu.Add(TazLang.Get("topbargump_newactionbar", "New Action Bar"), PromptNewActionBar);
             menu.Add(TazLang.Get("topbargump_objectlookup", "Object Lookup"), TargetObjectLookup);
+            menu.Add(TazLang.Get("topbargump_restorewindows", "Restore Windows"), RestoreWindows);
 
             return menu;
         }
@@ -246,10 +200,14 @@ namespace ClassicUO.Game.UI.Gumps
         private ContextMenuControl BuildInfoMenu()
         {
             var menu = new ContextMenuControl(this);
+            menu.Add(TazLang.Get("topbargump_commandsentry", "Commands"), () => UIManager.Add(new CommandsGump(World)));
+            menu.Add(TazLang.Get("topbargump_wiki", "Wiki"), () => PlatformHelper.LaunchBrowser(WIKI_URL));
+            menu.Add(TazLang.Get("topbargump_patchnotes", "Patch Notes"), () => PlatformHelper.LaunchBrowser(WIKI_URL + "patch_notes"));
+            menu.Add(TazLang.Get("topbargump_help", "Help"), () => GameActions.RequestHelp());
+            menu.Add(TazLang.Get("topbargump_togglenameplates", "Nameplates"), () => World.NameOverHeadManager.ToggleOverheads());
+            menu.Add(TazLang.Get("topbargump_buffs", "Buffs"), () => GameActions.OpenBuffBar(World));
             menu.Add(TazLang.Get("topbargump_fps", "FPS"), ToggleDebugGump);
             menu.Add(TazLang.Get("topbargump_ping", "Ping"), ToggleNetworkStatsGump);
-            menu.Add(TazLang.Get("topbargump_togglenameplates", "Nameplates"), () => World.NameOverHeadManager.ToggleOverheads());
-            menu.Add(TazLang.Get("topbargump_commandsentry", "Commands"), () => UIManager.Add(new CommandsGump(World)));
 
             return menu;
         }
@@ -257,7 +215,6 @@ namespace ClassicUO.Game.UI.Gumps
         private ContextMenuControl BuildMoreMenu()
         {
             var menu = new ContextMenuControl(this);
-            menu.Add(Client.Game.UO.FileManager.Clilocs.GetString(3000134, TazLang.Get("help")), () => GameActions.RequestHelp());
             menu.Add(TazLang.Get("topbargump_radarmap", "Radar Map"), () => GameActions.OpenMiniMap(World));
 
             var submenu = new ContextMenuItemEntry(TazLang.Get("topbargump_tools", "Tools"));
@@ -266,26 +223,6 @@ namespace ClassicUO.Game.UI.Gumps
             submenu.Add(new ContextMenuItemEntry(TazLang.Get("healthbarcollector_title", "Healthbar Collector"), () => { UIManager.Add(new HealthbarCollectorGump(World) { X = 100, Y = 100 }); }));
             submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_gumppositions", "Gump Positions"), MyraWindows.GumpPositionManagerWindow.Show));
             submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_xmleditor", "XML Gump Editor"), () => XmlGumpEditorWindow.Show(World)));
-            submenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_retrievegumps", "Retrieve gumps"), () =>
-            {
-                for (LinkedListNode<IGui> last = UIManager.Gumps.Last; last != null; last = last.Previous)
-                {
-                    IGui c = last.Value;
-
-                    if (c.IsDisposed)
-                        continue;
-
-                    switch (c)
-                    {
-                        case Gump g:
-                            g.SetInScreen();
-                            break;
-                        case MyraControl m:
-                            m.SetInScreen();
-                            break;
-                    }
-                }
-            }));
             menu.Add(submenu);
 
             var devSubmenu = new ContextMenuItemEntry(TazLang.Get("topbargump_developer", "Developer"));
@@ -295,6 +232,28 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(devSubmenu);
 
             return menu;
+        }
+
+        /// <summary>Moves every window that's partly or fully off screen back onto it.</summary>
+        private static void RestoreWindows()
+        {
+            for (LinkedListNode<IGui> last = UIManager.Gumps.Last; last != null; last = last.Previous)
+            {
+                IGui c = last.Value;
+
+                if (c.IsDisposed)
+                    continue;
+
+                switch (c)
+                {
+                    case Gump g:
+                        g.SetInScreen();
+                        break;
+                    case MyraControl m:
+                        m.SetInScreen();
+                        break;
+                }
+            }
         }
 
         private void PromptNewActionBar() =>
@@ -443,47 +402,8 @@ namespace ClassicUO.Game.UI.Gumps
             ProfileManager.CurrentProfile.TopbarGumpPosition = Location;
         }
 
-        public override void OnButtonClick(int buttonID)
-        {
-            switch ((Buttons)buttonID)
-            {
-                case Buttons.Paperdoll:
-                    GameActions.OpenPaperdoll(World, World.Player);
-
-                    break;
-
-                case Buttons.Status:
-                    GameActions.ShowStatusWindow(World);
-
-                    break;
-
-                case Buttons.Inventory:
-                    GameActions.OpenBackpack(World);
-
-                    break;
-
-                case Buttons.Journal:
-                    GameActions.OpenJournal(World);
-
-                    break;
-
-            }
-        }
-
-        private enum Buttons
-        {
-            Paperdoll,
-            Inventory,
-            Journal,
-            Chat,
-            Help,
-            WorldMap,
-            Info,
-            Debug,
-            NetStats,
-            UOStore,
-            Status,
-        }
+        /// <summary>Does nothing: each button runs its own action when it's clicked.</summary>
+        public override void OnButtonClick(int buttonID) { }
 
         private class RighClickableButton : Button
         {

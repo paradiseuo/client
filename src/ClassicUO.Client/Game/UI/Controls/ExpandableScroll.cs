@@ -173,6 +173,16 @@ namespace ClassicUO.Game.UI.Controls
             set => _gumpTop.Hue = _gumpBottom.Hue = _gumpMiddle.Hue = _gumpRight.Hue = value;
         }
 
+        /// <summary>Changes the scroll's height, within its limits, and lays it out again.</summary>
+        /// <param name="height">The new height, in unscaled pixels.</param>
+        public void Resize(int height)
+        {
+            SpecialHeight = height;
+            RepositionElements();
+            WantUpdateSize = true;
+            SizeChanged?.Invoke(this, null);
+        }
+
         public override void Dispose()
         {
             if (_gumpExpander != null)
