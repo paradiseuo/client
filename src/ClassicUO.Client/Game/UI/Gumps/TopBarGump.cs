@@ -8,6 +8,7 @@ using ClassicUO.Game.Scenes;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Input;
 using ClassicUO.Network;
+using ClassicUO.Renderer;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
 using ClassicUO.Utility.Platforms;
@@ -36,6 +37,19 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Space between buttons.</summary>
         private const int BUTTON_GAP = 5;
 
+        private const int BAR_HEIGHT = 27;
+
+        /// <summary>How far the bar's stone is darkened, from 0 to 1.</summary>
+        private const float BAR_SHADE = 0.7f;
+
+        /// <summary>Nearly white, to stand out on the buttons' dark backing.</summary>
+        private const ushort LABEL_HUE = 0x0481;
+
+        private const ushort LABEL_HOVER_HUE = 0x0036;
+
+        /// <summary>Height of a label with no letters that hang below the line, which every label is centered by.</summary>
+        private readonly int _labelHeight = MeasureLabel("S");
+
         private RighClickableButton XmlGumps;
 
         private TopBarGump(World world) : base(world, 0, 0)
@@ -45,7 +59,8 @@ namespace ClassicUO.Game.UI.Gumps
             CanCloseWithRightClick = false;
 
             // little
-            Add(new ResizePic(0x13BE) { Width = 30, Height = 27 }, 2);
+            Add(new ResizePic(0x13BE) { Width = 30, Height = BAR_HEIGHT }, 2);
+            Add(new AlphaBlendControl(BAR_SHADE) { Width = 30, Height = BAR_HEIGHT }, 2);
 
             Add(
                 new Button(0, 0x15A1, 0x15A1, 0x15A1)
@@ -61,7 +76,10 @@ namespace ClassicUO.Game.UI.Gumps
             ClilocLoader cliloc = Client.Game.UO.FileManager.Clilocs;
             ResizePic background;
 
-            Add(background = new ResizePic(0x13BE) { Height = 27 }, 1);
+            Add(background = new ResizePic(0x13BE) { Height = BAR_HEIGHT }, 1);
+
+            AlphaBlendControl shade;
+            Add(shade = new AlphaBlendControl(BAR_SHADE) { Height = BAR_HEIGHT }, 1);
 
             Add(
                 new Button(0, 0x15A4, 0x15A4, 0x15A4)
@@ -122,16 +140,17 @@ namespace ClassicUO.Game.UI.Gumps
                         0x098D,
                         0x098D,
                         TazLang.Get("topbargump_xmlgumps", "Xml Gumps"),
-                        1,
+                        LABEL_FONT,
                         true,
-                        0,
-                        0x0036
+                        LABEL_HUE,
+                        LABEL_HOVER_HUE
                     )
                     {
                         ButtonAction = ButtonAction.Activate,
                         X = startX,
                         Y = 1,
-                        FontCenter = true
+                        FontCenter = true,
+                        CaptionHeight = _labelHeight
                     },
                     1
                 );
@@ -143,7 +162,7 @@ namespace ClassicUO.Game.UI.Gumps
                 startX += XmlGumps.Width + BUTTON_GAP;
             }
 
-            background.Width = startX + 1;
+            background.Width = shade.Width = startX + 1;
 
             // A drag that starts on a button moves the bar, the same as one between buttons.
             foreach (IGui child in Children)
@@ -165,13 +184,14 @@ namespace ClassicUO.Game.UI.Gumps
         /// <returns>The new button.</returns>
         private RighClickableButton AddActionButton(ref int startX, string text, System.Action onClick)
         {
-            var button = new RighClickableButton(998877, 0x098D, 0x098D, 0x098D, text, LABEL_FONT, true, 0, 0x0036)
+            var button = new RighClickableButton(998877, 0x098D, 0x098D, 0x098D, text, LABEL_FONT, true, LABEL_HUE, LABEL_HOVER_HUE)
             {
                 ButtonAction = ButtonAction.Activate,
                 X = startX,
                 Y = 1,
                 Width = Client.Game.UO.FileManager.Fonts.GetWidthUnicode(LABEL_FONT, text) + LABEL_PADDING * 2,
                 FontCenter = true,
+                CaptionHeight = _labelHeight,
                 ContainsByBounds = true
             };
             button.MouseUp += (s, e) =>
@@ -183,6 +203,15 @@ namespace ClassicUO.Game.UI.Gumps
             startX += button.Width + BUTTON_GAP;
 
             return button;
+        }
+
+        private static int MeasureLabel(string text)
+        {
+            RenderedText label = RenderedText.Create(text, LABEL_HUE, LABEL_FONT, true);
+            int height = label.Height;
+            label.Destroy();
+
+            return height;
         }
 
         /// <summary>Closes a window that's open, or opens it.</summary>
@@ -470,6 +499,12 @@ namespace ClassicUO.Game.UI.Gumps
 
         private class RighClickableButton : Button
         {
+            /// <summary>Thickness of the art's gold frame on the top, and on the other three sides.</summary>
+            private const int FRAME_TOP = 2;
+            private const int FRAME = 3;
+
+            private static readonly Color _backing = new(34, 28, 26);
+
             public RighClickableButton(
                 int buttonID,
                 ushort normal,
@@ -484,6 +519,15 @@ namespace ClassicUO.Game.UI.Gumps
             { }
 
             public RighClickableButton(List<string> parts) : base(parts) { }
+
+            /// <summary>Covers the art's marble with a plain dark color, so the label is easy to read.</summary>
+            protected override void DrawBehindCaption(UltimaBatcher2D batcher, int x, int y) =>
+                batcher.Draw
+                (
+                    SolidColorTextureCache.GetTexture(_backing),
+                    new Rectangle(x + FRAME, y + FRAME_TOP, Width - FRAME * 2, Height - FRAME_TOP - FRAME),
+                    ShaderHueTranslator.GetHueVector(0, false, Alpha)
+                );
 
             public override void OnMouseUp(int x, int y, MouseButtonType button)
             {

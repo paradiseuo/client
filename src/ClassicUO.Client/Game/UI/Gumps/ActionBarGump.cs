@@ -397,34 +397,27 @@ namespace ClassicUO.Game.UI.Gumps
                     return;
 
                 ContextMenu = new ContextMenuControl(this);
-                AddBarEntries(ContextMenu);
+
+                foreach (ContextMenuItemEntry entry in ListBarOptions())
+                    ContextMenu.Add(entry);
             }
 
             base.OnMouseUp(x, y, button);
         }
 
-        /// <summary>Adds the settings that belong to the whole bar rather than to a cell.</summary>
-        /// <param name="menu">The menu of the bar or of one of its cells.</param>
-        private void AddBarEntries(ContextMenuControl menu)
+        /// <summary>Lists the settings that belong to the whole bar rather than to a cell.</summary>
+        private List<ContextMenuItemEntry> ListBarOptions()
         {
             Profile profile = ProfileManager.CurrentProfile;
 
-            menu.Add(TazLang.Get("actionbar_rename", "Rename bar"), Rename);
-            menu.Add(_showLabel ? TazLang.Get("actionbar_hidelabel", "Hide label") : TazLang.Get("actionbar_showlabel", "Show label"), ToggleLabel);
+            var size = new ContextMenuItemEntry(TazLang.Get("actionbar_size", "Size"));
+            size.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_addrow", "Add row"), AddRow));
+            size.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_addcolumn", "Add column"), AddColumn));
+            size.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_removerow", "Remove row"), RemoveRow));
+            size.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_removecolumn", "Remove column"), RemoveColumn));
+            size.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_setcellsize", "Set cell size"), AskCellSize));
 
-            menu.Add
-            (
-                TazLang.Get("actionbar_size", "Size"),
-                [
-                    new ContextMenuItemEntry(TazLang.Get("actionbar_addrow", "Add row"), AddRow),
-                    new ContextMenuItemEntry(TazLang.Get("actionbar_addcolumn", "Add column"), AddColumn),
-                    new ContextMenuItemEntry(TazLang.Get("actionbar_removerow", "Remove row"), RemoveRow),
-                    new ContextMenuItemEntry(TazLang.Get("actionbar_removecolumn", "Remove column"), RemoveColumn),
-                    new ContextMenuItemEntry(TazLang.Get("actionbar_setcellsize", "Set cell size"), AskCellSize)
-                ]
-            );
-
-            menu.Add
+            var showHotkeys = new ContextMenuItemEntry
             (
                 TazLang.Get("actionbar_showhotkeys", "Show hotkeys"),
                 () =>
@@ -436,7 +429,14 @@ namespace ClassicUO.Game.UI.Gumps
                 profile.CounterBarShowHotkeys
             );
 
-            menu.Add(TazLang.Get("actionbar_delete", "Delete bar"), Dispose);
+            return
+            [
+                new ContextMenuItemEntry(TazLang.Get("actionbar_rename", "Rename bar"), Rename),
+                new ContextMenuItemEntry(_showLabel ? TazLang.Get("actionbar_hidelabel", "Hide label") : TazLang.Get("actionbar_showlabel", "Show label"), ToggleLabel),
+                size,
+                showHotkeys,
+                new ContextMenuItemEntry(TazLang.Get("actionbar_delete", "Delete bar"), Dispose)
+            ];
         }
 
         private void Rename() =>
@@ -685,7 +685,8 @@ namespace ClassicUO.Game.UI.Gumps
             }
 
             /// <inheritdoc/>
-            protected override void AddBarEntries(ContextMenuControl menu) => _gump.AddBarEntries(menu);
+            protected override void AddBarEntries(ContextMenuControl menu) =>
+                menu.Add(TazLang.Get("actionbar_baroptions", "Bar Options"), _gump.ListBarOptions());
         }
     }
 }

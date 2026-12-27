@@ -168,6 +168,12 @@ namespace ClassicUO.Game.UI.Controls
 
         public bool FontCenter { get; set; }
 
+        /// <summary>
+        /// Height a centered caption is placed by, or 0 for its own. A row of buttons that shares one keeps its captions
+        /// level, since letters such as p make a caption taller.
+        /// </summary>
+        public int CaptionHeight { get; set; }
+
         public bool ContainsByBounds { get; set; }
 
         protected override void OnMouseEnter(int x, int y) => _entered = true;
@@ -215,6 +221,7 @@ namespace ClassicUO.Game.UI.Controls
             }
 
             batcher.Draw(texture, new Rectangle(x, y, Width, Height), bounds, hueVector);
+            DrawBehindCaption(batcher, x, y);
 
             if (!string.IsNullOrEmpty(_caption))
             {
@@ -225,11 +232,12 @@ namespace ClassicUO.Game.UI.Controls
                 if (FontCenter)
                 {
                     int yoffset = IsClicked ? 1 : 0;
+                    int height = CaptionHeight > 0 ? CaptionHeight : textTexture.Height;
 
                     textTexture.Draw(
                         batcher,
                         x + ((Width - (int)(textTexture.Width * scale)) >> 1),
-                        y + yoffset + ((Height - (int)(textTexture.Height * scale)) >> 1),
+                        y + yoffset + ((Height - (int)(height * scale)) >> 1),
                         scale
                     );
                 }
@@ -241,6 +249,9 @@ namespace ClassicUO.Game.UI.Controls
 
             return base.Draw(batcher, x, y);
         }
+
+        /// <summary>Draws over the button's art and under its caption.</summary>
+        protected virtual void DrawBehindCaption(UltimaBatcher2D batcher, int x, int y) { }
 
         /// <summary>
         /// Used in python api to determine if a button was clicked or not.

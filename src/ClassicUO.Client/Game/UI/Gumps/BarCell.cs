@@ -51,6 +51,7 @@ namespace ClassicUO.Game.UI.Gumps
         private const uint HIGHLIGHT_DURATION = 1000;
         private const uint HOTKEY_FLASH_DURATION = 500;
         private const ushort SCRIPT_RUNNING_HUE = 0x0044;
+        private const int SPELLS_PER_CIRCLE = 8;
         private uint _endHighlight;
         private uint _hotkeyFlashEnd;
         private bool _highlight;
@@ -95,7 +96,7 @@ namespace ClassicUO.Game.UI.Gumps
         {
             var menu = new ContextMenuControl(_gump);
 
-            menu.Add(TazLang.Get("spellbar_setspell"), ListSpells());
+            menu.Add(TazLang.Get("spellbar_setspell"), ListCircles());
             menu.Add(TazLang.Get("spellbar_setskill"), ListSkills());
             AddIfAny(menu, TazLang.Get("spellbar_setmacro"), ListMacros());
             AddIfAny(menu, TazLang.Get("counterbar_setdressagent"), ListOutfits());
@@ -110,7 +111,7 @@ namespace ClassicUO.Game.UI.Gumps
             return menu;
         }
 
-        /// <summary>Adds the settings of the whole bar below the cell's own, so they can be found from anywhere on it.</summary>
+        /// <summary>Adds the settings of the whole bar below the cell's own.</summary>
         /// <param name="menu">The cell's menu.</param>
         protected virtual void AddBarEntries(ContextMenuControl menu) { }
 
@@ -305,14 +306,23 @@ namespace ClassicUO.Game.UI.Gumps
             Use();
         }
 
-        private List<ContextMenuItemEntry> ListSpells()
+        /// <summary>Lists the circles of Magery, each holding its spells.</summary>
+        private List<ContextMenuItemEntry> ListCircles()
         {
-            var list = new List<ContextMenuItemEntry>();
+            var circles = new List<ContextMenuItemEntry>();
 
-            foreach (SpellDefinition spell in SpellsMagery.GetAllSpells.Values)
-                list.Add(new ContextMenuItemEntry(spell.GetLocalizedName(), () => SetSlot(CounterBarSlot.FromSpell(spell))));
+            foreach (string name in SpellsMagery.CircleNames)
+                circles.Add(new ContextMenuItemEntry(name));
 
-            return list;
+            foreach ((int number, SpellDefinition spell) in SpellsMagery.GetAllSpells)
+            {
+                int circle = (number - 1) / SPELLS_PER_CIRCLE;
+
+                if (circle >= 0 && circle < circles.Count)
+                    circles[circle].Add(new ContextMenuItemEntry(spell.GetLocalizedName(), () => SetSlot(CounterBarSlot.FromSpell(spell))));
+            }
+
+            return circles;
         }
 
         /// <summary>Lists the hotkey macros, then the script macros by path, so two with the same name can be told apart.</summary>
@@ -329,16 +339,30 @@ namespace ClassicUO.Game.UI.Gumps
             return list;
         }
 
+        /// <summary>Lists the skills the character has any of, then the rest under Others.</summary>
         private List<ContextMenuItemEntry> ListSkills()
         {
             var list = new List<ContextMenuItemEntry>();
+            var others = new ContextMenuItemEntry(TazLang.Get("actionbar_otherskills", "Others"));
+            Skill[] known = _gump.World.Player?.Skills ?? [];
 
             // Only skills that have a usable action can be invoked.
             foreach (var skill in Client.Game.UO.FileManager.Skills.SortedSkills)
             {
-                if (skill.HasAction)
-                    list.Add(new ContextMenuItemEntry(skill.Name, () => SetSlot(CounterBarSlot.FromSkill(skill.Index))));
+                if (!skill.HasAction)
+                    continue;
+
+                var entry = new ContextMenuItemEntry(skill.Name, () => SetSlot(CounterBarSlot.FromSkill(skill.Index)));
+
+                // The real skill, without what items add to it.
+                if (skill.Index < known.Length && known[skill.Index]?.BaseFixed > 0)
+                    list.Add(entry);
+                else
+                    others.Add(entry);
             }
+
+            if (others.Items.Count > 0)
+                list.Add(others);
 
             return list;
         }
