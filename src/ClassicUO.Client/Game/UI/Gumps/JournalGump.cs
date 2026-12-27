@@ -146,7 +146,7 @@ namespace ClassicUO.Game.UI.Gumps
             (
                 0x00D2,
                 0x00D3,
-                "Guild",
+                "Clan",
                 font,
                 0x0386,
                 false

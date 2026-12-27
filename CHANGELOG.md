@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** Player guilds are called clans in everything the client shows, including the clanstone, the clan deed, their menus and messages, and clan chat. `ClanWording.cs` rewords the UO files' own text as it loads
 * ***New:*** Clan, a button on a player's own paperdoll, opens the window about their clan
 * ***Change:*** The paperdoll's buttons use the art in the player's UO files. Guild, Peace, and War are the original buttons, and the rest are lettered onto a blank one made from the originals
 * ***Change:*** In the menu bar, clicking a button whose window is open closes it. Dragging any part of the bar moves it, its buttons sit farther apart, and Log Out is now Quit
