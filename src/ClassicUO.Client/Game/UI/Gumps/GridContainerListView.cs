@@ -68,7 +68,6 @@ namespace ClassicUO.Game.UI.Gumps
         private void SetContainerViewModeOverride(GridContainerViewModeOverride mode)
         {
             _gridContainerEntry.ViewModeOverride = (int)mode;
-            _openRegularGump.ContextMenu = GenContextMenu();
             _gridContainerEntry.UpdateSaveDataEntry(this);
             RequestUpdateContents();
         }

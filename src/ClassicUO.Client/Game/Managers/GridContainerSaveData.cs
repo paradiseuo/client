@@ -241,14 +241,6 @@ public class GridContainerSaveData
                     entry.AutoSort = autoSort;
                 }
 
-                attribute = container.Attribute("stacknonstackables");
-                if (attribute != null)
-                {
-                    bool.TryParse(attribute.Value, out bool stacknoners);
-                    entry.VisuallyStackNonStackables = stacknoners;
-                }
-
-
                 foreach (XElement itemSlot in container.Elements("item"))
                 {
                     XAttribute slot, serial, isLockedAttribute;
@@ -352,8 +344,6 @@ public class GridContainerEntry
     /// <summary>Per-container override to suppress grid-highlight rules in this container.</summary>
     [JsonPropertyName("hd")] public bool HighlightsDisabled { get; set; }
 
-    [JsonPropertyName("vs")] public bool VisuallyStackNonStackables { get; set; }
-
     [JsonPropertyName("sm")] public int SortMode { get; set; }
 
     [JsonPropertyName("vm")] public int ViewModeOverride { get; set; }
@@ -417,7 +407,6 @@ public class GridContainerEntry
         AutoSort = container.AutoSortContainer;
         BandsDisabled = container.BandsDisabledForContainer;
         HighlightsDisabled = container.HighlightsDisabledForContainer;
-        VisuallyStackNonStackables = container.StackNonStackableItems;
         SortMode = (int)container.SortMode;
         IsMinimized = container.IsMinimized;
 

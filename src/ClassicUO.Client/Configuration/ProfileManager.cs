@@ -48,8 +48,11 @@ namespace ClassicUO.Configuration
 
         public static string ProfilePath { get; private set; }
 
-        /// <summary>True when the loaded character had no saved profile, i.e. this is its first login.</summary>
-        public static bool IsNewProfile { get; private set; }
+        /// <summary>
+        /// True on a character's first login: it had no saved profile, or its saved windows belong to an earlier character
+        /// with the same name, which <see cref="Profile.ReadGumps"/> finds out.
+        /// </summary>
+        public static bool IsNewCharacter { get; internal set; }
 
         /// <summary>Machine-wide settings loaded once at startup.</summary>
         public static GlobalSettingsSave GlobalSettings { get; private set; }
@@ -132,8 +135,8 @@ namespace ClassicUO.Configuration
 
             // Load through JsonSave (which recovers from the rotating backups), falling back to the
             // default.json template when the character has no saved profile yet.
-            IsNewProfile = !File.Exists(fileToLoad);
-            CurrentProfile = IsNewProfile ? NewFromDefault() : Profile.Load();
+            IsNewCharacter = !File.Exists(fileToLoad);
+            CurrentProfile = IsNewCharacter ? NewFromDefault() : Profile.Load();
 
             CurrentProfile.Username = username;
             CurrentProfile.ServerName = servername;
