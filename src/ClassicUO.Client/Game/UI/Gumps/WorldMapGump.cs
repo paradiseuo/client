@@ -35,12 +35,6 @@ using ClassicUO.Assets;
 
 namespace ClassicUO.Game.UI.Gumps;
 
-public enum WorldMapDoubleClickAction
-{
-    ToggleLock,
-    ToggleFullscreen
-}
-
 [JsonSourceGenerationOptions(WriteIndented = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(ZonesFile), GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(ZonesFileZoneData), GenerationMode = JsonSourceGenerationMode.Metadata)]
@@ -76,7 +70,16 @@ public class WorldMapGump : ResizableGump
     private static string _mapPngFilePath;
     private Map.Map _map = null;
 
-    private Point _center, _lastScroll, _scroll;
+    /// <summary>The window's sizes, in pixels on each side, from small to extra large.</summary>
+    private static readonly int[] _mapSizes = { 250, 400, 600, 800 };
+
+    /// <summary>How far the mouse has to move with the right button held before a click becomes a drag.</summary>
+    private const int PAN_THRESHOLD = 5;
+
+    private Point _center;
+
+    /// <summary>Where the view was centered when the current right-drag began.</summary>
+    private Point _panStart;
     private Point? _lastMousePosition = null;
 
     /// <summary>
@@ -98,7 +101,8 @@ public class WorldMapGump : ResizableGump
     private bool _flipMap = true;
     private bool _followPlayer = true;
     private List<string> _hiddenMarkerFiles;
-    private bool _isScrolling;
+    private bool _rightButtonHeld;
+    private bool _isPanning;
     private bool _mapMarkersLoaded;
     private List<string> _hiddenZoneFiles;
     private ZoneSets _zoneSets = new ZoneSets();
@@ -144,7 +148,6 @@ public class WorldMapGump : ResizableGump
     private int _zoomStep = 1;
     private bool _showGridIfZoomed = true;
     private bool _allowPositionalTarget = false;
-    private WorldMapDoubleClickAction _doubleClickAction = WorldMapDoubleClickAction.ToggleLock;
     private bool _isFullscreen;
     private Rectangle _preFullscreenBounds;
 
@@ -195,11 +198,12 @@ public class WorldMapGump : ResizableGump
         if (ProfileManager.CurrentProfile != null)
         {
             _last_position = ProfileManager.CurrentProfile.WorldMapPosition;
-            SetLockStatus(ProfileManager.CurrentProfile.WorldMapLocked);
         }
 
         X = _last_position.X;
         Y = _last_position.Y;
+        CanBeLocked = false;
+        SetLockStatus(false);
 
         _map = World.Map;
         LoadSettings();
@@ -245,15 +249,6 @@ public class WorldMapGump : ResizableGump
                 {
                     followOption.IsSelected = _followPlayer;
                 }
-
-                if (_followPlayer)
-                {
-                    _isScrolling = false;
-                    if (!IsLocked)
-                    {
-                        CanMove = true;
-                    }
-                }
             }
         }
     }
@@ -267,8 +262,7 @@ public class WorldMapGump : ResizableGump
 
     private void LoadSettings()
     {
-        Width = ProfileManager.CurrentProfile.WorldMapWidth;
-        Height = ProfileManager.CurrentProfile.WorldMapHeight;
+        Width = Height = NearestMapSize(ProfileManager.CurrentProfile.WorldMapWidth);
 
         SetFont(ProfileManager.CurrentProfile.WorldMapFont);
 
@@ -308,7 +302,6 @@ public class WorldMapGump : ResizableGump
 
         _showGridIfZoomed = ProfileManager.CurrentProfile.WorldMapShowGridIfZoomed;
         _allowPositionalTarget = ProfileManager.CurrentProfile.WorldMapAllowPositionalTarget;
-        _doubleClickAction = ProfileManager.CurrentProfile.WorldMapDoubleClickAction;
         // Saved as the opposite, so characters keep the choice they already made.
         FollowPlayer = !ProfileManager.CurrentProfile.WorldMapFreeView;
     }
@@ -359,7 +352,6 @@ public class WorldMapGump : ResizableGump
         ProfileManager.CurrentProfile.WorldMapShowGridIfZoomed = _showGridIfZoomed;
         ProfileManager.CurrentProfile.WorldMapPosition = _isFullscreen ? new Point(_preFullscreenBounds.X, _preFullscreenBounds.Y) : new Point(X, Y);
         ProfileManager.CurrentProfile.WorldMapAllowPositionalTarget = _allowPositionalTarget;
-        ProfileManager.CurrentProfile.WorldMapDoubleClickAction = _doubleClickAction;
     }
 
     private bool ParseBool(string boolStr) => bool.TryParse(boolStr, out bool value) && value;
@@ -511,7 +503,7 @@ public class WorldMapGump : ResizableGump
 
         }, true, ProfileManager.CurrentProfile.WebMapAutoStart);
 
-        _options["saveclose"] = new ContextMenuItemEntry(TazLang.Get("save_close"), Dispose);
+        _options["close_map"] = new ContextMenuItemEntry(TazLang.Get("map_close", "Close map"), Dispose);
 
         _options["show_grid_if_zoomed"] = new ContextMenuItemEntry(TazLang.Get("grid_if_zoomed"), () => { _showGridIfZoomed = !_showGridIfZoomed; SaveSettings(); }, true, _showGridIfZoomed);
 
@@ -628,9 +620,8 @@ public class WorldMapGump : ResizableGump
 
     private ContextMenuItemEntry BuildZoneOptionsMenu()
     {
-        var zoneOptions = new ContextMenuItemEntry(TazLang.Get("map_zone_options"));
+        var zoneOptions = new ContextMenuItemEntry(TazLang.Get("map_menu_zones", "Zones"));
 
-        zoneOptions.Add(_options["show_grid_if_zoomed"]);
         zoneOptions.Add(new ContextMenuItemEntry(TazLang.Get("map_zone_reload"), () => { LoadZones(); BuildContextMenu(); }));
         zoneOptions.Add(new ContextMenuItemEntry(""));
 
@@ -697,38 +688,70 @@ public class WorldMapGump : ResizableGump
         ContextMenu?.Dispose();
         ContextMenu = new ContextMenuControl(this);
 
-        AddHideMarkerEntry();
         ContextMenu.Add(_options["follow_player"]);
+        AddFollowMenu();
         ContextMenu.Add(_options["flip_map"]);
-        AddMapsMenu();
+        ContextMenu.Add(BuildSeparator());
 
         if (_rightClickedMap && IsPlayerOnPage())
             ContextMenu.Add(_options["pathfind"]);
 
+        ContextMenu.Add(_options["goto_location"]);
+        AddHideMarkerEntry();
+
+        if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
+            ContextMenu.Add(sendAlert);
+
+        ContextMenu.Add(BuildSeparator());
+        AddMapsMenu();
         ContextMenu.Add(BuildMarkersMenu());
+        ContextMenu.Add(BuildShowMenu());
         ContextMenu.Add(BuildMapOptionsMenu());
+        ContextMenu.Add(BuildSeparator());
+        ContextMenu.Add(_options["close_map"]);
     }
+
+    private static ContextMenuItemEntry BuildSeparator() => new("");
 
     private ContextMenuItemEntry BuildMarkersMenu()
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_markers", "Markers"));
 
-        AddRestoreMarkerEntries(menu);
-        menu.Add(_options["add_marker_on_player"]);
         menu.Add(BuildToggleMarkersMenu());
-        menu.Add(BuildMarkerOptionsMenu());
+        menu.Add(_options["show_marker_icons"]);
+        menu.Add(_options["show_marker_names"]);
+        menu.Add(BuildSeparator());
+        menu.Add(_options["add_marker_on_player"]);
+        menu.Add(_options["markers_manager"]);
+        AddRestoreMarkerEntries(menu);
+        menu.Add(BuildSeparator());
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_menu_import_map_file", "Import map file"), ImportMapFile));
+        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), () => { LoadPages(); LoadMarkers(); }));
 
         return menu;
     }
 
-    private ContextMenuItemEntry BuildMarkerOptionsMenu()
+    /// <summary>Everything drawn over the map besides markers: the player, other people, and coordinates.</summary>
+    private ContextMenuItemEntry BuildShowMenu()
     {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_marker_options", "Marker options"));
-        menu.Add(_options["show_marker_names"]);
-        menu.Add(_options["show_marker_icons"]);
-        menu.Add(new ContextMenuItemEntry(TazLang.Get("reload_markers"), () => { LoadPages(); LoadMarkers(); }));
-        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_menu_import_map_file", "Import map file"), ImportMapFile));
-        menu.Add(_options["markers_manager"]);
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_show", "Show"));
+
+        menu.Add(_options["show_your_name"]);
+        menu.Add(_options["show_your_healthbar"]);
+        menu.Add(_options["show_corpse"]);
+        menu.Add(BuildSeparator());
+        menu.Add(_options["show_party_members"]);
+        menu.Add(_options["show_party_name"]);
+        menu.Add(_options["show_party_healthbar"]);
+        menu.Add(BuildSeparator());
+        menu.Add(_options["show_mobiles"]);
+        menu.Add(_options["show_multis"]);
+        menu.Add(_options["show_resurrection_waypoints"]);
+        menu.Add(BuildSeparator());
+        menu.Add(_options["show_coordinates"]);
+        menu.Add(_options["show_mouse_coordinates"]);
+        menu.Add(_options["show_sextant_coordinates"]);
+        menu.Add(_options["show_grid_if_zoomed"]);
 
         return menu;
     }
@@ -736,37 +759,37 @@ public class WorldMapGump : ResizableGump
     private ContextMenuItemEntry BuildMapOptionsMenu()
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
-        AddFollowEntries(menu);
-        menu.Add(_options["goto_location"]);
-        menu.Add(_options["show_pages"]);
-        menu.Add(BuildInfoMenu());
-        menu.Add(BuildWebMapMenu());
+
+        menu.Add(BuildMapSizeMenu());
         menu.Add(BuildTtfFontMenu());
         menu.Add(BuildZoneOptionsMenu());
-        menu.Add(BuildDoubleClickMenu());
+        menu.Add(BuildWebMapMenu());
+        menu.Add(BuildSeparator());
         menu.Add(_options["allow_positional_target"]);
+        menu.Add(_options["sextant_base_coordinates"]);
         menu.Add(_options["reset_map_cache"]);
-        menu.Add(_options["saveclose"]);
 
         return menu;
     }
 
-    private ContextMenuItemEntry BuildInfoMenu()
+    private ContextMenuItemEntry BuildMapSizeMenu()
     {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_info", "Info toggles"));
-        menu.Add(_options["show_your_name"]);
-        menu.Add(_options["show_your_healthbar"]);
-        menu.Add(_options["show_party_name"]);
-        menu.Add(_options["show_party_healthbar"]);
-        menu.Add(_options["show_party_members"]);
-        menu.Add(_options["show_corpse"]);
-        menu.Add(_options["show_mobiles"]);
-        menu.Add(_options["show_multis"]);
-        menu.Add(_options["show_coordinates"]);
-        menu.Add(_options["show_mouse_coordinates"]);
-        menu.Add(_options["show_resurrection_waypoints"]);
-        menu.Add(_options["show_sextant_coordinates"]);
-        menu.Add(_options["sextant_base_coordinates"]);
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_size", "Map size"));
+        int current = _isFullscreen ? _preFullscreenBounds.Width : Width;
+
+        string[] names =
+        [
+            TazLang.Get("map_size_small", "Small"),
+            TazLang.Get("map_size_medium", "Medium"),
+            TazLang.Get("map_size_large", "Large"),
+            TazLang.Get("map_size_extra_large", "Extra large")
+        ];
+
+        for (int i = 0; i < _mapSizes.Length; i++)
+        {
+            int size = _mapSizes[i];
+            menu.Add(new ContextMenuItemEntry(names[i], () => SetMapSize(size), true, size == current));
+        }
 
         return menu;
     }
@@ -778,24 +801,19 @@ public class WorldMapGump : ResizableGump
         menu.Add(_options["auto_start_web_map"]);
         menu.Add(_options["enhanced_map"]);
 
-        if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
-            menu.Add(sendAlert);
-
         return menu;
     }
 
-    /// <summary>
-    /// Adds an entry to center the map on each party member in sight, and one to go back to the player while the map
-    /// is centered on someone else.
-    /// </summary>
-    /// <param name="menu">The menu to add to.</param>
-    private void AddFollowEntries(ContextMenuItemEntry menu)
+    /// <summary>Adds a list of party members in sight to center the map on, when there are any.</summary>
+    private void AddFollowMenu()
     {
         if (following != null && following != World.Player)
-            menu.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
+            ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
 
         if (World.Party == null || World.Party.Leader == 0)
             return;
+
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_follow_party", "Follow party member"));
 
         foreach (PartyMember member in World.Party.Members)
         {
@@ -807,13 +825,11 @@ public class WorldMapGump : ResizableGump
             if (mobile == null || mobile == World.Player)
                 continue;
 
-            menu.Add(new ContextMenuItemEntry(
-                string.Format(TazLang.Get("map_follow_name", "Follow {0}"), member.Name),
-                () => following = mobile,
-                true,
-                following == mobile
-            ));
+            menu.Add(new ContextMenuItemEntry(member.Name, () => { following = mobile; FollowPlayer = true; }, true, following == mobile));
         }
+
+        if (menu.Items.Count > 0)
+            ContextMenu.Add(menu);
     }
 
     private ContextMenuItemEntry BuildToggleMarkersMenu()
@@ -860,19 +876,6 @@ public class WorldMapGump : ResizableGump
         }
 
         return markersEntry;
-    }
-
-    private ContextMenuItemEntry BuildDoubleClickMenu()
-    {
-        var doubleClickEntry = new ContextMenuItemEntry(TazLang.Get("map_doubleclick_action", "Double click action"));
-        doubleClickEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_doubleclick_toggle_lock", "Toggle lock state"),
-            () => { SetDoubleClickAction(WorldMapDoubleClickAction.ToggleLock); }, true,
-            _doubleClickAction == WorldMapDoubleClickAction.ToggleLock));
-        doubleClickEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_doubleclick_toggle_fullscreen", "Toggle fullscreen"),
-            () => { SetDoubleClickAction(WorldMapDoubleClickAction.ToggleFullscreen); }, true,
-            _doubleClickAction == WorldMapDoubleClickAction.ToggleFullscreen));
-
-        return doubleClickEntry;
     }
 
     #region Pages
@@ -983,19 +986,25 @@ public class WorldMapGump : ResizableGump
         SaveSettings();
     }
 
-    /// <summary>Adds the list of maps, unless there are none to choose from.</summary>
+    /// <summary>Adds the list of maps and the switch for the full map, unless there are no maps to choose from.</summary>
     private void AddMapsMenu()
     {
-        if (!_showPages || _map.Index != 0 || _pages.Pages.Count == 0)
+        if (_map.Index != 0 || _pages.Pages.Count == 0)
             return;
 
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_maps", "Maps"));
-        menu.Add(new ContextMenuItemEntry(TazLang.Get("map_current_map", "Current map"), ShowCurrentMap, true, FollowPlayer));
+        menu.Add(_options["show_pages"]);
 
-        foreach (WorldMapPage page in _pages.Pages)
+        if (_showPages)
         {
-            if (page.Listed)
-                menu.Add(new ContextMenuItemEntry(page.Name, () => ChoosePage(page), true, page == ShownPage));
+            menu.Add(BuildSeparator());
+            menu.Add(new ContextMenuItemEntry(TazLang.Get("map_current_map", "Current map"), ShowCurrentMap, true, FollowPlayer));
+
+            foreach (WorldMapPage page in _pages.Pages)
+            {
+                if (page.Listed)
+                    menu.Add(new ContextMenuItemEntry(page.Name, () => ChoosePage(page), true, !FollowPlayer && page == ShownPage));
+            }
         }
 
         ContextMenu.Add(menu);
@@ -1199,6 +1208,8 @@ public class WorldMapGump : ResizableGump
 
         if (_map.Index != World.MapIndex && _followPlayer)
             ChangeMap(World.MapIndex);
+
+        UpdatePanning();
 
         // Drop cached TTF TextBoxes that haven't been drawn recently so names/markers that
         // leave the view (or change) don't leak their layouts.
@@ -1500,12 +1511,10 @@ public class WorldMapGump : ResizableGump
     /// </summary>
     private ContextMenuItemEntry BuildTtfFontMenu()
     {
-        var ttfEntry = new ContextMenuItemEntry(TazLang.Get("map_ttf_fonts", "TTF fonts"));
+        var ttfEntry = new ContextMenuItemEntry(TazLang.Get("map_menu_font", "Font"));
 
-        var sizeEntry = new ContextMenuItemEntry(string.Format(TazLang.Get("map_ttf_font_size", "Font size: {0}"), _ttfFontSize));
-        sizeEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_ttf_font_size_inc", "Increase (+)"), () => AdjustTtfFontSize(2)));
-        sizeEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_ttf_font_size_dec", "Decrease (-)"), () => AdjustTtfFontSize(-2)));
-        ttfEntry.Add(sizeEntry);
+        ttfEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("map_font_larger", "Larger (now {0})"), _ttfFontSize), () => AdjustTtfFontSize(2)));
+        ttfEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_font_smaller", "Smaller"), () => AdjustTtfFontSize(-2)));
 
         ttfEntry.Add(new ContextMenuItemEntry(""));
 
@@ -2989,7 +2998,7 @@ public class WorldMapGump : ResizableGump
             return false;
         }
 
-        if (!_isScrolling && _followPlayer)
+        if (!_isPanning && _followPlayer)
         {
             Mobile target = following ?? World.Player;
             ShowSpot(target.X, target.Y);
@@ -4465,27 +4474,22 @@ public class WorldMapGump : ResizableGump
             HandlePositionTarget();
         }
 
+        if (button == MouseButtonType.Right)
+        {
+            bool wasPanning = _isPanning;
+            StopPanning();
+
+            // A right-drag moves the map, so letting go of one doesn't open the menu.
+            if (wasPanning)
+                return;
+        }
+
         if (button == MouseButtonType.Right && !Keyboard.Alt && !Keyboard.Shift && !Keyboard.Ctrl)
         {
             // Right-click opens the context menu (base shows it). Remember the clicked map
             // location for the menu's entries and rebuild so the menu reflects current state.
             _rightClickedMap = CanvasToWorld(x, y, out _lastRightClickWorld.X, out _lastRightClickWorld.Y);
             BuildContextMenu();
-        }
-
-        if (button == MouseButtonType.Left && !Keyboard.Alt)
-        {
-            _isScrolling = false;
-            if (!IsLocked)
-            {
-                CanMove = true;
-            }
-        }
-
-        if (button == MouseButtonType.Left || button == MouseButtonType.Middle)
-        {
-            _lastScroll.X = _center.X;
-            _lastScroll.Y = _center.Y;
         }
 
         if (button == MouseButtonType.Left && !Keyboard.Alt && !Keyboard.Ctrl && !Keyboard.Shift)
@@ -4547,27 +4551,11 @@ public class WorldMapGump : ResizableGump
                 return;
             }
 
-            if (button == MouseButtonType.Left && (Keyboard.Alt || !_followPlayer) || button == MouseButtonType.Middle)
-            {
-                if (x > 4 && x < Width - 8 && y > 4 && y < Height - 8)
-                {
-                    if (button == MouseButtonType.Middle)
-                    {
-                        FollowPlayer = !FollowPlayer;
-                    }
+            if (button == MouseButtonType.Right)
+                _rightButtonHeld = true;
 
-                    if (!FollowPlayer)
-                    {
-                        _lastScroll.X = _center.X;
-                        _lastScroll.Y = _center.Y;
-                        _isScrolling = true;
-                        CanMove = false;
-
-                        Client.Game.UO.GameCursor.IsDraggingCursorForced = true;
-                    }
-                }
-
-            }
+            if (button == MouseButtonType.Middle)
+                FollowPlayer = !FollowPlayer;
         }
 
         base.OnMouseDown(x, y, button);
@@ -4736,47 +4724,55 @@ public class WorldMapGump : ResizableGump
     {
         _lastMousePosition = new Point(x, y);
 
-        Point offset = Mouse.LButtonPressed ? Mouse.LDragOffset : Mouse.MButtonPressed ? Mouse.MDragOffset : Point.Zero;
+        base.OnMouseOver(x, y);
+    }
 
-        if (_isScrolling && offset != Point.Zero)
+    /// <summary>
+    /// Moves the map with the mouse while the right button is held. It's checked every update rather than on mouse
+    /// events, so the drag keeps going when the mouse leaves the window.
+    /// </summary>
+    private void UpdatePanning()
+    {
+        if (!_rightButtonHeld)
+            return;
+
+        if (!Mouse.RButtonPressed)
         {
-            // The overview of a page that doesn't wrap already shows all of it, so there's nothing to drag to.
-            if (ShowsWholePage)
+            StopPanning();
+
+            return;
+        }
+
+        Point drag = Mouse.RDragOffset;
+
+        if (!_isPanning)
+        {
+            if (Math.Abs(drag.X) < PAN_THRESHOLD && Math.Abs(drag.Y) < PAN_THRESHOLD)
                 return;
 
-            _scroll.X = _scroll.Y = 0;
-
-            if (Mouse.LButtonPressed)
-            {
-                _scroll.X = x - (Mouse.LClickPosition.X - X);
-                _scroll.Y = y - (Mouse.LClickPosition.Y - Y);
-            }
-            else if (Mouse.MButtonPressed)
-            {
-                _scroll.X = x - (Mouse.MClickPosition.X - X);
-                _scroll.Y = y - (Mouse.MClickPosition.Y - Y);
-            }
-
-            if (_scroll == Point.Zero)
-            {
-                return;
-            }
-
-            _scroll = RotatePoint
-            (
-                _scroll.X,
-                _scroll.Y,
-                1f / Zoom,
-                -1,
-                _flipMap ? 45f : 0f
-            );
-
-            _center = ShownPage.KeepOnPage(new Point(_lastScroll.X - _scroll.X, _lastScroll.Y - _scroll.Y));
+            _isPanning = true;
+            _panStart = _center;
+            Client.Game.UO.GameCursor.IsDraggingCursorForced = true;
         }
-        else
-        {
-            base.OnMouseOver(x, y);
-        }
+
+        // The overview of a page that doesn't wrap already shows all of it, so there's nothing to drag to.
+        if (ShowsWholePage)
+            return;
+
+        Point tiles = RotatePoint(drag.X, drag.Y, 1f / Zoom, -1, _flipMap ? 45f : 0f);
+        _center = ShownPage.KeepOnPage(new Point(_panStart.X - tiles.X, _panStart.Y - tiles.Y));
+    }
+
+    /// <summary>Ends a right-drag. The next draw goes back to the player if the map is following them.</summary>
+    private void StopPanning()
+    {
+        _rightButtonHeld = false;
+
+        if (!_isPanning)
+            return;
+
+        _isPanning = false;
+        Client.Game.UO.GameCursor.IsDraggingCursorForced = false;
     }
 
     public override void OnMouseWheel(MouseEventType delta)
@@ -4795,36 +4791,33 @@ public class WorldMapGump : ResizableGump
 
     public override bool OnMouseDoubleClick(int x, int y, MouseButtonType button)
     {
-        if (button != MouseButtonType.Left || _isScrolling || Keyboard.Alt)
+        if (button != MouseButtonType.Left || Keyboard.Alt)
         {
             return base.OnMouseDoubleClick(x, y, button);
         }
 
-        switch (_doubleClickAction)
-        {
-            case WorldMapDoubleClickAction.ToggleFullscreen:
-                ToggleFullscreen();
-                break;
-
-            case WorldMapDoubleClickAction.ToggleLock:
-            default:
-                SetLockStatus(!IsLocked);
-                break;
-        }
+        ToggleFullscreen();
 
         return true;
     }
 
-    private void SetDoubleClickAction(WorldMapDoubleClickAction action)
+    /// <summary>The window never locks, and its size only changes through Map size, so it has no resize handle.</summary>
+    protected override void SetLockStatus(bool locked)
     {
-        if (_doubleClickAction == action)
-        {
-            return;
-        }
+        base.SetLockStatus(false);
+        ResizeButton.IsVisible = false;
+    }
 
-        _doubleClickAction = action;
+    private static int NearestMapSize(int size) => _mapSizes.MinBy(mapSize => Math.Abs(mapSize - size));
+
+    private void SetMapSize(int size)
+    {
+        if (_isFullscreen)
+            ToggleFullscreen();
+
+        ApplySize(size, size);
+        SetInScreen();
         SaveSettings();
-        BuildContextMenu();
     }
 
     private void ToggleFullscreen()

@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** The world map window no longer locks or resizes by its corner. Left-dragging always moves it, and Map size, under Options in its right-click menu, sets it to small (250), medium (400), large (600), or extra large (800). A saved size goes to the closest one. Double-clicking toggles fullscreen
+* ***New:*** Dragging with the right mouse button pans the world map. It snaps back on release while Follow player is on, and stays put while it's off. This replaces panning with the left button, the middle button, or Alt
+* ***Change:*** The world map's right-click menu is sorted again. Follow player and Tilt map come first, then what can be done at the clicked spot, then the submenus Maps, Markers, Show, and Options, then Close map. Show holds everything drawn besides markers, and One map at a time is under Maps. Nothing is more than two menus deep
 * ***New:*** The world map shows one map at a time: Britannia, the Lost Lands, or a dungeon with its floors side by side, with black around it. Britannia repeats past its edges. Maps, in the right-click menu, lists every map, and picking one turns Follow player off until Current map is picked. One map at a time, in Options, turns this off and brings back the full map
 * ***New:*** The maps are laid out in `Pages.txt`, in the markers repository, so changing a layout only needs a Markers-Deploy
 * ***Change:*** The world map has 3 zoom steps instead of 11: an overview that fits the whole map in the window, a region view, and a close-up. The overview is skipped when the region view already fits. Every marker group shows at every step on a dungeon's map
