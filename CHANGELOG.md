@@ -27,6 +27,12 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Opening the world map only prints "World map loaded!"
 * ***Change:*** Player guilds are called clans in everything the client shows, including the clanstone, the clan deed, their menus and messages, and clan chat. `ClanWording.cs` rewords the UO files' own text as it loads
 * ***New:*** Clan, a button on a player's own paperdoll, opens the window about their clan
+* ***Change:*** The container window's menus are sorted out. One button sorts, and what it sorts by is in the options menu, with Keep Sorted beside it. Highlights and bands have their own submenu, the bag icon holds everything about selecting and looting items, and options that repeated another one or only affected the original view are gone
+* ***Fix:*** Labels over an item in a bag or on the modern paperdoll no longer overlap when one wraps onto a second line
+* ***Fix:*** A full-size game view always covers the whole window. It could sit 10 pixels in from the corner, most often on a new character's first login
+* ***Fix:*** The letters on the paperdoll's buttons keep even strokes at any scale
+* ***Change:*** An action bar's name is white
+* ***Change:*** A new character starts with only an action bar open, in the top left corner, also when it has the same name as an earlier one. The world map opens in the top right corner the first time
 * ***Change:*** The paperdoll's buttons use the art in the player's UO files. Guild, Peace, and War are the original buttons, and the rest are lettered onto a blank one made from the originals
 * ***Change:*** In the menu bar, clicking a button whose window is open closes it. Dragging any part of the bar moves it, its buttons sit farther apart, and Log Out is now Quit
 * ***Change:*** Fitting the whole map in the window happens only in fullscreen. In a window, the world map's lowest zoom is level 0, an eighth of a pixel to a tile, and Britannia always wraps

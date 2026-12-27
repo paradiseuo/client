@@ -398,14 +398,7 @@ namespace ClassicUO.Game.UI.Gumps
                     Y = ScreenCoordinateY
                 };
 
-                // Remove disposed timed texts
-                _timedTexts.RemoveAll(tt => tt == null || tt.IsDisposed);
-
-                // Adjust the Y position of existing timed texts
-                foreach (SimpleTimedTextGump tt in _timedTexts)
-                    tt.Y -= timedText.Height + 5;
-
-                _timedTexts.Add(timedText);
+                timedText.StackBelow(_timedTexts);
                 UIManager.Add(timedText);
             }
 

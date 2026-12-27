@@ -416,6 +416,7 @@ internal static class GameActions
         if (worldMap == null || worldMap.IsDisposed)
         {
             worldMap = new WorldMapGump(world);
+            worldMap.PlaceIfNeverMoved();
             UIManager.Add(worldMap);
         }
         else

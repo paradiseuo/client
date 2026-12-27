@@ -658,7 +658,10 @@ namespace ClassicUO.Configuration
 
         public bool EnableAlphaScrollingOnGumps { get; set => SetProperty(ref field, value); } = true;
 
-        [JsonConverter(typeof(Point2Converter))] public Point WorldMapPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
+        [JsonConverter(typeof(Point2Converter))] public Point WorldMapPosition { get; set => SetProperty(ref field, value); } = DefaultWorldMapPosition;
+
+        /// <summary>Where <see cref="WorldMapPosition"/> stays until a character has had the map open.</summary>
+        internal static readonly Point DefaultWorldMapPosition = new(100, 100);
         [JsonConverter(typeof(Point2Converter))] public Point PaperdollPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
         [JsonConverter(typeof(Point2Converter))] public Point JournalPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
         [JsonConverter(typeof(Point2Converter))] public Point StatusGumpPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
@@ -982,7 +985,7 @@ namespace ClassicUO.Configuration
             world.SkillsGroupManager.Save();
         }
 
-        private static void WriteGumpsXml(World world, string gumpsXmlPath)
+        private void WriteGumpsXml(World world, string gumpsXmlPath)
         {
             using (var xml = new XmlTextWriter(gumpsXmlPath, Encoding.UTF8)
             {
@@ -993,6 +996,7 @@ namespace ClassicUO.Configuration
             {
                 xml.WriteStartDocument(true);
                 xml.WriteStartElement("gumps");
+                xml.WriteAttributeString(LAYOUT_OWNER, Serial.ToString());
 
                 UIManager.AnchorManager.Save(xml);
 
@@ -1120,6 +1124,27 @@ namespace ClassicUO.Configuration
         }
 
 
+        /// <summary>Puts every window back where a new character's opens. The options themselves are kept.</summary>
+        private void ResetWindowPositions()
+        {
+            Profile fresh = ProfileManager.NewFromDefault();
+
+            TopbarGumpPosition = fresh.TopbarGumpPosition;
+            ModernPaperdollPosition = fresh.ModernPaperdollPosition;
+            WorldMapPosition = fresh.WorldMapPosition;
+            PaperdollPosition = fresh.PaperdollPosition;
+            JournalPosition = fresh.JournalPosition;
+            StatusGumpPosition = fresh.StatusGumpPosition;
+            BackpackGridPosition = fresh.BackpackGridPosition;
+            BackpackGridSize = fresh.BackpackGridSize;
+            SkillProgressBarPosition = fresh.SkillProgressBarPosition;
+            ScriptManagerWindowPosition = fresh.ScriptManagerWindowPosition;
+            CoprseContainerPosition = fresh.CoprseContainerPosition;
+        }
+
+        /// <summary>The attribute of the saved window layout that holds the serial of the character it belongs to.</summary>
+        private const string LAYOUT_OWNER = "character";
+
         public List<Gump> ReadGumps(World world, string path)
         {
             var gumps = new List<Gump>();
@@ -1151,6 +1176,15 @@ namespace ClassicUO.Configuration
                 }
 
                 XmlElement root = doc["gumps"];
+
+                // Profiles are kept by name, so a remade character would otherwise open the old one's windows.
+                if (root != null && uint.TryParse(root.GetAttribute(LAYOUT_OWNER), out uint owner) && owner != Serial)
+                {
+                    ProfileManager.IsNewCharacter = true;
+                    ResetWindowPositions();
+
+                    return gumps;
+                }
 
                 if (root != null)
                 {

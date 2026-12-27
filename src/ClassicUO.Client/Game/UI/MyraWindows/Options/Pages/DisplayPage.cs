@@ -94,10 +94,7 @@ internal static class DisplayPage
                     if (viewport == null) return;
                     if (b)
                     {
-                        viewport.ResizeGameWindow(
-                            new Point(ScaleHelper.LogicalWindowWidth, ScaleHelper.LogicalWindowHeight)
-                        );
-                        viewport.SetGameWindowPosition(new Point(0, 0));
+                        viewport.FillWindow();
                         profile.GameWindowPosition = new Point(0, 0);
                     }
                     else

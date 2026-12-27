@@ -35,6 +35,11 @@ public partial class GridContainer : ResizableGump
         // helpers derive the current width from the profile via GetCurrentBorderWidth().
         private int _borderWidth = DEFAULT_BORDER_WIDTH;
 
+        /// <summary>An arrow going around in a circle, from Noto Sans Symbols 2.</summary>
+        private const string SORT_GLYPH = "\u2B6E";
+        private const int SORT_BUTTON_SIZE = 20;
+        private const int SORT_GLYPH_SIZE = 20;
+
         private static readonly Dictionary<BorderStyle, (int graphic, int borderSize)> _borderStyleConfig = new()
         {
             { BorderStyle.Style1, (3500, 26) },
@@ -55,7 +60,8 @@ public partial class GridContainer : ResizableGump
         private AlphaBlendControl _searchBoxBackground;
         private Label _containerNameLabel;
         private StbTextBox _searchBox;
-        private GumpPic _openRegularGump, _sortContents;
+        private GumpPic _openRegularGump;
+        private GlyphButton _sortContents;
         private ResizableStaticPic _quickDropBackpack;
         private GumpPicTiled _backgroundTexture;
         private NiceButton _setLootBag, _searchClearButton;
@@ -108,28 +114,26 @@ public partial class GridContainer : ResizableGump
             }
 
         }
-        private string SortButtonTooltip
-        {
-            get
-            {
-                string status = GetEnabledDisabledText(_autoSortContainer);
-                string sortModeText = _sortMode switch
-                {
-                    GridSortMode.Name => TazLang.Get("gridcontainer_sortmode_name", "Name"),
-                    GridSortMode.Layer => TazLang.Get("gridcontainer_sortmode_layer", "Layer"),
-                    _ => TazLang.Get("gridcontainer_sortmode_graphichue", "Graphic + Hue")
-                };
-                return TazLang.Get("gridcontainer_sort_tooltip", new string[] { sortModeText, status });
-            }
-        }
+        private string SortButtonTooltip =>
+            TazLang.GetEx("gridcontainer_sort_tooltip", "Sort by {0}", [SortModeNames[(int)_sortMode]]);
 
+        /// <summary>The sort modes' names, in the order of <see cref="GridSortMode"/>.</summary>
+        private static string[] SortModeNames =>
+        [
+            TazLang.Get("gridcontainer_sort_type", "Type"),
+            TazLang.Get("gridcontainer_sort_name", "Name"),
+            TazLang.Get("gridcontainer_sort_slot", "Slot")
+        ];
+
+        #endregion
+
+        #region save data
         private readonly GridContainerEntry _gridContainerEntry;
         #endregion
 
         #region public vars
         public GridContainerEntry GridContainerEntry => _gridContainerEntry;
         public readonly bool IsPlayerBackpack;
-        public bool StackNonStackableItems;
         public bool AutoSortContainer => _autoSortContainer;
 
         /// <summary>Per-container override that disables band layout for this container even when bands are enabled globally.</summary>
@@ -262,8 +266,7 @@ public partial class GridContainer : ResizableGump
             _autoSortContainer = _gridContainerEntry.AutoSort;
             _bandsDisabledForContainer = _gridContainerEntry.BandsDisabled;
             _highlightsDisabledForContainer = _gridContainerEntry.HighlightsDisabled;
-            StackNonStackableItems = _gridContainerEntry.VisuallyStackNonStackables;
-            _sortMode = (GridSortMode)_gridContainerEntry.SortMode;
+            _sortMode = Enum.IsDefined((GridSortMode)_gridContainerEntry.SortMode) ? (GridSortMode)_gridContainerEntry.SortMode : GridSortMode.GraphicAndHue;
 
             // Load minimized state from save data
             bool loadMinimized = _gridContainerEntry.IsMinimized;
@@ -421,13 +424,12 @@ public partial class GridContainer : ResizableGump
             };
             _openRegularGump.MouseEnter += (sender, e) => { _openRegularGump.Graphic = regularGumpIcon == null ? (ushort)1210 : (ushort)5840; };
             _openRegularGump.MouseExit += (sender, e) => { _openRegularGump.Graphic = regularGumpIcon == null ? (ushort)1209 : (ushort)5839; };
-            _openRegularGump.SetTooltip(TazLang.Get("gridcontainer_controls_tooltip_v2",
-                "/c[orange]Grid Container Controls:/cd\n" +
-                "Ctrl + Click to lock an item in place\n" +
-                "Alt + Click to toggle selection for multi-move\n" +
-                "Alt + Double Click to select all similar items\n" +
-                "Shift + Click to add an item to your auto loot list\n" +
-                "Sort options are on the right side. The loot icon opens item selection with a click, Alt + Click selects everything, and Ctrl + Click toggles single click looting"));
+            _openRegularGump.SetTooltip(TazLang.Get("gridcontainer_controls_tooltip_v3",
+                "/c[orange]Container Options/cd\n" +
+                "Ctrl + Click an item to lock it in place\n" +
+                "Alt + Click an item to select it for moving\n" +
+                "Alt + Double Click an item to select all like it\n" +
+                "Shift + Click an item to add it to your auto loot list"));
             _quickDropBackpack = new ResizableStaticPic(World.Player?.Backpack?.DisplayedGraphic ?? 0, 20, 20)
             {
                 X = Width - _openRegularGump.Width - 20 - _borderWidth,
@@ -461,26 +463,16 @@ public partial class GridContainer : ResizableGump
             _quickDropBackpack.MouseExit += (sender, e) => { _quickDropBackpack.Hue = 0; };
             _quickDropBackpack.SetTooltip(QuickLootTooltip);
 
-            _sortContents = new GumpPic(_quickDropBackpack.X - 20, _borderWidth, 1210, 0);
-            _sortContents.ContextMenu = GenSortContextMenu();
+            _sortContents = new GlyphButton(SORT_GLYPH, SORT_BUTTON_SIZE, SORT_GLYPH_SIZE)
+            {
+                X = _quickDropBackpack.X - SORT_BUTTON_SIZE,
+                Y = _borderWidth
+            };
             _sortContents.MouseUp += (sender, e) =>
             {
                 if (e.Button == MouseButtonType.Left)
-                {
-                    if (Keyboard.Alt)
-                    {
-                        _autoSortContainer ^= true;
-                        _gridContainerEntry.AutoSort = _autoSortContainer;
-                        _sortContents.SetTooltip(SortButtonTooltip);
-                    }
-                    else
-                    {
-                        _sortContents.ContextMenu?.Show();
-                    }
-                }
+                    UpdateItems(true);
             };
-            _sortContents.MouseEnter += (sender, e) => { _sortContents.Graphic = 1209; };
-            _sortContents.MouseExit += (sender, e) => { _sortContents.Graphic = 1210; };
             _sortContents.SetTooltip(SortButtonTooltip);
         }
 
@@ -642,96 +634,103 @@ public partial class GridContainer : ResizableGump
             WantUpdateSize = true;
         }
 
+        /// <summary>Builds the container's options. The menu is built again every time it opens.</summary>
         private ContextMenuControl GenContextMenu()
         {
             var control = new ContextMenuControl(this);
+
+            control.Add(new ContextMenuItemEntry(
+                TazLang.Get("gridcontainer_view_label", "View:"),
+                [
+                    TazLang.Get("gridcontainer_view_default", "Default"),
+                    TazLang.Get("gridcontainer_view_grid_short", "Grid"),
+                    TazLang.Get("gridcontainer_view_list_short", "List")
+                ],
+                GetContainerViewModeOverrideIndex(),
+                SetContainerViewModeOverrideIndex
+            ));
+
+            control.Add(new ContextMenuItemEntry(
+                TazLang.Get("gridcontainer_sort_label", "Sort:"),
+                SortModeNames,
+                (int)_sortMode,
+                index => SetSortMode((GridSortMode)index)
+            ));
+
+            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_keepsorted", "Keep Sorted"), () =>
+            {
+                _autoSortContainer = !_autoSortContainer;
+                _gridContainerEntry.UpdateSaveDataEntry(this);
+                UpdateItems();
+            }, true, _autoSortContainer));
+
+            if (Container != World.Player?.Backpack)
+            {
+                control.Add(new ContextMenuItemEntry(
+                    TazLang.Get("gridcontainer_autolootthis", "Auto Loot Now"),
+                    () => AutoLootManager.Instance.ForceLootContainer(LocalSerial)
+                ));
+            }
+
+            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_renamecontainer", "Rename"), ShowRenamePrompt));
+
+            var coloring = new ContextMenuItemEntry(TazLang.Get("gridcontainer_coloring", "Highlights and Bands"));
+            AddColoringEntries(coloring);
+            control.Add(coloring);
+
             control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_openoriginal", "Open Original View"), () =>
             {
                 UseOldContainerStyle = true;
                 OpenOldContainer(LocalSerial);
             }));
 
-            control.Add(new ContextMenuItemEntry
-            (
-                TazLang.Get("gridcontainer_defaultoriginal", "Open New Containers in the Original View"), () =>
-                {
-                    ProfileManager.CurrentProfile.GridContainersDefaultToOldStyleView = !ProfileManager.CurrentProfile.GridContainersDefaultToOldStyleView;
-                    _openRegularGump.ContextMenu = GenContextMenu();
-                }, true, ProfileManager.CurrentProfile.GridContainersDefaultToOldStyleView
-            ));
+            return control;
+        }
 
-            control.Add(new ContextMenuItemEntry(
-                TazLang.Get("gridcontainer_view_label", "View:"),
-                new[]
-                {
-                    TazLang.Get("gridcontainer_view_default", "Default"),
-                    TazLang.Get("gridcontainer_view_grid_short", "Grid"),
-                    TazLang.Get("gridcontainer_view_list_short", "List")
-                },
-                GetContainerViewModeOverrideIndex(),
-                SetContainerViewModeOverrideIndex
-            ));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_stacksimilar", "Stack Similar Items in the Original View"), () =>
-            {
-                StackNonStackableItems = !StackNonStackableItems;
-                _openRegularGump.ContextMenu = GenContextMenu();
-            }, true, StackNonStackableItems));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_openhighlightsettings", "Open Grid View Highlight Settings"), () =>
-            {
-                GridHighlightMenu.Open(World);
-            }));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_editbands", "Edit Grid Bands"), () =>
-            {
-                GridContainerBandsMenu.Open(World);
-            }));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_disablebands", "Disable Bands for This Container"), () =>
-            {
-                _bandsDisabledForContainer = !_bandsDisabledForContainer;
-                _gridContainerEntry.BandsDisabled = _bandsDisabledForContainer;
-                _gridContainerEntry.UpdateSaveDataEntry(this);
-                _openRegularGump.ContextMenu = GenContextMenu();
-                RequestUpdateContents();
-            }, true, _bandsDisabledForContainer));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_disablehighlights", "Disable Highlights for This Container"), () =>
+        private void AddColoringEntries(ContextMenuItemEntry parent)
+        {
+            parent.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_showhighlights", "Show Highlights Here"), () =>
             {
                 _highlightsDisabledForContainer = !_highlightsDisabledForContainer;
-                _gridContainerEntry.HighlightsDisabled = _highlightsDisabledForContainer;
                 _gridContainerEntry.UpdateSaveDataEntry(this);
-                _openRegularGump.ContextMenu = GenContextMenu();
-            }, true, _highlightsDisabledForContainer));
+            }, true, !_highlightsDisabledForContainer));
 
-            if (Container != World.Player?.Backpack)
+            parent.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_showbands", "Show Bands Here"), () =>
             {
-                control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_autolootthis", "Autoloot this container"), () =>
-                {
-                    AutoLootManager.Instance.ForceLootContainer(LocalSerial);
-                }));
-            }
+                _bandsDisabledForContainer = !_bandsDisabledForContainer;
+                _gridContainerEntry.UpdateSaveDataEntry(this);
+                RequestUpdateContents();
+            }, true, !_bandsDisabledForContainer));
 
-            // Re-applies highlight rules and colors; useful if item highlights desync after SOS loot or container refresh.
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_refreshhighlights", "Refresh item highlights"), GridHighlightData.RecheckMatchStatus));
+            parent.Add(new ContextMenuItemEntry(
+                TazLang.Get("gridcontainer_openhighlightsettings", "Edit Highlights"),
+                () => GridHighlightMenu.Open(World)
+            ));
 
-            var multiMoveMenu = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove", "Multi Move"));
-            AddMultiMoveSelectEntries(multiMoveMenu.Add);
-            control.Add(multiMoveMenu);
+            parent.Add(new ContextMenuItemEntry(
+                TazLang.Get("gridcontainer_editbands", "Edit Bands"),
+                () => GridContainerBandsMenu.Open(World)
+            ));
+        }
 
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_renamecontainer", "Rename container"), () =>
-            {
-                new PromptPopupWindow(TazLang.Get("gridcontainer_rename_title", "Rename Container"), TazLang.Get("gridcontainer_rename_desc", "Type in a custom name for this container."), s =>
-                {
-                    SetCustomName(s);
-                }, TazLang.Get("gridcontainer_save", "Save"), TazLang.Get("gridcontainer_reset", "Reset"), () =>
-                {
-                    SetCustomName(null);
-                }, GetContainerName(true));
-            }));
+        private void ShowRenamePrompt() =>
+            new PromptPopupWindow(
+                TazLang.Get("gridcontainer_rename_title", "Rename Container"),
+                TazLang.Get("gridcontainer_rename_desc", "Type in a custom name for this container."),
+                SetCustomName,
+                TazLang.Get("gridcontainer_save", "Save"),
+                TazLang.Get("gridcontainer_reset", "Reset"),
+                () => SetCustomName(null),
+                GetContainerName(true)
+            );
 
-            return control;
+        /// <summary>Changes what the container is sorted by, and sorts it right away.</summary>
+        private void SetSortMode(GridSortMode mode)
+        {
+            _sortMode = mode;
+            _sortContents.SetTooltip(SortButtonTooltip);
+            UpdateItems(true);
+            _gridContainerEntry.UpdateSaveDataEntry(this);
         }
 
 #nullable enable
@@ -750,14 +749,27 @@ public partial class GridContainer : ResizableGump
         }
     #nullable disable
 
-        /// <summary>
-        /// Context menu shown by clicking the quick loot icon. Mirrors the item selection entries from the
-        /// Multi Move submenu in the container controls menu.
-        /// </summary>
+        /// <summary>The menu behind the bag icon, for choosing items to move.</summary>
         private ContextMenuControl GenQuickLootContextMenu()
         {
             var control = new ContextMenuControl(this);
-            AddMultiMoveSelectEntries(control.Add);
+            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectall", "Select All"), () => SelectItemsForMultiMove(_ => true)));
+
+            var selectByName = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectbyname", "Select by Name"));
+            PopulateMultiMoveNameEntries(selectByName);
+            control.Add(selectByName);
+
+            var selectByLayer = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectbylayer", "Select by Slot"));
+            PopulateMultiMoveLayerEntries(selectByLayer);
+            control.Add(selectByLayer);
+
+            // Taking an item out of the backpack would only put it back.
+            if (!IsPlayerBackpack)
+            {
+                bool isOn = _isCorpse ? ProfileManager.CurrentProfile.CorpseSingleClickLoot : _quickLootThisContainer;
+                control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_singleclickloot", "Loot with One Click"), ToggleSingleClickLoot, true, isOn));
+            }
+
             return control;
         }
 
@@ -769,58 +781,6 @@ public partial class GridContainer : ResizableGump
                 _quickLootThisContainer ^= true;
 
             _quickDropBackpack.SetTooltip(QuickLootTooltip);
-        }
-
-        /// <summary>Adds the item selection entries shared by the Multi Move submenu and the quick loot icon menu.</summary>
-        private void AddMultiMoveSelectEntries(Action<ContextMenuItemEntry> add)
-        {
-            add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectall", "Select all"), () => SelectItemsForMultiMove(_ => true)));
-
-            var selectByLayer = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectbylayer", "Select by layer"));
-            PopulateMultiMoveLayerEntries(selectByLayer);
-            add(selectByLayer);
-
-            var selectByGraphic = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectbygraphic", "Select by graphic"));
-            PopulateMultiMoveGraphicEntries(selectByGraphic);
-            add(selectByGraphic);
-
-            var selectByName = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectbyname", "Select by name"));
-            PopulateMultiMoveNameEntries(selectByName);
-            add(selectByName);
-        }
-
-        private ContextMenuControl GenSortContextMenu()
-        {
-            var control = new ContextMenuControl(this);
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_sortbygraphichue", "Sort by Graphic + Hue"), () =>
-            {
-                _sortMode = GridSortMode.GraphicAndHue;
-                _sortContents.ContextMenu = GenSortContextMenu();
-                _sortContents.SetTooltip(SortButtonTooltip);
-                UpdateItems(true);
-                _gridContainerEntry.UpdateSaveDataEntry(this);
-            }, true, _sortMode == GridSortMode.GraphicAndHue));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_sortbyname", "Sort by Name"), () =>
-            {
-                _sortMode = GridSortMode.Name;
-                _sortContents.ContextMenu = GenSortContextMenu();
-                _sortContents.SetTooltip(SortButtonTooltip);
-                UpdateItems(true);
-                _gridContainerEntry.UpdateSaveDataEntry(this);
-            }, true, _sortMode == GridSortMode.Name));
-
-            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_sortbylayer", "Sort by Layer"), () =>
-            {
-                _sortMode = GridSortMode.Layer;
-                _sortContents.ContextMenu = GenSortContextMenu();
-                _sortContents.SetTooltip(SortButtonTooltip);
-                UpdateItems(true);
-                _gridContainerEntry.UpdateSaveDataEntry(this);
-            }, true, _sortMode == GridSortMode.Layer));
-
-            return control;
         }
 
         /// <summary>
@@ -855,10 +815,6 @@ public partial class GridContainer : ResizableGump
         /// <summary>Adds one entry per item layer present in this container to <paramref name="parent"/>.</summary>
         private void PopulateMultiMoveLayerEntries(ContextMenuItemEntry parent)
         {
-            // GenContextMenu is first built in BuildTopBar, before SlotManager exists.
-            if (SlotManager == null)
-                return;
-
             var layers = new HashSet<Layer>();
 
             foreach (GridItem gridItem in SlotManager.GridSlots.Values)
@@ -879,38 +835,9 @@ public partial class GridContainer : ResizableGump
             }
         }
 
-        /// <summary>Adds one entry per item graphic present in this container to <paramref name="parent"/>.</summary>
-        private void PopulateMultiMoveGraphicEntries(ContextMenuItemEntry parent)
-        {
-            // GenContextMenu is first built in BuildTopBar, before SlotManager exists.
-            if (SlotManager == null)
-                return;
-
-            var graphics = new HashSet<ushort>();
-
-            foreach (GridItem gridItem in SlotManager.GridSlots.Values)
-            {
-                Item item = gridItem.SlotItem;
-                if (item != null)
-                    graphics.Add(item.Graphic);
-            }
-
-            foreach (ushort graphic in graphics.OrderBy(g => g))
-            {
-                parent.Add(new ContextMenuItemEntry($"0x{graphic:X4}", () => SelectItemsForMultiMove(item => item.Graphic == graphic))
-                {
-                    ArtGraphic = graphic
-                });
-            }
-        }
-
         /// <summary>Adds one entry per distinct item name present in this container to <paramref name="parent"/>.</summary>
         private void PopulateMultiMoveNameEntries(ContextMenuItemEntry parent)
         {
-            // GenContextMenu is first built in BuildTopBar, before SlotManager exists.
-            if (SlotManager == null)
-                return;
-
             var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (GridItem gridItem in SlotManager.GridSlots.Values)

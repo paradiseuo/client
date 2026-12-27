@@ -223,6 +223,12 @@ namespace ClassicUO.Game.UI.Gumps
                 return;
             }
 
+            if (ProfileManager.CurrentProfile is { GameWindowFullSize: true })
+            {
+                FillWindow();
+                return;
+            }
+
             if (Mouse.IsDragging)
             {
                 Point offset = Mouse.LDragOffset;
@@ -276,6 +282,33 @@ namespace ClassicUO.Game.UI.Gumps
                     Resize();
                 }
             }
+        }
+
+        /// <summary>
+        /// Makes the game view cover the whole window, whatever last moved or resized either of them. Does nothing when it
+        /// already does, so it's called every update.
+        /// </summary>
+        internal void FillWindow()
+        {
+            // Rounded up, or a game scale that doesn't divide the window evenly leaves a gap of a pixel.
+            Rectangle window = Client.Game.Window.ClientBounds;
+            var full = new Rectangle(
+                0,
+                0,
+                Math.Max(640, (int)Math.Ceiling(window.Width / ScaleHelper.RenderScale)),
+                Math.Max(480, (int)Math.Ceiling(window.Height / ScaleHelper.RenderScale))
+            );
+
+            if (_scene.Camera.Bounds == full && Location == Point.Zero && Width == full.Width && Height == full.Height)
+                return;
+
+            Location = Point.Zero;
+            Width = full.Width;
+            Height = full.Height;
+            _scene.Camera.Bounds = full;
+            _lastSize = _savedSize = new Point(full.Width, full.Height);
+
+            Resize();
         }
 
         /// <summary>Does nothing: the game view keeps itself in the window, with its border past the edge if need be.</summary>

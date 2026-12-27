@@ -124,14 +124,7 @@ public class GridItem : Control
             Y = ScreenCoordinateY + Offset.Y
         };
 
-        // Remove disposed timed texts
-        _timedTexts.RemoveAll(tt => tt == null || tt.IsDisposed);
-
-        // Adjust the Y position of existing timed texts
-        foreach (SimpleTimedTextGump tt in _timedTexts)
-            tt.Y -= timedText.Height + 5;
-
-        _timedTexts.Add(timedText);
+        timedText.StackBelow(_timedTexts);
         UIManager.Add(timedText);
     }
 
@@ -369,7 +362,7 @@ public class GridItem : Control
             // (it would be ignored while bands are active and resurface once they're disabled).
             if (!_gridContainer.SlotManager.BandsActive())
                 _gridContainer.SlotManager.AddItemSlot(Client.Game.UO.GameCursor.ItemHold.Serial, _slot);
-            (int X, int Y) pos = GetBoxPosition(_slot, Client.Game.UO.GameCursor.ItemHold.Graphic, containerBounds.Width, containerBounds.Height);
+            (int X, int Y) pos = GetBoxPosition(_slot, containerBounds.Width, containerBounds.Height);
             GameActions.DropItem(Client.Game.UO.GameCursor.ItemHold.Serial, pos.X, pos.Y, 0, _container.Serial);
         }
 
@@ -446,17 +439,8 @@ public class GridItem : Control
         }
     }
 
-    private (int X, int Y) GetBoxPosition(int boxIndex, uint itemGraphic, int width, int height)
+    private (int X, int Y) GetBoxPosition(int boxIndex, int width, int height)
     {
-        if (_gridContainer.StackNonStackableItems)
-            foreach (GridItem gridSlot in _gridContainer.SlotManager.GridSlots.Values)
-            {
-                if (gridSlot._item != null && gridSlot._item.Graphic == itemGraphic)
-                {
-                    return (gridSlot._item.X, gridSlot._item.Y);
-                }
-            }
-
         int gridSize = (int)Math.Ceiling(Math.Sqrt(_gridContainer.SlotManager.GridSlots.Count));
 
         int row = boxIndex / gridSize;

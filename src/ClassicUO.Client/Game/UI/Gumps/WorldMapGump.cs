@@ -68,6 +68,7 @@ public class WorldMapGump : ResizableGump
     /// <summary>The step the map starts at, and goes back to from another map's overview: level 4, where shops appear.</summary>
     private const int DEFAULT_ZOOM_STEP = 3;
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
+    private const int FIRST_OPEN_MARGIN = 30;
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;
     private static string _mapPngFilePath;
@@ -269,6 +270,17 @@ public class WorldMapGump : ResizableGump
         base.Restore(xml);
 
         BuildGump();
+    }
+
+    /// <summary>Puts the map in the top right corner the first time a character opens it, clear of the top bar's row.</summary>
+    internal void PlaceIfNeverMoved()
+    {
+        if (ProfileManager.CurrentProfile.WorldMapPosition != Profile.DefaultWorldMapPosition)
+            return;
+
+        X = ScaleHelper.LogicalWindowWidth - Width - FIRST_OPEN_MARGIN;
+        Y = FIRST_OPEN_MARGIN;
+        SetInScreen();
     }
 
     private void LoadSettings()

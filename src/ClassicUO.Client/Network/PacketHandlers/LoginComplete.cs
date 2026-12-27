@@ -24,7 +24,6 @@ internal static class LoginComplete
             GameActions.RequestMobileStatus(world, world.Player);
 
             AsyncNetClient.Socket.Send_SkillsRequest(world.Player);
-            ObjectActionQueue.Instance.Enqueue(ObjectActionQueueItem.DoubleClick(world.Player | 0x8000_0000), ActionPriority.UseItem);
 
             if (Client.Game.UO.Version >= ClassicUO.Utility.ClientVersion.CV_306E)
                 AsyncNetClient.Socket.Send_ClientType();
@@ -45,8 +44,10 @@ internal static class LoginComplete
                 foreach (Gump gump in gumps)
                     UIManager.Add(gump);
 
-            if (ProfileManager.IsNewProfile)
+            if (ProfileManager.IsNewCharacter)
                 StarterGumps.Create(world);
+            else // Opens the paperdoll.
+                ObjectActionQueue.Instance.Enqueue(ObjectActionQueueItem.DoubleClick(world.Player | 0x8000_0000), ActionPriority.UseItem);
         }
     }
 }
