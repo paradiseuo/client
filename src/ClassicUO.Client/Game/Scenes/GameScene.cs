@@ -575,7 +575,19 @@ namespace ClassicUO.Game.Scenes
                 )
             );
 
-        public void AddLight(GameObject obj, GameObject lightObject, int x, int y)
+        /// <summary>
+        /// Collects a light to draw this frame.
+        /// </summary>
+        /// <param name="obj">The object the light belongs to, whose tile decides whether something hides it.</param>
+        /// <param name="lightObject">The object that shines: <paramref name="obj"/> itself, or an item it wears.</param>
+        /// <param name="x">World X of the light's center, before a held light is moved to the hand.</param>
+        /// <param name="y">World Y of the light's center, before a held light is moved to the hand.</param>
+        /// <param name="isGlow">
+        /// Whether the light comes from a creature's own body. A glow stays centered whichever way the creature faces,
+        /// is never hidden by the walls in front of it, and takes its color from the light item's hue, when that names
+        /// one of the shaders in <see cref="LightColors"/>.
+        /// </param>
+        public void AddLight(GameObject obj, GameObject lightObject, int x, int y, bool isGlow = false)
         {
             if (
                 _lightCount >= MAX_LIGHTS_PER_FRAME
@@ -589,7 +601,7 @@ namespace ClassicUO.Game.Scenes
             bool canBeAdded = true;
 
             // Occluded if a tall enough tile in the light's own column (X - Y) sits in front of it toward the camera.
-            if (_lightOccluders.TryGetValue(obj.X - obj.Y, out List<LightOccluder> occluders))
+            if (!isGlow && _lightOccluders.TryGetValue(obj.X - obj.Y, out List<LightOccluder> occluders))
             {
                 int lightX = obj.X;
                 int lightZ = obj.Z;
@@ -638,7 +650,7 @@ namespace ClassicUO.Game.Scenes
                     {
                         light.Id = (byte)it.ItemData.LightIndex;
 
-                        if (obj is Mobile mob)
+                        if (!isGlow && obj is Mobile mob)
                         {
                             switch (mob.Direction)
                             {
@@ -699,6 +711,12 @@ namespace ClassicUO.Game.Scenes
                     {
                         light.Color = color;
                         light.IsHue = ishue;
+                    }
+
+                    if (isGlow && LightColors.IsShader(lightObject.Hue))
+                    {
+                        light.Color = lightObject.Hue;
+                        light.IsHue = false;
                     }
                 }
 

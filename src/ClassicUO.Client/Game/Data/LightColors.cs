@@ -273,6 +273,12 @@ namespace ClassicUO.Game.Data
             return true;
         }
 
+        /// <summary>
+        /// Whether a number names one of the light shaders, such as 33 for medium orange.
+        /// </summary>
+        /// <param name="id">The shader's number.</param>
+        public static bool IsShader(ushort id) => _shaderdata.ContainsKey(id);
+
         private static void MakeDefaultShaders(int count)
         {
             _shaderdata.Clear();
@@ -305,6 +311,9 @@ namespace ClassicUO.Game.Data
 
             // purple
             _shaderdata[32] = new LightShaderData((uint)0xFF_00_FF);
+
+            // orange medium
+            _shaderdata[33] = new LightShaderData((uint)0xFF_7F_00, greencurve: LightShaderCurve.D, redcurve: LightShaderCurve.D);
 
             // red
             _shaderdata[40] = new LightShaderData((uint)0xFF_00_00);

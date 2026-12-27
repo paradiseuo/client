@@ -18,6 +18,9 @@ namespace ClassicUO.Game.GameObjects
     public partial class Mobile
     {
         private const int SIT_OFFSET_Y = 4;
+
+        // How far above its feet a creature's glow is centered. Fixed, so the light doesn't bob with the animation.
+        private const int GLOW_HEIGHT = 28;
         private const ushort SNAKE_GRAPHIC = 0x0034;
         private const ushort ALLIGATOR_GRAPHIC = 0x00CA;
         private EquipConvData? _equipConvData;
@@ -582,7 +585,7 @@ namespace ClassicUO.Game.GameObjects
                     {
                         if (item.ItemData.IsLight)
                         {
-                            GameScene.Instance?.AddLight(this, item, drawX, drawY);
+                            GameScene.Instance?.AddLight(this, item, drawX, drawY - (int)(GLOW_HEIGHT * Scale), true);
                         }
                     }
                 }
