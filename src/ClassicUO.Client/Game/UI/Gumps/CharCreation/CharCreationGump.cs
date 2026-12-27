@@ -28,23 +28,18 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         }
 
         /// <summary>
-        /// Takes the finished appearance and moves on to the starting points.
+        /// Takes the finished appearance and moves on to the starting town.
         /// </summary>
         public void SetCharacter(PlayerMobile character)
         {
             _character = character;
-            ShowStep(CharCreationStep.ChooseStart, new CreateCharStartGump(World, SetStartingPoint));
+            ShowStep(CharCreationStep.ChooseCity, new CreateCharSelectionCityGump(World, _loginScene));
         }
-
-        /// <summary>
-        /// Moves on to the starting town. The stats and skills must already be on the character.
-        /// </summary>
-        public void ChooseCity() => ShowStep(CharCreationStep.ChooseCity, new CreateCharSelectionCityGump(World, _loginScene));
 
         public void SetCity(int cityIndex) => _cityIndex = cityIndex;
 
         /// <summary>
-        /// Sends the character to the server. Profession 0 tells it to use the stats and skills sent.
+        /// Sends the character to the server, which gives every new character the same stats and no skills.
         /// </summary>
         public void CreateCharacter() => _loginScene.CreateCharacter(_character, _cityIndex, 0);
 
@@ -77,8 +72,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             ChangePage(MESSAGE_PAGE);
         }
 
-        private void SetStartingPoint(StartingPoint start) => ShowStep(CharCreationStep.ChooseBuild, new CreateCharBuildGump(World, _character, start));
-
         private void ShowStep(CharCreationStep step, Gump screen)
         {
             int page = (int) step;
@@ -96,8 +89,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         private enum CharCreationStep
         {
             Appearance = 1,
-            ChooseStart,
-            ChooseBuild,
             ChooseCity
         }
     }
