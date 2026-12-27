@@ -239,7 +239,7 @@ namespace ClassicUO.Game.UI.Controls
                 return false;
             }
 
-            batcher.Draw(texture, new Rectangle(x, y, Width, Height), bounds, hueVector);
+            DrawArt(batcher, texture, bounds, x, y, hueVector);
             DrawBehindCaption(batcher, x, y);
 
             if (!string.IsNullOrEmpty(_caption))
@@ -268,6 +268,16 @@ namespace ClassicUO.Game.UI.Controls
 
             return base.Draw(batcher, x, y);
         }
+
+        /// <summary>Draws the button's art, stretched to the button's size.</summary>
+        /// <param name="batcher">What it's drawn with.</param>
+        /// <param name="texture">The texture that holds the art.</param>
+        /// <param name="source">The art's place in the texture.</param>
+        /// <param name="x">Left edge on the screen.</param>
+        /// <param name="y">Top edge on the screen.</param>
+        /// <param name="hue">The art's hue and opacity.</param>
+        protected virtual void DrawArt(UltimaBatcher2D batcher, Texture2D texture, Rectangle source, int x, int y, Vector3 hue) =>
+            batcher.Draw(texture, new Rectangle(x, y, Width, Height), source, hue);
 
         /// <summary>Draws over the button's art and under its caption.</summary>
         protected virtual void DrawBehindCaption(UltimaBatcher2D batcher, int x, int y) { }

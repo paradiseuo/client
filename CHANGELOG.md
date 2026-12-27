@@ -15,7 +15,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** The Python files are called scripts, and macros are only the lists of actions that a key or button sets off. The scripts are copied to `Settings/Scripts`, and the commands are `playscript`, `stopscript`, and `togglescript`, with the old names still working
 * ***New:*** A new character's action bar holds their guide book, bread, lantern, and dagger. It has six cells, on the number keys 1 to 6, and its label says so
 * ***Fix:*** Action bars count and use what's in the backpack from the moment of login, without the backpack being opened first
-* ***New:*** The menu bar shows the FPS and ping on two buttons between Info and Options. Clicking one opens its full window, and both are gone from the Info menu
+* ***New:*** The menu bar shows the frame rate, such as 143hz, and the ping, such as 64ms, on two buttons between Info and Options. Clicking one opens its full window, and both are gone from the Info menu
+* ***Fix:*** The gold frame of the menu bar's buttons looks the same at any width. It used to be squeezed on short ones, such as Quit
 * ***New:*** Keep at bottom center, in the action bar's menu, holds the bar above the chat line at any window size. It's on for new bars, and dragging the bar away turns it off. Several such bars stack
 * ***Fix:*** Windows pushed inward by a smaller game window go back to their own spots once it's large again, and those spots are what gets saved. Windows attached to each other move as one instead of scattering
 * ***New:*** Macros have a window of their own under Tools, in place of the Assistant's Macros tab

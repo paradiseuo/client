@@ -168,8 +168,9 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
     {
         using (AcquireLock(filePath))
         {
-            SaveCore(filePath, string.Equals(filePath, _boundPath, PathComparison));
-            Bind(filePath);
+            // After a failed write, the changes still have to go in with the next one.
+            if (SaveCore(filePath, string.Equals(filePath, _boundPath, PathComparison)))
+                Bind(filePath);
         }
     }
 
@@ -358,24 +359,29 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
     /// </summary>
     /// <param name="filePath">The file to write.</param>
     /// <param name="mergesWithDisk">Whether to keep what another client may have changed in the file.</param>
-    private void SaveCore(string filePath, bool mergesWithDisk = false)
+    /// <returns>Whether the file was written.</returns>
+    private bool SaveCore(string filePath, bool mergesWithDisk = false)
     {
         if (_savesSuppressed)
         {
             Log.Trace($"Skipping save of '{filePath}': the file on disk is newer than this build can read.");
-            return;
+            return false;
         }
 
         try
         {
             string json = ToText();
             WriteJson(filePath, mergesWithDisk ? AddToDiskCopy(filePath, json) : json);
+
+            return true;
         }
         catch (Exception e)
         {
             // Mirrors the existing resolver behaviour: never let a save failure crash the client,
             // e.g. when multiple instances point at the same file.
             Log.Error($"Failed to save JSON '{filePath}': {e}");
+
+            return false;
         }
     }
 

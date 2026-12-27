@@ -13,6 +13,7 @@ using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
 using ClassicUO.Utility.Platforms;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using ClassicUO.Game.UI.MyraWindows;
 using OptionsWindow = ClassicUO.Game.UI.MyraWindows.Options.OptionsWindow;
@@ -230,10 +231,12 @@ namespace ClassicUO.Game.UI.Gumps
 
             _nextReadout = Time.Ticks + READOUT_INTERVAL;
             NetStatistics network = AsyncNetClient.Socket.Statistics;
-            string ping = network.CurrentPingSource == PingSource.Disabled ? "-" : System.Math.Min(network.Ping, 999).ToString();
+            string ping = network.CurrentPingSource == PingSource.Disabled
+                ? "-"
+                : TazLang.Get("topbargump_ping", [System.Math.Min(network.Ping, 999).ToString()]);
 
             _fpsButton.Caption = TazLang.Get("topbargump_fps", [System.Math.Min(CUOEnviroment.CurrentRefreshRate, 999).ToString()]);
-            _pingButton.Caption = TazLang.Get("topbargump_ping", [ping]);
+            _pingButton.Caption = ping;
         }
 
         private static int MeasureLabel(string text)
@@ -534,6 +537,9 @@ namespace ClassicUO.Game.UI.Gumps
             private const int FRAME_TOP = 2;
             private const int FRAME = 3;
 
+            /// <summary>Width of the art's left and right ends, rounded corners included.</summary>
+            private const int END = 8;
+
             private static readonly Color _backing = new(34, 28, 26);
 
             public RighClickableButton(
@@ -550,6 +556,18 @@ namespace ClassicUO.Game.UI.Gumps
             { }
 
             public RighClickableButton(List<string> parts) : base(parts) { }
+
+            /// <summary>Stretches only the middle of the art, so the gold frame looks the same on a button of any width.</summary>
+            protected override void DrawArt(UltimaBatcher2D batcher, Texture2D texture, Rectangle source, int x, int y, Vector3 hue)
+            {
+                var left = new Rectangle(source.X, source.Y, END, source.Height);
+                var middle = new Rectangle(source.X + END, source.Y, source.Width - END * 2, source.Height);
+                var right = new Rectangle(source.Right - END, source.Y, END, source.Height);
+
+                batcher.Draw(texture, new Rectangle(x, y, END, Height), left, hue);
+                batcher.Draw(texture, new Rectangle(x + END, y, Width - END * 2, Height), middle, hue);
+                batcher.Draw(texture, new Rectangle(x + Width - END, y, END, Height), right, hue);
+            }
 
             /// <summary>Covers the art's marble with a plain dark color, so the label is easy to read.</summary>
             protected override void DrawBehindCaption(UltimaBatcher2D batcher, int x, int y) =>
