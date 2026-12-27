@@ -11,6 +11,7 @@ using ClassicUO.Utility;
 using Microsoft.Xna.Framework;
 using SDL3;
 using ClassicUO.Utility.Platforms;
+using System;
 
 namespace ClassicUO.Game.UI.Gumps.Login
 {
