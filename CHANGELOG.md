@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***New:*** The world map outlines guard zones with a dashed white line. Show guard zones, in the Show part of its right-click menu, turns it off
 * ***Change:*** Everything a player can change is in one `Settings` folder beside the launcher: `Shared` for what every account uses, `Scripts`, and a folder for each account with one for each of its characters. Options, macros, hotkeys, sound, and filters follow the account, and window positions, dress, looting, and shopping follow the character. Old settings are copied over once, and the old files stay where they were
 * ***Removed:*** The window that asked which copy of a settings file to keep. Each client writes only what was changed in it, and a setting changed in two clients takes the newest value
 * ***Removed:*** Settings transfers, in the Advanced options. A new character starts with its account's options, and the launcher copies settings from one account to another
