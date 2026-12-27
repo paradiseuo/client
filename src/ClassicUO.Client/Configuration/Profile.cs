@@ -440,8 +440,8 @@ namespace ClassicUO.Configuration
         public bool ShowJournalSystem { get; set => SetProperty(ref field, value); } = true;
         public bool ShowJournalGuildAlly { get; set => SetProperty(ref field, value); } = true;
 
-        public int WorldMapWidth { get; set => SetProperty(ref field, value); } = 250;
-        public int WorldMapHeight { get; set => SetProperty(ref field, value); } = 250;
+        public int WorldMapWidth { get; set => SetProperty(ref field, value); } = 320;
+        public int WorldMapHeight { get; set => SetProperty(ref field, value); } = 180;
         public int WorldMapFont { get; set => SetProperty(ref field, value); } = 3;
         public string WorldMapTtfFont { get; set => SetProperty(ref field, value); } = EmbeddedFontNames.AVADONIAN;
         public int WorldMapTtfFontSize { get; set => SetProperty(ref field, value); } = 20;
@@ -449,8 +449,8 @@ namespace ClassicUO.Configuration
         public bool WorldMapTopMost { get; set => SetProperty(ref field, value); }
         public bool WorldMapFreeView { get; set => SetProperty(ref field, value); }
         public bool WorldMapShowParty { get; set => SetProperty(ref field, value); } = true;
-        /// <summary>The world map's zoom step: 0 for the overview, 1 for the region view, and 2 for the close-up.</summary>
-        public int WorldMapZoomStep { get; set => SetProperty(ref field, value); } = 1;
+        /// <summary>The world map's zoom step: 0 for the overview, 1 for the region view, 2 for the town view, and 3 for the close-up.</summary>
+        public int WorldMapZoomStep { get; set => SetProperty(ref field, value); } = 2;
         /// <summary>Whether the world map shows one map at a time, such as Britannia or a dungeon, instead of the full map.</summary>
         public bool WorldMapShowPages { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapShowCoordinates { get; set => SetProperty(ref field, value); } = true;

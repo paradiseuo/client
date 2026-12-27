@@ -60,18 +60,21 @@ public class WorldMapGump : ResizableGump
     private static readonly float[] _zooms = new float[11] { 0.125f, 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 4f, 6f, 8f, 10f };
 
     /// <summary>
-    /// The entries of <see cref="_zooms"/> that the wheel steps through after the overview: the region view and the
-    /// close-up. Add an entry to add a step.
+    /// The entries of <see cref="_zooms"/> that the wheel steps through after the overview: the region view, the town
+    /// view, and the close-up. Add an entry to add a step.
     /// </summary>
-    private static readonly int[] _zoomSteps = { 4, 7 };
+    private static readonly int[] _zoomSteps = { 2, 4, 7 };
+
+    /// <summary>The step the map starts at, and goes back to from another map's overview: the town view.</summary>
+    private const int DEFAULT_ZOOM_STEP = 2;
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;
     private static string _mapPngFilePath;
     private Map.Map _map = null;
 
-    /// <summary>The window's sizes, in pixels on each side, from small to extra large.</summary>
-    private static readonly int[] _mapSizes = { 250, 400, 600, 800 };
+    /// <summary>The window's sizes in pixels, all 16:9, from small to extra large.</summary>
+    private static readonly Point[] _mapSizes = { new(320, 180), new(480, 270), new(640, 360), new(960, 540) };
 
     /// <summary>How far the mouse has to move with the right button held before a click becomes a drag.</summary>
     private const int PAN_THRESHOLD = 5;
@@ -145,7 +148,7 @@ public class WorldMapGump : ResizableGump
     private bool _showResurrectionWaypoints = true;
 
     /// <summary>The chosen zoom step: 0 for the overview, then one for each of <see cref="_zoomSteps"/>.</summary>
-    private int _zoomStep = 1;
+    private int _zoomStep = DEFAULT_ZOOM_STEP;
     private bool _showGridIfZoomed = true;
     private bool _allowPositionalTarget = false;
     private bool _isFullscreen;
@@ -262,7 +265,9 @@ public class WorldMapGump : ResizableGump
 
     private void LoadSettings()
     {
-        Width = Height = NearestMapSize(ProfileManager.CurrentProfile.WorldMapWidth);
+        Point size = NearestMapSize(ProfileManager.CurrentProfile.WorldMapWidth);
+        Width = size.X;
+        Height = size.Y;
 
         SetFont(ProfileManager.CurrentProfile.WorldMapFont);
 
@@ -392,19 +397,6 @@ public class WorldMapGump : ResizableGump
                 _northIcon.Y = !_flipMap ? Height - _northIcon.Height - BorderControl.BorderSize : BorderControl.BorderSize;
             }
         }, true, _flipMap);
-
-        _options["goto_location"] = new ContextMenuItemEntry
-        (
-            TazLang.Get("map_goto_location", "Go to location"),
-            () => LocationGoWindow.Show(
-                    World,
-                    (x, y) => GoToMarker(x, y, true),
-                    ClearGoToMarker,
-                    _gotoMarker != null // Pass in the current marker location, if any
-                        ? new Point(_gotoMarker.X, _gotoMarker.Y)
-                        : null
-                )
-        );
 
         _options["pathfind"] = new ContextMenuItemEntry
         (
@@ -690,14 +682,15 @@ public class WorldMapGump : ResizableGump
 
         ContextMenu.Add(_options["follow_player"]);
         AddFollowMenu();
-        ContextMenu.Add(_options["flip_map"]);
         ContextMenu.Add(BuildSeparator());
 
         if (_rightClickedMap && IsPlayerOnPage())
             ContextMenu.Add(_options["pathfind"]);
 
-        ContextMenu.Add(_options["goto_location"]);
         AddHideMarkerEntry();
+
+        if (_gotoMarker != null)
+            ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("map_clear_goto", "Clear destination"), ClearGoToMarker));
 
         if (_options.TryGetValue("send_alert", out ContextMenuItemEntry sendAlert))
             ContextMenu.Add(sendAlert);
@@ -760,6 +753,7 @@ public class WorldMapGump : ResizableGump
     {
         var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
 
+        menu.Add(_options["flip_map"]);
         menu.Add(BuildMapSizeMenu());
         menu.Add(BuildTtfFontMenu());
         menu.Add(BuildZoneOptionsMenu());
@@ -787,8 +781,8 @@ public class WorldMapGump : ResizableGump
 
         for (int i = 0; i < _mapSizes.Length; i++)
         {
-            int size = _mapSizes[i];
-            menu.Add(new ContextMenuItemEntry(names[i], () => SetMapSize(size), true, size == current));
+            Point size = _mapSizes[i];
+            menu.Add(new ContextMenuItemEntry(names[i], () => SetMapSize(size), true, size.X == current));
         }
 
         return menu;
@@ -968,7 +962,9 @@ public class WorldMapGump : ResizableGump
     private void ShowCurrentMap()
     {
         FollowPlayer = true;
-        _zoomStep = Math.Max(_zoomStep, 1);
+
+        if (_zoomStep == 0)
+            _zoomStep = DEFAULT_ZOOM_STEP;
     }
 
     private void ToggleShowPages()
@@ -4808,14 +4804,14 @@ public class WorldMapGump : ResizableGump
         ResizeButton.IsVisible = false;
     }
 
-    private static int NearestMapSize(int size) => _mapSizes.MinBy(mapSize => Math.Abs(mapSize - size));
+    private static Point NearestMapSize(int width) => _mapSizes.MinBy(size => Math.Abs(size.X - width));
 
-    private void SetMapSize(int size)
+    private void SetMapSize(Point size)
     {
         if (_isFullscreen)
             ToggleFullscreen();
 
-        ApplySize(size, size);
+        ApplySize(size.X, size.Y);
         SetInScreen();
         SaveSettings();
     }

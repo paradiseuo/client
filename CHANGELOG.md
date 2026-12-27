@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** The world map window is 16:9, in 320 by 180, 480 by 270, 640 by 360, or 960 by 540
+* ***Change:*** The world map has 4 zoom steps: an overview, a region view at 2 tiles to a pixel, a town view at 1, and a close-up at 4 pixels to a tile. It starts in the town view
+* ***Change:*** Tilt map is in the world map's Options again, and Go to location is gone. Clear destination shows in its place while a destination from a treasure map, the markers manager, or the web map is set
 * ***Fix:*** Pressing two movement keys a moment apart moves diagonally right away, instead of turning the first key's way and losing a turn delay. A single key from a standstill waits 50 milliseconds for a second one, and letting go of two keys a moment apart no longer turns the player at the end. Quick taps still turn or step
 * ***Change:*** The world map window no longer locks or resizes by its corner. Left-dragging always moves it, and Map size, under Options in its right-click menu, sets it to small (250), medium (400), large (600), or extra large (800). A saved size goes to the closest one. Double-clicking toggles fullscreen
 * ***New:*** Dragging with the right mouse button pans the world map. It snaps back on release while Follow player is on, and stays put while it's off. This replaces panning with the left button, the middle button, or Alt
