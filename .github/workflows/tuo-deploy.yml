@@ -259,6 +259,7 @@ jobs:
       - name: Write version file
         run: echo "${{ needs.build.outputs.version }}" > zips/version.txt
 
+      # A draft until every file is up. Launchers that saw the release with their zip still uploading couldn't install it.
       - name: Upload all zips to release
         uses: ncipollo/release-action@v1.16.0
         with:
@@ -269,8 +270,13 @@ jobs:
 
             # Release notes
             ${{ needs.build.outputs.release_notes }}
-          makeLatest: ${{ env.UPLOAD_MAKELATEST }}
-          allowUpdates: true
+          draft: true
+          artifactErrorsFailBuild: true
           prerelease: ${{ env.UPLOAD_PRERELEASE }}
           tag: ${{ env.TAG_NAME }}
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the finished release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "${{ env.TAG_NAME }}" --draft=false --latest=${{ env.UPLOAD_MAKELATEST }}
