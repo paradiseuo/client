@@ -14,6 +14,7 @@ using ClassicUO.Utility.Platforms;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 using ClassicUO.Game.UI.MyraWindows;
+using OptionsWindow = ClassicUO.Game.UI.MyraWindows.Options.OptionsWindow;
 
 namespace ClassicUO.Game.UI.Gumps
 {
@@ -101,7 +102,7 @@ namespace ClassicUO.Game.UI.Gumps
             AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)));
             AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
             AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
-            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<NewOptionsWindow>(), () => GameActions.OpenSettings(World)));
+            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)));
             AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
 
             if (_showMoreMenu)

@@ -9,6 +9,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Fitting the whole map in the window happens only in fullscreen. In a window, the world map's lowest zoom is level 0, an eighth of a pixel to a tile, and Britannia always wraps
 * ***New:*** Dragging with the left button pans the world map in fullscreen, as the right button does
 * ***Fix:*** The skills window opens tall enough for every group. Its contents were laid out for its old height
+* ***Change:*** The skills window has New Group and Reset Groups across from each other at the top, and Show Real and Show Caps side by side at the bottom
 * ***Fix:*** The question asked before quitting fits inside its frame, and says "Quit Paradise?"
 * ***Change:*** Options has nine pages: General, Controls, Combat, Health Bars and Names, Windows, Containers, Chat, Display, and Advanced. Each is one column that scrolls, and the window opens at the same size on all of them
 * ***Removed:*** Settings the shard has no use for: guild and alliance chat, item counters, the old skills window and buff bar, large container windows, separate scales for single windows, and technical settings such as mouse threading. `HiddenOptions.cs` keeps them, and their saved values no longer apply
