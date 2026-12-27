@@ -56,6 +56,7 @@ internal static class GumpHelpers
     {
         ScriptRecorder.Instance.RecordWaitForGump(gumpID);
         ScriptingInfoGump.AddOrUpdateInfo("Last Gump Opened", $"0x{gumpID:X}");
+        GameActions.NoteServerGump(gumpID);
 
         if (string.IsNullOrEmpty(layout))
             return null;

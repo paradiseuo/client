@@ -1,6 +1,5 @@
 #nullable enable
 
-using ClassicUO.Assets;
 using ClassicUO.Input;
 using ClassicUO.Renderer;
 using Microsoft.Xna.Framework;
@@ -8,7 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace ClassicUO.Game.UI.Controls;
 
-/// <summary>A paperdoll button drawn from the client's own images instead of the UO files' art.</summary>
+/// <summary>A button on the player's own paperdoll. <see cref="PaperdollButtonArt"/> makes its images.</summary>
 public class PaperdollButton : Control
 {
     /// <summary>Width of every button image, in unscaled pixels.</summary>
@@ -19,14 +18,12 @@ public class PaperdollButton : Control
 
     private readonly int _buttonId;
     private bool _isPressed;
-    private Texture2D? _normal;
-    private Texture2D? _over;
-    private Texture2D? _pressed;
+    private PaperdollButtonArt.Images _images;
 
     /// <summary>Creates a button that reports its clicks to the gump's <c>OnButtonClick</c>.</summary>
     /// <param name="buttonId">The ID the gump receives when the button is clicked.</param>
-    /// <param name="image">The word in the image's file name, such as <c>story</c>.</param>
-    public PaperdollButton(int buttonId, string image)
+    /// <param name="word">The word on the button, such as <c>story</c>.</param>
+    public PaperdollButton(int buttonId, string word)
     {
         _buttonId = buttonId;
         Width = WIDTH;
@@ -34,25 +31,20 @@ public class PaperdollButton : Control
         AcceptMouseInput = true;
         CanMove = false;
         WantUpdateSize = false;
-        SetImage(image);
+        _images = PaperdollButtonArt.Get(word);
     }
 
     /// <inheritdoc/>
     public override ClickPriority Priority => ClickPriority.High;
 
     /// <summary>Switches to another button's images, keeping the button's size and place.</summary>
-    /// <param name="image">The word in the image's file name, such as <c>war</c>.</param>
-    public void SetImage(string image)
-    {
-        _normal = Load(image, "normal");
-        _over = Load(image, "over");
-        _pressed = Load(image, "pressed");
-    }
+    /// <param name="word">The word on the button, such as <c>war</c>.</param>
+    public void SetImage(string word) => _images = PaperdollButtonArt.Get(word);
 
     /// <inheritdoc/>
     public override bool Draw(UltimaBatcher2D batcher, int x, int y)
     {
-        Texture2D? texture = !MouseIsOver ? _normal : _isPressed ? _pressed : _over;
+        Texture2D? texture = !MouseIsOver ? _images.Normal : _isPressed ? _images.Pressed : _images.Over;
 
         if (IsDisposed || texture == null)
             return false;
@@ -86,12 +78,5 @@ public class PaperdollButton : Control
         // Without this, a second quick click would count as double-clicking the paperdoll.
         Mouse.LastLeftButtonClickTime = 0;
         Mouse.CancelDoubleClick = true;
-    }
-
-    private static Texture2D Load(string image, string state)
-    {
-        ExternalImageLoader.Instance.TryGetEmbeddedTexture($"paperdoll-{image}-{state}.png", out Texture2D texture);
-
-        return texture;
     }
 }

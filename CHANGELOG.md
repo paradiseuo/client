@@ -3,12 +3,19 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***New:*** Clan, a button on a player's own paperdoll, opens the window about their clan
+* ***Change:*** The paperdoll's buttons use the art in the player's UO files. Guild, Peace, and War are the original buttons, and the rest are lettered onto a blank one made from the originals
+* ***Change:*** In the menu bar, clicking a button whose window is open closes it. Dragging any part of the bar moves it, its buttons sit farther apart, and Log Out is now Quit
+* ***Change:*** Fitting the whole map in the window happens only in fullscreen. In a window, the world map's lowest zoom is level 0, an eighth of a pixel to a tile, and Britannia always wraps
+* ***New:*** Dragging with the left button pans the world map in fullscreen, as the right button does
+* ***Fix:*** The skills window opens tall enough for every group. Its contents were laid out for its old height
+* ***Fix:*** The question asked before quitting fits inside its frame, and says "Quit Paradise?"
 * ***Change:*** Options has nine pages: General, Controls, Combat, Health Bars and Names, Windows, Containers, Chat, Display, and Advanced. Each is one column that scrolls, and the window opens at the same size on all of them
 * ***Removed:*** Settings the shard has no use for: guild and alliance chat, item counters, the old skills window and buff bar, large container windows, separate scales for single windows, and technical settings such as mouse threading. `HiddenOptions.cs` keeps them, and their saved values no longer apply
 * ***Change:*** The world map zooms in six steps: the overview, then levels 1, 2, 4, 5, and 6
 * ***Change:*** The buttons on a player's own paperdoll are Story, Titles, Fame, Karma, Guild, Party, and Peace/War, with new art. The scrolls are gone from it, and stay on everyone else's
 * ***Change:*** A story can hold 10,000 letters. It saves while it's written, and its window grows by up to five lines to fit
-* ***Change:*** The menu bar is Paperdoll, Status, Inventory, Skills, Journal, Quests, Map, Tools, Info, Options, and Log Out, with each button only as wide as its label
+* ***Change:*** The menu bar is Paperdoll, Status, Inventory, Skills, Journal, Quests, Map, Tools, Info, Options, and Quit, with each button only as wide as its label
 * ***Change:*** Tools holds Macros, Automation, Loot Helper, New Action Bar, Object Lookup, and Restore Windows, which brings back windows that are off screen. Info holds Commands, Wiki, Patch Notes, Help, Nameplates, Buffs, FPS, and Ping
 * ***Change:*** The skills window opens just tall enough to show every group without a scroll bar
 * ***Change:*** The world map's corner handle is back. It resizes the window, always 16:9, and never below 320 by 180

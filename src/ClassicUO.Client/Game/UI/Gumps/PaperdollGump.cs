@@ -147,6 +147,7 @@ namespace ClassicUO.Game.UI.Gumps
                 AddButton(Buttons.Fame, "fame", 2);
                 AddButton(Buttons.Karma, "karma", 3);
                 AddButton(Buttons.Guild, "guild", 4);
+                AddButton(Buttons.Clan, "clan", 5);
                 AddButton(Buttons.Party, "party", 6);
 
                 _isWarMode = World.Mobiles.Get(LocalSerial)?.InWarMode ?? false;
@@ -241,7 +242,7 @@ namespace ClassicUO.Game.UI.Gumps
 
         /// <summary>Adds one of the buttons down the right side of the player's own paperdoll.</summary>
         /// <param name="button">What the button does.</param>
-        /// <param name="image">The word in the button's image names.</param>
+        /// <param name="image">The word on the button, in lowercase.</param>
         /// <param name="row">Its place in the column, from 0 at the top to 7.</param>
         /// <returns>The new button.</returns>
         private PaperdollButton AddButton(Buttons button, string image, int row)
@@ -715,6 +716,11 @@ namespace ClassicUO.Game.UI.Gumps
 
                     break;
 
+                case Buttons.Clan:
+                    GameActions.OpenClanWindow();
+
+                    break;
+
                 case Buttons.PeaceWarToggle:
                     GameActions.ToggleWarMode(World.Player);
 
@@ -768,6 +774,7 @@ namespace ClassicUO.Game.UI.Gumps
             Fame,
             Karma,
             Guild,
+            Clan,
             Party,
             PeaceWarToggle,
             Status

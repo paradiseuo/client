@@ -42,14 +42,17 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly Label _skillsLabelSum;
         private readonly NiceButton _resetGroups;
 
-        /// <summary>How much of the scroll's height, in unscaled pixels, isn't the list of groups.</summary>
-        private const int HEIGHT_AROUND_LIST = 156;
+        /// <summary>Room left below the last group when the scroll is fitted, in unscaled pixels.</summary>
+        private const int ROOM_BELOW_LIST = 4;
 
         /// <summary>Updates the list's height has to hold still for before the scroll is fitted to it.</summary>
         private const int SETTLED_UPDATES = 3;
 
         private int _settledUpdates;
         private int _lastListHeight;
+
+        /// <summary>The gump's height when its parts were last put in place.</summary>
+        private int _placedHeight;
 
         private static int last_x = 100, last_y = 100;
 
@@ -336,6 +339,7 @@ namespace ClassicUO.Game.UI.Gumps
         protected void RepositionElements()
         {
             WantUpdateSize = true;
+            _placedHeight = Height;
 
             _bottomLine.Y = Height - S(98);
             _bottomComment.Y = Height - S(85);
@@ -359,6 +363,10 @@ namespace ClassicUO.Game.UI.Gumps
                 RepositionElements();
             }
 
+            // The gump learns its new height an update after the scroll changes size, so its parts have to move again.
+            if (Height != _placedHeight)
+                RepositionElements();
+
             FitToGroups();
         }
 
@@ -378,10 +386,10 @@ namespace ClassicUO.Game.UI.Gumps
             if (_settledUpdates < SETTLED_UPDATES)
                 return;
 
-            int needed = (int)Math.Ceiling(listHeight / GumpScale) + HEIGHT_AROUND_LIST;
+            int hidden = (int)Math.Ceiling((listHeight - _area.Height) / GumpScale) + ROOM_BELOW_LIST;
 
-            if (needed > _scrollArea.SpecialHeight)
-                _scrollArea.Resize(needed);
+            if (hidden > 0)
+                _scrollArea.Resize(_scrollArea.SpecialHeight + hidden);
         }
 
         public override void Dispose()

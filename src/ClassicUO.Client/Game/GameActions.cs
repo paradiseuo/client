@@ -1130,7 +1130,45 @@ internal static class GameActions
 
     internal static void RequestHelp() => Socket.Send_HelpRequest();
 
-    internal static void RequestQuestMenu(World world) => Socket.Send_QuestMenuRequest(world);
+    /// <summary>Milliseconds the server has to answer a quest request with its window.</summary>
+    private const uint QUEST_REPLY_TIME = 3000;
+
+    private static uint _questRequestTime;
+    private static uint _questMenuId;
+
+    internal static void RequestQuestMenu(World world)
+    {
+        _questRequestTime = Time.Ticks;
+        Socket.Send_QuestMenuRequest(world);
+    }
+
+    /// <summary>
+    /// Notes a window the server opened. The server draws the quest window, and the client only knows which one it is
+    /// because it arrives right after being asked for.
+    /// </summary>
+    /// <param name="gumpId">The server's ID for that kind of window.</param>
+    internal static void NoteServerGump(uint gumpId)
+    {
+        if (_questRequestTime == 0)
+            return;
+
+        if (Time.Ticks - _questRequestTime <= QUEST_REPLY_TIME)
+            _questMenuId = gumpId;
+
+        _questRequestTime = 0;
+    }
+
+    /// <summary>Closes the quest window if it's open, or asks the server for it.</summary>
+    /// <param name="world">The world the player is in.</param>
+    internal static void ToggleQuestMenu(World world)
+    {
+        Gump questMenu = _questMenuId == 0 ? null : UIManager.GetGumpServer(_questMenuId);
+
+        if (questMenu == null)
+            RequestQuestMenu(world);
+        else
+            questMenu.CloseWithRightClick();
+    }
 
     /// <summary>Opens the menu that chooses the player's titles.</summary>
     internal static void OpenTitlesMenu() => Say("[Titles");
@@ -1140,6 +1178,9 @@ internal static class GameActions
 
     /// <summary>Opens the player's Karma and the log of how it has changed.</summary>
     internal static void OpenKarmaLog() => Say("[Karma");
+
+    /// <summary>Opens the window about the player's clan.</summary>
+    internal static void OpenClanWindow() => Say("[Clan");
 
     /// <summary>Opens the party window in the middle of the screen, or brings it to the front.</summary>
     /// <param name="world">The world the party belongs to.</param>

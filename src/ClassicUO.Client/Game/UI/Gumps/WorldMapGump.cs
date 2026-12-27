@@ -107,10 +107,12 @@ public class WorldMapGump : ResizableGump
     private bool _flipMap = true;
     private bool _followPlayer = true;
     private List<string> _hiddenMarkerFiles;
-    private bool _rightButtonHeld;
+
+    /// <summary>The button that can be panning the map: right, or in fullscreen, left as well.</summary>
+    private MouseButtonType _panButton = MouseButtonType.None;
     private bool _isPanning;
 
-    /// <summary>Whether a right-drag in fullscreen left the map away from the player. It goes back once windowed.</summary>
+    /// <summary>Whether panning in fullscreen left the map away from the player. It goes back once windowed.</summary>
     private bool _staysPanned;
     private bool _mapMarkersLoaded;
     private List<string> _hiddenZoneFiles;
@@ -234,7 +236,7 @@ public class WorldMapGump : ResizableGump
     public override GumpType GumpType => GumpType.WorldMap;
 
     /// <summary>Screen pixels per tile.</summary>
-    public float Zoom => ZoomStep == 0 ? OverviewZoom : _zooms[ZoomLevel];
+    public float Zoom => ShowsOverview ? OverviewZoom : _zooms[ZoomLevel];
 
     /// <summary>
     /// Whether the map stays centered on the player. When off, the map can be dragged around freely.
@@ -901,7 +903,13 @@ public class WorldMapGump : ResizableGump
     /// <summary>The page spot in the middle of the window. The overview stays put unless its page wraps.</summary>
     private Point ViewCenter => ShowsWholePage ? new Point(ShownPage.Width / 2, ShownPage.Height / 2) : _center;
 
-    private bool ShowsWholePage => ZoomStep == 0 && !ShownPage.Wraps;
+    /// <summary>
+    /// Whether the zoom fits the page to the window, which only fullscreen does. Windowed, the lowest step is a zoom
+    /// like any other.
+    /// </summary>
+    private bool ShowsOverview => _isFullscreen && ZoomStep == 0;
+
+    private bool ShowsWholePage => ShowsOverview && !ShownPage.Wraps;
 
     /// <summary>The zoom that fits the whole page in the window.</summary>
     private float OverviewZoom
@@ -919,8 +927,8 @@ public class WorldMapGump : ResizableGump
         }
     }
 
-    /// <summary>The overview is skipped when the page already fits at the next step.</summary>
-    private int LowestZoomStep => OverviewZoom >= _zooms[_zoomSteps[0]] ? 1 : 0;
+    /// <summary>Fullscreen skips the overview when the page already fits at the next step.</summary>
+    private int LowestZoomStep => _isFullscreen && OverviewZoom >= _zooms[_zoomSteps[0]] ? 1 : 0;
 
     private int ZoomStep => Math.Max(_zoomStep, LowestZoomStep);
 
@@ -4467,22 +4475,22 @@ public class WorldMapGump : ResizableGump
 
     public override void OnMouseUp(int x, int y, MouseButtonType button)
     {
+        if (button == _panButton)
+        {
+            bool wasPanning = _isPanning;
+            StopPanning();
+
+            // Letting go after moving the map isn't a click.
+            if (wasPanning)
+                return;
+        }
+
         bool allowTarget = _allowPositionalTarget
                            && World.TargetManager.IsTargeting
                            && World.TargetManager.TargetingState is CursorTarget.Position or CursorTarget.Internal;
         if (allowTarget && button == MouseButtonType.Left)
         {
             HandlePositionTarget();
-        }
-
-        if (button == MouseButtonType.Right)
-        {
-            bool wasPanning = _isPanning;
-            StopPanning();
-
-            // A right-drag moves the map, so letting go of one doesn't open the menu.
-            if (wasPanning)
-                return;
         }
 
         if (button == MouseButtonType.Right && !Keyboard.Alt && !Keyboard.Shift && !Keyboard.Ctrl)
@@ -4552,8 +4560,8 @@ public class WorldMapGump : ResizableGump
                 return;
             }
 
-            if (button == MouseButtonType.Right)
-                _rightButtonHeld = true;
+            if (button == MouseButtonType.Right || _isFullscreen && button == MouseButtonType.Left)
+                _panButton = button;
 
             if (button == MouseButtonType.Middle)
                 FollowPlayer = !FollowPlayer;
@@ -4729,22 +4737,24 @@ public class WorldMapGump : ResizableGump
     }
 
     /// <summary>
-    /// Moves the map with the mouse while the right button is held. It's checked every update rather than on mouse
+    /// Moves the map with the mouse while a button that pans it is held. It's checked every update rather than on mouse
     /// events, so the drag keeps going when the mouse leaves the window.
     /// </summary>
     private void UpdatePanning()
     {
-        if (!_rightButtonHeld)
+        if (_panButton == MouseButtonType.None)
             return;
 
-        if (!Mouse.RButtonPressed)
+        bool isLeft = _panButton == MouseButtonType.Left;
+
+        if (!(isLeft ? Mouse.LButtonPressed : Mouse.RButtonPressed))
         {
             StopPanning();
 
             return;
         }
 
-        Point drag = Mouse.RDragOffset;
+        Point drag = isLeft ? Mouse.LDragOffset : Mouse.RDragOffset;
 
         if (!_isPanning)
         {
@@ -4765,11 +4775,11 @@ public class WorldMapGump : ResizableGump
     }
 
     /// <summary>
-    /// Ends a right-drag. The next draw goes back to the player if the map is following them, except in fullscreen.
+    /// Ends a pan. The next draw goes back to the player if the map is following them, except in fullscreen.
     /// </summary>
     private void StopPanning()
     {
-        _rightButtonHeld = false;
+        _panButton = MouseButtonType.None;
 
         if (!_isPanning)
             return;
@@ -4828,11 +4838,16 @@ public class WorldMapGump : ResizableGump
 
     private void ToggleFullscreen()
     {
+        StopPanning();
+
         if (!_isFullscreen)
         {
             // Remember the current windowed bounds so we can restore them later.
             _preFullscreenBounds = new Rectangle(X, Y, Width, Height);
             _isFullscreen = true;
+
+            // Left-dragging pans in fullscreen, so it can't also move the window.
+            CanMove = false;
             ResizeButton.IsVisible = false;
 
             X = 0;
@@ -4843,6 +4858,7 @@ public class WorldMapGump : ResizableGump
         {
             _isFullscreen = false;
             _staysPanned = false;
+            CanMove = true;
             ResizeButton.IsVisible = true;
 
             X = _preFullscreenBounds.X;
