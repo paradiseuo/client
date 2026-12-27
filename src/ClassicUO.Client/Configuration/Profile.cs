@@ -141,8 +141,8 @@ namespace ClassicUO.Configuration
         public bool ScaleSpeechDelay { get; set => SetProperty(ref field, value); } = true;
         public bool SaveJournalToFile { get; set => SetProperty(ref field, value); } = false;
         public bool ForceUnicodeJournal { get; set => SetProperty(ref field, value); }
-        public bool IgnoreAllianceMessages { get; set => SetProperty(ref field, value); }
-        public bool IgnoreGuildMessages { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool IgnoreAllianceMessages { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool IgnoreGuildMessages { get; set => SetProperty(ref field, value); }
 
         // hues
         public ushort SpeechHue { get; set => SetProperty(ref field, value); } = 0x02B2;
@@ -150,8 +150,8 @@ namespace ClassicUO.Configuration
         public ushort EmoteHue { get; set => SetProperty(ref field, value); } = 0x0021;
         public ushort YellHue { get; set => SetProperty(ref field, value); } = 0x0021;
         public ushort PartyMessageHue { get; set => SetProperty(ref field, value); } = 0x0044;
-        public ushort GuildMessageHue { get; set => SetProperty(ref field, value); } = 0x0044;
-        public ushort AllyMessageHue { get; set => SetProperty(ref field, value); } = 0x0057;
+        [JsonIgnore] public ushort GuildMessageHue { get; set => SetProperty(ref field, value); } = 0x0044;
+        [JsonIgnore] public ushort AllyMessageHue { get; set => SetProperty(ref field, value); } = 0x0057;
         public ushort ChatMessageHue { get; set => SetProperty(ref field, value); } = 0x0256;
         public ushort InnocentHue { get; set => SetProperty(ref field, value); } = 0x005A;
         public ushort PartyAuraHue { get; set => SetProperty(ref field, value); } = 0x0044;
@@ -195,11 +195,11 @@ namespace ClassicUO.Configuration
         public int MobileHPType { get; set => SetProperty(ref field, value); }     // 0 = %, 1 = line, 2 = both
         public int MobileHPShowWhen { get; set => SetProperty(ref field, value); } // 0 = Always, 1 - <100%
         public bool DrawRoofs { get; set => SetProperty(ref field, value); } = true;
-        public int MobileDepthSliceStep { get; set => SetProperty(ref field, value); } = 1;
+        [JsonIgnore] public int MobileDepthSliceStep { get; set => SetProperty(ref field, value); } = 1;
         public bool ShowMobileHealthbar { get; set => SetProperty(ref field, value); } // Draws a small healthbar directly under each mobile
         public bool ShowMobileNameOverhead { get; set => SetProperty(ref field, value); } // Always draws the mobile's name/title above their head
         public bool TreeToStumps { get; set => SetProperty(ref field, value); }
-        public bool EnableCaveBorder { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool EnableCaveBorder { get; set => SetProperty(ref field, value); }
         public bool HideVegetation { get; set => SetProperty(ref field, value); }
         public bool DisableGargoyleFlyingAnimation { get; set => SetProperty(ref field, value); }
         public int FieldsType { get; set => SetProperty(ref field, value); } // 0 = normal, 1 = static, 2 = tile
@@ -319,7 +319,7 @@ namespace ClassicUO.Configuration
         // Experimental
         [Obsolete("Remove after 10/12/26")]
         public bool CastSpellsByOneClick { get; set => SetProperty(ref field, value); }
-        public bool BuffBarTime { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool BuffBarTime { get; set => SetProperty(ref field, value); }
         public bool FastSpellsAssign { get; set => SetProperty(ref field, value); }
         public bool AutoOpenDoors { get; set => SetProperty(ref field, value); } = true;
         public bool BlockDoorMovement { get; set => SetProperty(ref field, value); } = true;
@@ -361,7 +361,7 @@ namespace ClassicUO.Configuration
         public bool ShowInfoBar { get; set => SetProperty(ref field, value); }
         public int InfoBarHighlightType { get; set => SetProperty(ref field, value); } // 0 = text colour changes, 1 = underline
 
-        public bool CounterBarEnabled { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool CounterBarEnabled { get; set => SetProperty(ref field, value); }
         public bool CounterBarHighlightOnUse { get; set => SetProperty(ref field, value); }
         public bool CounterBarHighlightOnAmount { get; set => SetProperty(ref field, value); }
         public bool CounterBarDisplayAbbreviatedAmount { get; set => SetProperty(ref field, value); }
@@ -393,7 +393,7 @@ namespace ClassicUO.Configuration
 
         public bool HideChatGradient { get; set => SetProperty(ref field, value); } = false;
 
-        public bool StandardSkillsGump { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool StandardSkillsGump { get; set => SetProperty(ref field, value); } = true;
 
         public bool ShowNewMobileNameIncoming { get; set => SetProperty(ref field, value); } = true;
         public bool ShowNewCorpseNameIncoming { get; set => SetProperty(ref field, value); } = true;
@@ -419,7 +419,7 @@ namespace ClassicUO.Configuration
 
         public bool DoubleClickToLootInsideContainers { get; set => SetProperty(ref field, value); } = true;
 
-        public bool UseLargeContainerGumps { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool UseLargeContainerGumps { get; set => SetProperty(ref field, value); }
 
         public bool RelativeDragAndDropItems { get; set => SetProperty(ref field, value); } = true;
 
@@ -449,8 +449,8 @@ namespace ClassicUO.Configuration
         public bool WorldMapTopMost { get; set => SetProperty(ref field, value); }
         public bool WorldMapFreeView { get; set => SetProperty(ref field, value); }
         public bool WorldMapShowParty { get; set => SetProperty(ref field, value); } = true;
-        /// <summary>The world map's zoom step: 0 for the overview, 1 for the region view, 2 for the town view, and 3 for the close-up.</summary>
-        public int WorldMapZoomStep { get; set => SetProperty(ref field, value); } = 2;
+        /// <summary>The world map's zoom step: 0 for the overview, then one for each closer view.</summary>
+        public int WorldMapZoomStep { get; set => SetProperty(ref field, value); } = 3;
         /// <summary>Whether the world map shows one map at a time, such as Britannia or a dungeon, instead of the full map.</summary>
         public bool WorldMapShowPages { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapShowCoordinates { get; set => SetProperty(ref field, value); } = true;
@@ -482,7 +482,7 @@ namespace ClassicUO.Configuration
         public int AutoFollowDistance { get; set => SetProperty(ref field, value); } = 2;
         public bool DisableAutoFollowAlt { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))] public Point ResizeJournalSize { get; set => SetProperty(ref field, value); } = new(410, 350);
-        [JsonConverter(typeof(NullablePoint2Converter))] public Point? OptionsWindowsSize { get; set => SetProperty(ref field, value); }
+        [JsonConverter(typeof(NullablePoint2Converter))] public Point? OptionsWindowSize { get; set => SetProperty(ref field, value); }
         public SearchInlineMode OptionsSearchInlineMode { get; set => SetProperty(ref field, value); } = SearchInlineMode.Balanced;
         public bool OptionsSearchShowAttribution { get; set => SetProperty(ref field, value); }
         public bool FollowingMode { get; set => SetProperty(ref field, value); } = false;
@@ -498,7 +498,7 @@ namespace ClassicUO.Configuration
         public int NamePlateFixedWidth { get; set => SetProperty(ref field, Math.Clamp(value, 60, 300)); } = 120;
         public bool NamePlateUseFixedHealthBarWidth { get; set => SetProperty(ref field, value); }
         public int NamePlateHealthBarFixedWidth { get; set => SetProperty(ref field, Math.Clamp(value, 60, 300)); } = 120;
-        public bool NamePlateShowWordOfDeathIcon { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool NamePlateShowWordOfDeathIcon { get; set => SetProperty(ref field, value); }
         public int NamePlateHeight { get; set => SetProperty(ref field, Math.Clamp(value, 0, 80)); }
         public bool NamePlateSplitHealthBar { get; set => SetProperty(ref field, value); }
         public bool NamePlateUseNotorietyText { get; set => SetProperty(ref field, value); }
@@ -593,7 +593,7 @@ namespace ClassicUO.Configuration
         #endregion
 
         #region IMPROVED BUFF BAR
-        public bool UseImprovedBuffBar { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool UseImprovedBuffBar { get; set => SetProperty(ref field, value); } = true;
         public ushort ImprovedBuffBarHue { get; set => SetProperty(ref field, value); } = 905;
         #endregion
 
@@ -794,7 +794,7 @@ namespace ClassicUO.Configuration
         public bool CloseHealthBarIfAnchored { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))]
         public Point SkillProgressBarPosition { get; set => SetProperty(ref field, value); } = Point.Zero;
-        public bool ForceResyncOnHang { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool ForceResyncOnHang { get; set => SetProperty(ref field, value); } = false;
         public bool UseOneHPBarForLastAttack { get; set => SetProperty(ref field, value); } = true;
         public bool StackHealthBarsForLastAttack { get; set => SetProperty(ref field, value); } = false;
         public bool AnchorHealthBarsForLastAttack { get; set => SetProperty(ref field, value); } = false;
@@ -826,7 +826,7 @@ namespace ClassicUO.Configuration
 
         [JsonConverter(typeof(Point2Converter))]
         public Point PlayerOffset { get; set => SetProperty(ref field, value); } = new Point(0, 0);
-        public double PaperdollScale { get; set => SetProperty(ref field, value); } = 1f;
+        [JsonIgnore] public double PaperdollScale { get; set => SetProperty(ref field, value); } = 1f;
         public bool BuyAgentSubContainers { get; set => SetProperty(ref field, value); } = true;
         public bool DisableTargetingGridContainers { get; set => SetProperty(ref field, value); }
         public bool ControllerEnabled { get; set => SetProperty(ref field, value); } = true;
@@ -843,7 +843,7 @@ namespace ClassicUO.Configuration
         public bool ForceHouseTransparency { get; set => SetProperty(ref field, value); }
         public ulong HideHudGumpFlags { get; set => SetProperty(ref field, value); }
         public bool DisableGrayEnemies { get; set => SetProperty(ref field, value); }
-        public bool EnablePostProcessingEffects { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool EnablePostProcessingEffects { get; set => SetProperty(ref field, value); }
         public ushort PostProcessingType { get; set => SetProperty(ref field, value); }
         /// <summary>
         ///     Persistently disable hotkey usage.
@@ -851,7 +851,7 @@ namespace ClassicUO.Configuration
         /// </summary>
         public bool PersistentDisableHotkeys { get; set => SetProperty(ref field, value); }
         public bool DisableDismountInWarMode { get; set => SetProperty(ref field, value); } = true;
-        public bool EnableASyncMapLoading { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool EnableASyncMapLoading { get; set => SetProperty(ref field, value); } = true;
         public bool UseGridLayoutContainerGumps { get; set => SetProperty(ref field, value); } = true;
         public int GridLootType { get; set => SetProperty(ref field, value); } // 0 = none, 1 = only grid, 2 = both
         public bool ModernPaperdollAnchorEnabled { get; set => SetProperty(ref field, value); }
@@ -870,15 +870,15 @@ namespace ClassicUO.Configuration
         public bool BuyAgentEnabled { get; set => SetProperty(ref field, value); }
         public int BuyAgentMaxUniques { get; set => SetProperty(ref field, value); } = 50;
         public int BuyAgentMaxItems { get; set => SetProperty(ref field, value); } = 0;
-        public uint SOSGumpID { get; set => SetProperty(ref field, value); } = 1915258020;
-        public double StatusGumpScale { get; set => SetProperty(ref field, value); } = 1f;
-        public double SkillsGumpScale { get; set => SetProperty(ref field, value); } = 1f;
-        public double ContextMenuScale { get; set => SetProperty(ref field, value); } = 1f;
-        public double TradeGumpScale { get; set => SetProperty(ref field, value); } = 1f;
-        public double ServerGumpScale { get; set => SetProperty(ref field, value); } = 1f;
+        [JsonIgnore] public uint SOSGumpID { get; set => SetProperty(ref field, value); } = 1915258020;
+        [JsonIgnore] public double StatusGumpScale { get; set => SetProperty(ref field, value); } = 1f;
+        [JsonIgnore] public double SkillsGumpScale { get; set => SetProperty(ref field, value); } = 1f;
+        [JsonIgnore] public double ContextMenuScale { get; set => SetProperty(ref field, value); } = 1f;
+        [JsonIgnore] public double TradeGumpScale { get; set => SetProperty(ref field, value); } = 1f;
+        [JsonIgnore] public double ServerGumpScale { get; set => SetProperty(ref field, value); } = 1f;
         [JsonConverter(typeof(Point2Converter))] public Point ScriptManagerWindowPosition { get; set; } = Point.Zero;
         [JsonConverter(typeof(Point2Converter))] public Point ScriptManagerWindowSize { get; set; } = Point.Zero;
-        public bool CandleFlickerLights { get; set; } = true;
+        [JsonIgnore] public bool CandleFlickerLights { get; set; } = true;
         public bool LightningFlash { get; set; } = true;
         public string LastLoaded { get; set; }
         public bool TreeToStumpsWithinRadius { get; set; }

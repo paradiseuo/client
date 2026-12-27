@@ -60,13 +60,13 @@ public class WorldMapGump : ResizableGump
     private static readonly float[] _zooms = new float[11] { 0.125f, 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 4f, 6f, 8f, 10f };
 
     /// <summary>
-    /// The entries of <see cref="_zooms"/> that the wheel steps through after the overview: the region view, the town
-    /// view, and the close-up. Add an entry to add a step.
+    /// The entries of <see cref="_zooms"/> that the wheel steps through after the overview. Add an entry to add
+    /// a step.
     /// </summary>
-    private static readonly int[] _zoomSteps = { 2, 4, 7 };
+    private static readonly int[] _zoomSteps = { 1, 2, 4, 5, 6 };
 
-    /// <summary>The step the map starts at, and goes back to from another map's overview: the town view.</summary>
-    private const int DEFAULT_ZOOM_STEP = 2;
+    /// <summary>The step the map starts at, and goes back to from another map's overview: level 4, where shops appear.</summary>
+    private const int DEFAULT_ZOOM_STEP = 3;
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;

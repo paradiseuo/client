@@ -10,7 +10,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class CountersTab
 {
     /// <summary>Returns the option fragment for counter-bar enable/disable and display configuration</summary>
-    internal static IOptionSource GetContent()
+    internal static OptionFragment GetContent()
     {
         Profile profile = ProfileManager.CurrentProfile;
 

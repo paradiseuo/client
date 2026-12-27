@@ -7,7 +7,8 @@ using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.ScreenDecorations.Manager;
 using ClassicUO.Game.UI.Controls;
-using ClassicUO.Game.UI.MyraWindows.Options.Tabs;
+using ClassicUO.Game.UI.Controls.ResizableComponents;
+using ClassicUO.Game.UI.MyraWindows.Options.Pages;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 using ClassicUO.Game.UI.MyraWindows.Widgets.Search;
 using ClassicUO.Utility;
@@ -41,6 +42,9 @@ public class OptionsWindow : MyraControl
 
     private const int MAX_HEIGHT = 1050;
     private const int MAX_WIDTH = 1200;
+
+    /// <summary>The size the window opens at on every page, until it's resized by hand. Longer pages scroll.</summary>
+    private static readonly Point _defaultSize = new(820, 620);
 
     private const int SEARCH_DEBOUNCE_MS = 500;
 
@@ -131,16 +135,17 @@ public class OptionsWindow : MyraControl
 
     #region Widgets
 
-    private readonly WrapPanel _optionsPanel = new()
+    private readonly VerticalStackPanel _optionsPanel = new()
     {
-        UniformSizing = false,
-        Orientation = Orientation.Vertical,
-        HorizontalSpacing = MyraStyle.STANDARD_SPACING,
-        VerticalSpacing = MyraStyle.STANDARD_SPACING,
+        Spacing = MyraStyle.STANDARD_SPACING,
         Padding = new Thickness(3, 0, 0, 10)
     };
 
-    private readonly WrapPanel _optionsStack = new() { UniformSizing = false, Orientation = Orientation.Vertical };
+    /// <summary>Scrolls a page up and down. Its width follows the window's, so rows wrap instead of running off the side.</summary>
+    private readonly ScrollViewer _pageScroller = new() { ShowHorizontalScrollBar = false };
+
+    /// <summary>Holds either the page or the search results.</summary>
+    private readonly Panel _optionsStack = new();
 
     private readonly SearchResultTree _resultTree = new();
 
@@ -178,10 +183,11 @@ public class OptionsWindow : MyraControl
                 w.Dispose();
         });
 
+        // The rail and the search box stay in place while a page scrolls, so the window itself never scrolls.
+        _rootWindow.Props.Resize.ScrollerMode = ScrollViewerMode.None;
+
         SetupOptions();
         Build();
-
-        CenterInViewPort();
 
         _rootWindow.Props.Resize.MinHeight = MIN_HEIGHT;
         _rootWindow.Props.Resize.MinWidth = MIN_WIDTH;
@@ -199,9 +205,14 @@ public class OptionsWindow : MyraControl
         // explicit getter/setter which use conditional logic to make sure we don't throw in the incredibly unlikely case
         // the profile is not ready.
         _rootWindow.Props.InitialSizeStore = new Accessor<Point?>(
-            () => ProfileManager.CurrentProfile?.OptionsWindowsSize,
-            (newValue) => ProfileManager.CurrentProfile?.OptionsWindowsSize = newValue
+            () => ProfileManager.CurrentProfile?.OptionsWindowSize,
+            (newValue) => ProfileManager.CurrentProfile?.OptionsWindowSize = newValue
             );
+
+        _rootWindow.Props.DefaultSize = _defaultSize;
+
+        ForceSizeUpdate();
+        CenterInViewPort();
 
         _rootWindow.SizeChanged += (_, _) =>
         {
@@ -322,19 +333,16 @@ public class OptionsWindow : MyraControl
     {
         // The second metadata argument is the category's synonym set. A category label is already
         // matched as a breadcrumb segment, so these only have to cover the words that are not in
-        // it - "graphics" for Video, "audio" for Sound - which no individual setting can carry.
-        AddOptionSource(
-            TazLang.Get("mog_gameplaytab_gameplaylabel"),
-            GameplayTab.GetContent(),
-            CategorySynonyms("optsearch_cat_gameplay")
-        );
-
-        AddOptionSource(TazLang.Get("mog_kw_interface"), InterfaceTab.GetContent(), CategorySynonyms("optsearch_cat_interface"));
-        AddOptionSource(TazLang.Get("mog_labelchatandtext"), ChatTab.GetContent(), CategorySynonyms("optsearch_cat_chat"));
-        AddOptionSource(TazLang.Get("mog_videotab_label"), VideoTab.GetContent(), CategorySynonyms("optsearch_cat_video"));
-        AddOptionSource(TazLang.Get("mog_soundtab_label"), SoundsTab.GetContent(), CategorySynonyms("optsearch_cat_sound"));
-        AddOptionSource(TazLang.Get("mog_misctab_label"), MiscTab.GetContent(), CategorySynonyms("optsearch_cat_misc"));
-        AddOptionSource(TazLang.Get("mog_kw_profile"), ProfileTab.GetContent(), CategorySynonyms("optsearch_cat_profile"));
+        // it - "graphics" for Display, "audio" for General - which no individual setting can carry.
+        AddOptionSource(TazLang.Get("options_page_general", "General"), GeneralPage.GetContent(), CategorySynonyms("optsearch_cat_sound"));
+        AddOptionSource(TazLang.Get("options_page_controls", "Controls"), ControlsPage.GetContent());
+        AddOptionSource(TazLang.Get("options_page_combat", "Combat"), CombatPage.GetContent());
+        AddOptionSource(TazLang.Get("options_page_healthbars", "Health Bars and Names"), HealthBarsPage.GetContent());
+        AddOptionSource(TazLang.Get("options_page_windows", "Windows"), WindowsPage.GetContent(), CategorySynonyms("optsearch_cat_interface"));
+        AddOptionSource(TazLang.Get("options_page_containers", "Containers"), ContainersPage.GetContent());
+        AddOptionSource(TazLang.Get("options_page_chat", "Chat"), ChatPage.GetContent(), CategorySynonyms("optsearch_cat_chat"));
+        AddOptionSource(TazLang.Get("options_page_display", "Display"), DisplayPage.GetContent(), CategorySynonyms("optsearch_cat_video"));
+        AddOptionSource(TazLang.Get("options_page_advanced", "Advanced"), AdvancedPage.GetContent(), CategorySynonyms("optsearch_cat_misc"));
     }
 
     /// <summary>
@@ -400,9 +408,6 @@ public class OptionsWindow : MyraControl
 
     private void Build()
     {
-        _mainArea.MinWidth = 400;
-        _mainArea.MinHeight = 400;
-
         _mainArea.AddColumn(Proportion.Auto);
         _mainArea.AddColumn(Proportion.Fill);
         _mainArea.AddRow(Proportion.Auto);
@@ -418,7 +423,8 @@ public class OptionsWindow : MyraControl
         _categoryScroller = categoryPanel.WrapInScroll(MAX_HEIGHT);
         _mainArea.AddWidget(_categoryScroller, 1, 0);
 
-        _optionsStack.Widgets.Add(_optionsPanel);
+        _pageScroller.Content = _optionsPanel;
+        _optionsStack.Widgets.Add(_pageScroller);
         _mainArea.AddWidget(_optionsStack, 1, 1);
 
         _resultTree.NavigationRequested += (_, path) =>
@@ -779,10 +785,10 @@ public class OptionsWindow : MyraControl
     {
         bool alreadyBuilt = _builtCategory == category && _optionsPanel.Widgets.Count > 0;
 
-        if (!ReferenceEquals(FirstStackChild(), _optionsPanel))
+        if (!ReferenceEquals(FirstStackChild(), _pageScroller))
         {
             _optionsStack.Widgets.Clear();
-            _optionsStack.Widgets.Add(_optionsPanel);
+            _optionsStack.Widgets.Add(_pageScroller);
         }
 
         if (!alreadyBuilt)
@@ -799,6 +805,7 @@ public class OptionsWindow : MyraControl
             }
 
             _builtCategory = category;
+            _pageScroller.ScrollPosition = Point.Zero;
         }
 
         // Both assignments run on either path: results clear the rail selection without touching what
@@ -1075,11 +1082,7 @@ public class OptionsWindow : MyraControl
     /// <summary>
     ///     Width a result row really has.
     ///     <para>
-    ///         Derived from the window's own bounds, not from <see cref="_optionsStack" />: the window
-    ///         wraps its content in a scroll viewer that shows a horizontal bar, which hands the content
-    ///         an unbounded width to measure against. The stack therefore grows to fit whatever it
-    ///         holds, so reading its width would report how wide the rows already are and the demotion
-    ///         guard could never fire - the window would just scroll sideways instead.
+    ///         Derived from the window's own bounds, since presentation is decided before the stack is laid out.
     ///     </para>
     /// </summary>
     private int ResultsWidth()
@@ -1087,7 +1090,7 @@ public class OptionsWindow : MyraControl
         int window = _rootWindow.ActualBounds.Width;
 
         if (window <= 0)
-            window = ProfileManager.CurrentProfile?.OptionsWindowsSize?.X ?? MIN_WIDTH;
+            window = ProfileManager.CurrentProfile?.OptionsWindowSize?.X ?? MIN_WIDTH;
 
         int rail = _categoryScroller?.ActualBounds.Width ?? 0;
 

@@ -42,6 +42,15 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly Label _skillsLabelSum;
         private readonly NiceButton _resetGroups;
 
+        /// <summary>How much of the scroll's height, in unscaled pixels, isn't the list of groups.</summary>
+        private const int HEIGHT_AROUND_LIST = 156;
+
+        /// <summary>Updates the list's height has to hold still for before the scroll is fitted to it.</summary>
+        private const int SETTLED_UPDATES = 3;
+
+        private int _settledUpdates;
+        private int _lastListHeight;
+
         private static int last_x = 100, last_y = 100;
 
         public StandardSkillsGump(World world) : base(world, 0, 0)
@@ -349,6 +358,30 @@ namespace ClassicUO.Game.UI.Gumps
                 _container.ForceSizeUpdate(false);
                 RepositionElements();
             }
+
+            FitToGroups();
+        }
+
+        /// <summary>
+        /// Once, when the gump opens, makes the scroll just tall enough to show every closed group without a scroll
+        /// bar. A taller height from a saved layout is kept.
+        /// </summary>
+        private void FitToGroups()
+        {
+            if (_settledUpdates >= SETTLED_UPDATES || IsMinimized || IsDisposed)
+                return;
+
+            int listHeight = _container.Height;
+            _settledUpdates = listHeight > 1 && listHeight == _lastListHeight ? _settledUpdates + 1 : 0;
+            _lastListHeight = listHeight;
+
+            if (_settledUpdates < SETTLED_UPDATES)
+                return;
+
+            int needed = (int)Math.Ceiling(listHeight / GumpScale) + HEIGHT_AROUND_LIST;
+
+            if (needed > _scrollArea.SpecialHeight)
+                _scrollArea.Resize(needed);
         }
 
         public override void Dispose()

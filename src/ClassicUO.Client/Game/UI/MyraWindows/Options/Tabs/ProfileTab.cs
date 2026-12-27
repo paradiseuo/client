@@ -11,7 +11,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class ProfileTab
 {
     /// <summary>Returns the option fragment with profile-override buttons and transfer helpers</summary>
-    internal static IOptionSource GetContent() => GetSection();
+    internal static OptionFragment GetContent() => GetSection();
 
     private static OptionFragment GetSection()
     {

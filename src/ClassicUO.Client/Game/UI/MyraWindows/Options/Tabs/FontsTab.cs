@@ -13,7 +13,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class FontsTab
 {
     /// <summary>Returns the option fragment for font selectors and wiki link</summary>
-    internal static IOptionSource GetContent()
+    internal static OptionFragment GetContent()
     {
         Profile profile = ProfileManager.CurrentProfile;
 

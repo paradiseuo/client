@@ -1132,6 +1132,33 @@ internal static class GameActions
 
     internal static void RequestQuestMenu(World world) => Socket.Send_QuestMenuRequest(world);
 
+    /// <summary>Opens the menu that chooses the player's titles.</summary>
+    internal static void OpenTitlesMenu() => Say("[Titles");
+
+    /// <summary>Opens the player's Fame and the log of how it has changed.</summary>
+    internal static void OpenFameLog() => Say("[Fame");
+
+    /// <summary>Opens the player's Karma and the log of how it has changed.</summary>
+    internal static void OpenKarmaLog() => Say("[Karma");
+
+    /// <summary>Opens the party window in the middle of the screen, or brings it to the front.</summary>
+    /// <param name="world">The world the party belongs to.</param>
+    internal static void OpenPartyGump(World world)
+    {
+        PartyGump party = UIManager.GetGump<PartyGump>();
+
+        if (party == null)
+        {
+            int x = ScaleHelper.LogicalWindowWidth / 2 - 272;
+            int y = ScaleHelper.LogicalWindowHeight / 2 - 240;
+            UIManager.Add(new PartyGump(world, x, y, world.Party.CanLoot));
+        }
+        else
+        {
+            party.BringOnTop();
+        }
+    }
+
     internal static void RequestProfile(uint serial) => Socket.Send_ProfileRequest(serial);
 
     internal static void ChangeSkillLockStatus(ushort skillindex, byte lockstate) => Socket.Send_SkillStatusChangeRequest(skillindex, lockstate);

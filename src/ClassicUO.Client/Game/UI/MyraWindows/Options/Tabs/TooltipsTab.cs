@@ -9,7 +9,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class TooltipsTab
 {
     /// <summary>Returns the option group for tooltip enable/disable, delay, background, font, and override rules</summary>
-    internal static IOptionSource GetContent()
+    internal static OptionFragment GetContent()
     {
         Profile profile = ProfileManager.CurrentProfile;
 

@@ -11,7 +11,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class HealthBarsTab
 {
     /// <summary>Returns the option fragment for health-bar appearance and drag-lock configuration</summary>
-    internal static IOptionSource GetContent() => OptionsUi.Vertical(
+    internal static OptionFragment GetContent() => OptionsUi.Vertical(
             GetMainSection(),
             GetHealthBars(),
             GetLastAttackSection(),

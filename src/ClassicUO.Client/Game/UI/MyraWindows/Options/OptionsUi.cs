@@ -29,6 +29,25 @@ internal static class OptionsUi
         );
 
     /// <summary>
+    /// Creates a whole page: its sections in a single column, however tall, for the window to scroll.
+    /// </summary>
+    /// <param name="sections">The page's sections, from the top</param>
+    /// <returns>The page</returns>
+    public static OptionFragment Page(params OptionContent[] sections) =>
+        new(
+            () =>
+            {
+                var column = new VerticalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
+
+                foreach (OptionContent section in sections)
+                    column.Widgets.Add(section.Render());
+
+                return column;
+            },
+            sections
+        );
+
+    /// <summary>
     /// Creates an <see cref="OptionFragment"/> whose children are arranged horizontally
     /// </summary>
     /// <param name="children">The option slots to include</param>

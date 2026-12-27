@@ -44,6 +44,12 @@ public class ResizableWindowProps : MyraCommonProps
     public Accessor<Point?>? InitialSizeStore { get; set => SetField(ref field, value); }
 
     /// <summary>
+    ///     Gets or sets the size the window opens at, and returns to when its size is reset, while
+    ///     <see cref="InitialSizeStore" /> holds none. Without one, the window sizes itself to its content.
+    /// </summary>
+    public Point? DefaultSize { get; set => SetField(ref field, value); }
+
+    /// <summary>
     ///     Initializes a new instance of the <see cref="ResizableWindowProps" /> class.
     /// </summary>
     public ResizableWindowProps()
