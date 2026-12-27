@@ -142,9 +142,7 @@ internal static class ContainersPage
                 TazLang.Get("mog_tazuo_griddisabletargeting"),
                 new Accessor<bool>(() => profile.DisableTargetingGridContainers),
                 search: new SearchMetadata(TazLang.Get("mog_tazuo_griddisabletargeting"), Keywords: [TazLang.Get("mog_kw_targeting"), TazLang.Get("mog_kw_disable")])
-            ),
-            GetGridContainerBandsSection(),
-            GetGridContainerStylingSection()
+            )
         );
     }
 
