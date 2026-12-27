@@ -471,6 +471,8 @@ namespace ClassicUO.Configuration
         public bool WorldMapShowMarkers { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapShowMarkersNames { get; set => SetProperty(ref field, value); } = false;
         public bool WorldMapShowMarkerIcons { get; set => SetProperty(ref field, value); } = true;
+        /// <summary>Whether the world map outlines the places the town guards protect.</summary>
+        public bool WorldMapShowGuardZones { get; set => SetProperty(ref field, value); } = true;
         public bool WorldMapShowMultis { get; set => SetProperty(ref field, value); } = true;
         public string WorldMapHiddenMarkerFiles { get; set => SetProperty(ref field, value); } = string.Empty;
         /// <summary>World map markers hidden one at a time, as opposed to whole marker files.</summary>

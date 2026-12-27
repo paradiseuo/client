@@ -99,6 +99,7 @@ public class WorldMapGump : ResizableGump
     private bool _rightClickedMap;
 
     private WorldMapPages _pages = new WorldMapPages();
+    private GuardZones _guardZones = new GuardZones();
     private WorldMapPage _page;
     private WorldMapPage _fullMapPage;
     private bool _showPages = true;
@@ -146,6 +147,7 @@ public class WorldMapGump : ResizableGump
     private bool _showGroupBar = true;
     private bool _showGroupName;
     private bool _showMarkerIcons = true;
+    private bool _showGuardZones = true;
     private bool _showMarkerNames = true;
     private bool _showMarkers = true;
     private bool _showCorpse = true;
@@ -320,6 +322,7 @@ public class WorldMapGump : ResizableGump
         _showMultis = ProfileManager.CurrentProfile.WorldMapShowMultis;
         _showMarkerNames = ProfileManager.CurrentProfile.WorldMapShowMarkersNames;
         _showMarkerIcons = ProfileManager.CurrentProfile.WorldMapShowMarkerIcons;
+        _showGuardZones = ProfileManager.CurrentProfile.WorldMapShowGuardZones;
 
 
         _hiddenMarkerFiles = string.IsNullOrEmpty(ProfileManager.CurrentProfile.WorldMapHiddenMarkerFiles) ? new List<string>() : ProfileManager.CurrentProfile.WorldMapHiddenMarkerFiles.Split(',').ToList();
@@ -366,6 +369,7 @@ public class WorldMapGump : ResizableGump
         ProfileManager.CurrentProfile.WorldMapShowMultis = _showMultis;
         ProfileManager.CurrentProfile.WorldMapShowMarkersNames = _showMarkerNames;
         ProfileManager.CurrentProfile.WorldMapShowMarkerIcons = _showMarkerIcons;
+        ProfileManager.CurrentProfile.WorldMapShowGuardZones = _showGuardZones;
 
         ProfileManager.CurrentProfile.WorldMapHiddenMarkerFiles = string.Join(",", _hiddenMarkerFiles);
         ProfileManager.CurrentProfile.WorldMapHiddenZoneFiles = string.Join(",", _hiddenZoneFiles);
@@ -433,6 +437,14 @@ public class WorldMapGump : ResizableGump
         );
 
         _options["show_pages"] = new ContextMenuItemEntry(TazLang.Get("map_one_at_a_time", "One map at a time"), ToggleShowPages, true, _showPages);
+
+        _options["show_guard_zones"] = new ContextMenuItemEntry
+        (
+            TazLang.Get("map_show_guard_zones", "Show guard zones"),
+            () => { _showGuardZones = !_showGuardZones; SaveSettings(); },
+            true,
+            _showGuardZones
+        );
 
         _options["show_party_members"] = new ContextMenuItemEntry
         (
@@ -751,6 +763,7 @@ public class WorldMapGump : ResizableGump
         menu.Add(_options["show_party_name"]);
         menu.Add(_options["show_party_healthbar"]);
         menu.Add(BuildSeparator());
+        menu.Add(_options["show_guard_zones"]);
         menu.Add(_options["show_mobiles"]);
         menu.Add(_options["show_multis"]);
         menu.Add(_options["show_resurrection_waypoints"]);
@@ -951,6 +964,7 @@ public class WorldMapGump : ResizableGump
     private void LoadPages()
     {
         _pages = WorldMapPages.Load(BundledMarkers.FolderPath);
+        _guardZones = GuardZones.Load(BundledMarkers.FolderPath);
         _page = null;
     }
 
@@ -3105,6 +3119,9 @@ public class WorldMapGump : ResizableGump
             DrawZone(batcher, zone, gX, gY, halfWidth, halfHeight, Zoom);
         }
 
+        if (_showGuardZones && _map.Index == GuardZones.MAP_INDEX)
+            DrawGuardZones(batcher, new Rectangle(gX, gY, halfWidth * 2, halfHeight * 2));
+
         if (_showMultis)
         {
             foreach (House house in World.HouseManager.Houses)
@@ -3997,6 +4014,69 @@ public class WorldMapGump : ResizableGump
             ////Handle drawing a label here
 
             batcher.DrawLine(texture, start, end, hueVector, 1, 0f);
+        }
+    }
+
+    /// <summary>Draws a dashed white line around every place the town guards protect.</summary>
+    /// <param name="batcher">The batcher to draw with.</param>
+    /// <param name="view">The part of the screen the map covers.</param>
+    private void DrawGuardZones(UltimaBatcher2D batcher, Rectangle view)
+    {
+        const float DASH_LENGTH = 5f;
+        const float DASH_SPACING = 9f;
+
+        Vector3 hue = ShaderHueTranslator.GetHueVector(0);
+        Texture2D texture = SolidColorTextureCache.GetTexture(Color.White);
+        var middle = new Vector2(view.Center.X, view.Center.Y);
+        float angle = _flipMap ? Microsoft.Xna.Framework.MathHelper.ToRadians(45) : 0f;
+        var east = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+        var south = new Vector2(-east.Y, east.X);
+
+        foreach (GuardZones.Edge edge in _guardZones.Edges)
+        {
+            if (!TryGetOffset(edge.Inside.X, edge.Inside.Y, out int offsetX, out int offsetY))
+                continue;
+
+            // Offsets are between the middles of tiles, and the line runs along their edges, half a tile away.
+            float tilesEast = offsetX + edge.X - edge.Inside.X - 0.5f;
+            float tilesSouth = offsetY + edge.Y - edge.Inside.Y - 0.5f;
+            Vector2 start = middle + (east * tilesEast + south * tilesSouth) * Zoom;
+            Vector2 direction = edge.Width > 0 ? east : south;
+            float length = Math.Max(edge.Width, edge.Height) * Zoom;
+
+            if (!TryFindVisiblePart(view, start, direction, length, out float from, out float to))
+                continue;
+
+            // Dashes are counted from the line's own start, so they don't crawl along it as the map moves.
+            for (float dash = MathF.Floor(from / DASH_SPACING) * DASH_SPACING; dash < to; dash += DASH_SPACING)
+            {
+                float end = Math.Min(dash + DASH_LENGTH, length);
+                batcher.DrawLine(texture, start + direction * dash, start + direction * end, hue, 1, 0f);
+            }
+        }
+    }
+
+    /// <summary>Finds the stretch of a line that crosses a rectangle, as distances from the line's start.</summary>
+    /// <returns>False when the line misses the rectangle.</returns>
+    private static bool TryFindVisiblePart(Rectangle view, Vector2 start, Vector2 direction, float length, out float from, out float to)
+    {
+        from = 0f;
+        to = length;
+
+        return Narrow(start.X, direction.X, view.Left, view.Right, ref from, ref to)
+            && Narrow(start.Y, direction.Y, view.Top, view.Bottom, ref from, ref to);
+
+        static bool Narrow(float position, float step, float low, float high, ref float from, ref float to)
+        {
+            if (Math.Abs(step) < 0.0001f)
+                return position >= low && position <= high;
+
+            float first = (low - position) / step;
+            float second = (high - position) / step;
+            from = Math.Max(from, Math.Min(first, second));
+            to = Math.Min(to, Math.Max(first, second));
+
+            return from < to;
         }
     }
 
