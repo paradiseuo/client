@@ -3,6 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** The buttons on a player's own paperdoll are Story, Titles, Fame, Karma, Guild, Party, and Peace/War, with new art. The scrolls are gone from it, and stay on everyone else's
+* ***Change:*** A story can hold 10,000 letters. It saves while it's written, and its window grows by up to five lines to fit
 * ***Change:*** The menu bar is Paperdoll, Status, Inventory, Skills, Journal, Quests, Map, Tools, Info, Options, and Log Out, with each button only as wide as its label
 * ***Change:*** Tools holds Macros, Automation, Loot Helper, New Action Bar, Object Lookup, and Restore Windows, which brings back windows that are off screen. Info holds Commands, Wiki, Patch Notes, Help, Nameplates, Buffs, FPS, and Ping
 * ***Change:*** The skills window opens just tall enough to show every group without a scroll bar

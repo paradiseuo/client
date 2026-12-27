@@ -15,13 +15,32 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly GumpPic _gumpPic;
         private readonly HitBox _hitBox;
         private bool _isMinimized;
-        private readonly string _originalText;
+        private readonly ExpandableScroll _scroll;
+        private readonly bool _canEdit;
+
+        /// <summary>The story as the server last had it.</summary>
+        private string _savedText;
+        private long _nextSave;
+
+        /// <summary>The scroll's height when it was last fitted to the text, so dragging it by hand ends the fitting.</summary>
+        private int _fittedHeight;
+
+        private int _lastCaretY;
+
+        private const int SCROLL_HEIGHT = 300;
+
+        /// <summary>How many lines a long story may add to the scroll before it scrolls instead.</summary>
+        private const int MAX_EXTRA_LINES = 5;
+
+        /// <summary>Milliseconds between saves while a story is being written.</summary>
+        private const int SAVE_INTERVAL = 15_000;
         private readonly ScrollArea _scrollArea;
-        private readonly StbTextBox _textBox;
+        private readonly StoryTextBox _textBox;
 
         public ProfileGump(World world, uint serial, string header, string footer, string body, bool canEdit) : base(world, serial, 0)
         {
-            Height = 300 + _diffY;
+            _canEdit = canEdit;
+            Height = SCROLL_HEIGHT + _diffY;
             CanMove = true;
             AcceptKeyboardInput = true;
             CanCloseWithRightClick = true;
@@ -29,7 +48,8 @@ namespace ClassicUO.Game.UI.Gumps
             Add(_gumpPic = new GumpPic(143, 0, 0x82D, 0));
             _gumpPic.MouseDoubleClick += _picBase_MouseDoubleClick;
 
-            Add(new ExpandableScroll(0, _diffY, Height - _diffY, 0x0820));
+            Add(_scroll = new ExpandableScroll(0, _diffY, SCROLL_HEIGHT, 0x0820));
+            _fittedHeight = SCROLL_HEIGHT;
 
             _scrollArea = new ScrollArea
             (
@@ -75,18 +95,17 @@ namespace ClassicUO.Game.UI.Gumps
 
             offsetY += 44;
 
-            _textBox = new StbTextBox(1, -1, 220)
+            _textBox = new StoryTextBox(1, 220)
             {
-                Width = 220,
                 X = 4,
                 Y = offsetY,
-                IsEditable = canEdit,
-                Multiline = true
+                IsEditable = canEdit
             };
 
-            _originalText = body;
             _textBox.TextChanged += _textBox_TextChanged;
-            _textBox.SetText(body);
+            _textBox.SetStory(body);
+            _savedText = _textBox.Text;
+            _nextSave = Time.Ticks + SAVE_INTERVAL;
             _scrollArea.Add(_textBox);
 
 
@@ -128,6 +147,8 @@ namespace ClassicUO.Game.UI.Gumps
             Add(_scrollArea);
             _scrollArea.Add(_databox);
 
+            _lastCaretY = _textBox.CaretY;
+
             Add(_hitBox = new HitBox(143, 0, 23, 24));
             _hitBox.MouseUp += _hitBox_MouseUp;
         }
@@ -166,11 +187,28 @@ namespace ClassicUO.Game.UI.Gumps
 
         public override void Update()
         {
+            FitToText();
+
+            if (Time.Ticks >= _nextSave)
+                SaveStory();
+
             _scrollArea.Height = Height - (96 + _diffY);
             _databox.Y = _textBox.Bounds.Bottom + 3;
             _databox.WantUpdateSize = true;
             WantUpdateSize = true;
             base.Update();
+            FollowCaret();
+        }
+
+        /// <summary>Scrolls to the typing cursor whenever it moves to another line.</summary>
+        private void FollowCaret()
+        {
+            if (!_canEdit || IsMinimized || _textBox.CaretY == _lastCaretY)
+                return;
+
+            _lastCaretY = _textBox.CaretY;
+            int top = _textBox.Y + _lastCaretY;
+            _scrollArea.ScrollIntoView(top, top + LineHeight);
         }
 
         private void _textBox_TextChanged(object sender, EventArgs e) => _textBox.Height = Math.Max
@@ -207,12 +245,47 @@ namespace ClassicUO.Game.UI.Gumps
             // necessary to avoid closing
         }
 
+        /// <summary>Sends the story to the server if it has changed since the last time.</summary>
+        private void SaveStory()
+        {
+            _nextSave = Time.Ticks + SAVE_INTERVAL;
+
+            if (!_canEdit || _savedText == _textBox.Text)
+                return;
+
+            if (World.Player == null || World.Player.IsDestroyed || !AsyncNetClient.Socket.IsConnected)
+                return;
+
+            _savedText = _textBox.Text;
+            AsyncNetClient.Socket.Send_ProfileUpdate(LocalSerial, _savedText);
+        }
+
+        private static int LineHeight =>
+            Client.Game.UO.FileManager.Fonts.GetHeightUnicode(1, "A", 220, TEXT_ALIGN_TYPE.TS_LEFT, 0x0);
+
+        /// <summary>
+        /// Makes the scroll taller for a story that doesn't fit, by at most <see cref="MAX_EXTRA_LINES"/> lines.
+        /// </summary>
+        private void FitToText()
+        {
+            if (IsMinimized || _scroll.SpecialHeight != _fittedHeight)
+                return;
+
+            int room = SCROLL_HEIGHT - 96;
+            int needed = _textBox.Bounds.Bottom + 3 + _databox.Height;
+            int height = SCROLL_HEIGHT + Math.Clamp(needed - room, 0, LineHeight * MAX_EXTRA_LINES);
+
+            if (height == _fittedHeight)
+                return;
+
+            _scroll.Resize(height);
+            _fittedHeight = _scroll.SpecialHeight;
+        }
+
         public override void Dispose()
         {
-            if (_originalText != _textBox.Text && World.Player != null && !World.Player.IsDestroyed && AsyncNetClient.Socket.IsConnected)
-            {
-                AsyncNetClient.Socket.Send_ProfileUpdate(LocalSerial, _textBox.Text);
-            }
+            if (!IsDisposed)
+                SaveStory();
 
             base.Dispose();
         }

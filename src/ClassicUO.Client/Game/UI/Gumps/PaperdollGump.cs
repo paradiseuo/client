@@ -20,15 +20,14 @@ namespace ClassicUO.Game.UI.Gumps
 {
     public class PaperDollGump : ScalableTextContainerGump
     {
-        private static readonly ushort[] PeaceModeBtnGumps = { 0x07e5, 0x07e6, 0x07e7 };
-        private static readonly ushort[] WarModeBtnGumps = { 0x07e8, 0x07e9, 0x07ea };
+        private const string PEACE_IMAGE = "peace";
+        private const string WAR_IMAGE = "war";
         private GumpPic _combatBook,
             _racialAbilitiesBook;
         private HitBox _hitBox;
         private bool _isWarMode, _isMinimized;
 
         private PaperDollInteractable _paperDollInteractable;
-        private GumpPic _partyManifestPic;
 
         private GumpPic _picBase;
         private GumpPic _profilePic;
@@ -44,7 +43,7 @@ namespace ClassicUO.Game.UI.Gumps
         private const int TITLE_AREA_HEIGHT = 50;
         private static readonly byte[] _titleFallbackFonts = { 3, 6, 9 };
         private GumpPic _virtueMenuPic;
-        private Button _warModeBtn;
+        private PaperdollButton _warModeBtn;
 
         public PaperDollGump(World world) : base(world, 0, 0)
         {
@@ -110,10 +109,6 @@ namespace ClassicUO.Game.UI.Gumps
                     _virtueMenuPic.MouseDoubleClick -= VirtueMenu_MouseDoubleClickEvent;
                 }
 
-                if (_partyManifestPic != null)
-                {
-                    _partyManifestPic.MouseDoubleClick -= PartyManifest_MouseDoubleClickEvent;
-                }
                 if (ProfileManager.CurrentProfile != null)
                     ProfileManager.CurrentProfile.PaperdollPosition = Location;
             }
@@ -147,132 +142,15 @@ namespace ClassicUO.Game.UI.Gumps
                 Add(_picBase = new GumpPic(0, 0, Settings.Graphic_Background_Player, Settings.Hue_Background_Player));
                 _picBase.MouseDoubleClick += _picBase_MouseDoubleClick;
 
-                //HELP BUTTON
-                Add(
-                    new Button((int)Buttons.Help, Settings.Graphic_Button_Help_Normal, Settings.Graphic_Button_Help_Pressed, Settings.Graphic_Button_Help_Hover)
-                    {
-                        X = Settings.Position_X_Help,
-                        Y = Settings.Position_Y_Help,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
+                AddButton(Buttons.Story, "story", 0);
+                AddButton(Buttons.Titles, "titles", 1);
+                AddButton(Buttons.Fame, "fame", 2);
+                AddButton(Buttons.Karma, "karma", 3);
+                AddButton(Buttons.Guild, "guild", 4);
+                AddButton(Buttons.Party, "party", 6);
 
-                //OPTIONS BUTTON
-                Add(
-                    new Button((int)Buttons.Options, Settings.Graphic_Button_Options_Normal, Settings.Graphic_Button_Options_Pressed, Settings.Graphic_Button_Options_Hover)
-                    {
-                        X = Settings.Position_X_Options,
-                        Y = Settings.Position_Y_Options,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
-
-                // LOG OUT BUTTON
-                Add(
-                    new Button((int)Buttons.LogOut, Settings.Graphic_Button_Logout_Normal, Settings.Graphic_Button_Logout_Pressed, Settings.Graphic_Button_Logout_Hover)
-                    {
-                        X = Settings.Position_X_Logout,
-                        Y = Settings.Position_Y_Logout,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
-
-                if (Client.Game.UO.Version < ClientVersion.CV_500A)
-                {
-                    // JOURNAL BUTTON
-                    Add(
-                        new Button((int)Buttons.Journal, Settings.Graphic_Button_Journal_Normal, Settings.Graphic_Button_Journal_Pressed, Settings.Graphic_Button_Journal_Hover)
-                        {
-                            X = Settings.Position_X_Journal,
-                            Y = Settings.Position_Y_Journal,
-                            ButtonAction = ButtonAction.Activate
-                        }
-                    );
-                }
-                else
-                {
-                    // QUESTS BUTTON
-                    Add(
-                        new Button((int)Buttons.Quests, Settings.Graphic_Button_Quest_Normal, Settings.Graphic_Button_Quest_Pressed, Settings.Graphic_Button_Quest_Hover)
-                        {
-                            X = Settings.Position_X_Quest,
-                            Y = Settings.Position_Y_Quest,
-                            ButtonAction = ButtonAction.Activate
-                        }
-                    );
-                }
-
-                // SKILLS BUTTON
-                Add(
-                    new Button((int)Buttons.Skills, Settings.Graphic_Button_Skills_Normal, Settings.Graphic_Button_Skills_Pressed, Settings.Graphic_Button_Skills_Hover)
-                    {
-                        X = Settings.Position_X_Skills,
-                        Y = Settings.Position_Y_Skills,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
-
-                // GUILD BUTTON
-                Add(
-                    new Button((int)Buttons.Guild, Settings.Graphic_Button_Guild_Normal, Settings.Graphic_Button_Guild_Pressed, Settings.Graphic_Button_Guild_Hover)
-                    {
-                        X = Settings.Position_X_Guild,
-                        Y = Settings.Position_Y_Guild,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
-
-                // TOGGLE PEACE/WAR BUTTON
-                Mobile mobile = World.Mobiles.Get(LocalSerial);
-
-                _isWarMode = mobile?.InWarMode ?? false;
-
-                if (_isWarMode)
-                {
-                    Add(
-                        _warModeBtn = new Button(
-                            (int)Buttons.PeaceWarToggle,
-                            Settings.Graphic_Button_Warmode_Normal,
-                            Settings.Graphic_Button_Warmode_Pressed,
-                            Settings.Graphic_Button_Warmode_Hover
-                        )
-                        {
-                            X = Settings.Position_X_WarMode,
-                            Y = Settings.Position_Y_Warmode,
-                            ButtonAction = ButtonAction.Activate
-                        }
-                    );
-                }
-                else
-                {
-                    Add(
-                        _warModeBtn = new Button(
-                            (int)Buttons.PeaceWarToggle,
-                            Settings.Graphic_Button_Peacemode_Normal,
-                            Settings.Graphic_Button_Peacemode_Pressed,
-                            Settings.Graphic_Button_Peacemode_Hover
-                        )
-                        {
-                            X = Settings.Position_X_WarMode,
-                            Y = Settings.Position_Y_Warmode,
-                            ButtonAction = ButtonAction.Activate
-                        }
-                    );
-                }
-
-                int profileX = Settings.Position_X_Profile;
-
-                if (showRacialAbilitiesBook)
-                {
-                    profileX += Settings.Racial_Abilities_Width;
-                }
-
-                Add(_profilePic = new GumpPic(profileX, Settings.Position_Y_Profile, Settings.Graphic_Button_Profile, 0));
-                profileX += _profilePic.Width;
-                _profilePic.MouseDoubleClick += Profile_MouseDoubleClickEvent;
-
-                Add(_partyManifestPic = new GumpPic(profileX - 4, Settings.Position_Y_Profile, Settings.Graphic_Button_Party, 0));
-                _partyManifestPic.MouseDoubleClick += PartyManifest_MouseDoubleClickEvent;
+                _isWarMode = World.Mobiles.Get(LocalSerial)?.InWarMode ?? false;
+                _warModeBtn = AddButton(Buttons.PeaceWarToggle, _isWarMode ? WAR_IMAGE : PEACE_IMAGE, 7);
 
                 _hitBox = new HitBox(Settings.Position_X_MinimizeButton, Settings.Position_Y_MinimizeButton, Settings.Size_Width_MinimizeButton, Settings.Size_Height_MinimizeButton, alpha: 0f);
                 _hitBox.MouseUp += _hitBox_MouseUp;
@@ -284,17 +162,17 @@ namespace ClassicUO.Game.UI.Gumps
                 Add(_picBase = new GumpPic(0, 0, Settings.Graphic_Background_Other, Settings.Hue_Background_Other));
                 Add(_profilePic = new GumpPic(Settings.Position_X_Profile, Settings.Position_Y_Profile, Settings.Graphic_Button_Profile, 0));
                 _profilePic.MouseDoubleClick += Profile_MouseDoubleClickEvent;
-            }
 
-            // STATUS BUTTON
-            Add(
-                new Button((int)Buttons.Status, Settings.Graphic_Button_Status_Normal, Settings.Graphic_Button_Status_Pressed, Settings.Graphic_Button_Status_Hover)
-                {
-                    X = Settings.Position_X_Status,
-                    Y = Settings.Position_Y_Status,
-                    ButtonAction = ButtonAction.Activate
-                }
-            );
+                // STATUS BUTTON
+                Add(
+                    new Button((int)Buttons.Status, Settings.Graphic_Button_Status_Normal, Settings.Graphic_Button_Status_Pressed, Settings.Graphic_Button_Status_Hover)
+                    {
+                        X = Settings.Position_X_Status,
+                        Y = Settings.Position_Y_Status,
+                        ButtonAction = ButtonAction.Activate
+                    }
+                );
+            }
 
             // Virtue menu
             Add(_virtueMenuPic = new GumpPic(Settings.Position_X_Virtue, Settings.Position_Y_Virtue, Settings.Graphic_Button_Virtue, 0));
@@ -359,6 +237,24 @@ namespace ClassicUO.Game.UI.Gumps
             RequestUpdateContents();
 
             WantUpdateSize = true;
+        }
+
+        /// <summary>Adds one of the buttons down the right side of the player's own paperdoll.</summary>
+        /// <param name="button">What the button does.</param>
+        /// <param name="image">The word in the button's image names.</param>
+        /// <param name="row">Its place in the column, from 0 at the top to 7.</param>
+        /// <returns>The new button.</returns>
+        private PaperdollButton AddButton(Buttons button, string image, int row)
+        {
+            var added = new PaperdollButton((int)button, image)
+            {
+                X = Settings.Position_X_Buttons,
+                Y = Settings.Position_Y_Buttons + Settings.Size_Height_Buttons * row
+            };
+
+            Add(added);
+
+            return added;
         }
 
         /// <summary>
@@ -540,25 +436,6 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
-        private void PartyManifest_MouseDoubleClickEvent(object sender, MouseDoubleClickEventArgs args)
-        {
-            if (args.Button == MouseButtonType.Left)
-            {
-                PartyGump party = UIManager.GetGump<PartyGump>();
-
-                if (party == null)
-                {
-                    int x = ScaleHelper.LogicalWindowWidth / 2 - 272;
-                    int y = ScaleHelper.LogicalWindowHeight / 2 - 240;
-                    UIManager.Add(new PartyGump(World, x, y, World.Party.CanLoot));
-                }
-                else
-                {
-                    party.BringOnTop();
-                }
-            }
-        }
-
         public override void PreDraw()
         {
             if (IsDisposed)
@@ -581,12 +458,7 @@ namespace ClassicUO.Game.UI.Gumps
                 if (mobile != null && _isWarMode != mobile.InWarMode)
                 {
                     _isWarMode = mobile.InWarMode;
-                    ushort[] btngumps = _isWarMode ? WarModeBtnGumps : PeaceModeBtnGumps;
-                    _warModeBtn.ButtonGraphicNormal = btngumps[0];
-                    _warModeBtn.ButtonGraphicPressed = btngumps[1];
-                    _warModeBtn.ButtonGraphicOver = btngumps[2];
-                    // Rescale button size after graphics change (don't rescale position - it stays the same)
-                    _warModeBtn.ApplyScale(GumpScale, scalePosition: false, scaleSize: true, force: true);
+                    _warModeBtn.SetImage(_isWarMode ? WAR_IMAGE : PEACE_IMAGE);
                 }
 
                 if(ProfileManager.CurrentProfile != null)
@@ -813,33 +685,28 @@ namespace ClassicUO.Game.UI.Gumps
 
             switch ((Buttons)buttonID)
             {
-                case Buttons.Help:
-                    GameActions.RequestHelp();
+                case Buttons.Story:
+                    GameActions.RequestProfile(LocalSerial);
 
                     break;
 
-                case Buttons.Options:
-                    GameActions.OpenSettings(World);
+                case Buttons.Titles:
+                    GameActions.OpenTitlesMenu();
 
                     break;
 
-                case Buttons.LogOut:
-                    Client.Game.GetScene<GameScene>()?.RequestQuitGame();
+                case Buttons.Fame:
+                    GameActions.OpenFameLog();
 
                     break;
 
-                case Buttons.Journal:
-                    GameActions.OpenJournal(World);
+                case Buttons.Karma:
+                    GameActions.OpenKarmaLog();
 
                     break;
 
-                case Buttons.Quests:
-                    GameActions.RequestQuestMenu(World);
-
-                    break;
-
-                case Buttons.Skills:
-                    GameActions.OpenSkills(World);
+                case Buttons.Party:
+                    GameActions.OpenPartyGump(World);
 
                     break;
 
@@ -855,57 +722,39 @@ namespace ClassicUO.Game.UI.Gumps
 
                 case Buttons.Status:
 
-                    if (LocalSerial == World.Player)
+                    if (UIManager.GetGump<BaseHealthBarGump>(LocalSerial) != null)
                     {
-                        UIManager.GetGump<BaseHealthBarGump>(LocalSerial)?.Dispose();
+                        break;
+                    }
 
-                        var status = StatusGumpBase.GetStatusGump();
+                    if (ProfileManager.CurrentProfile.CustomBarsToggled)
+                    {
+                        var bounds = new Rectangle(
+                            0,
+                            0,
+                            HealthBarGumpCustom.HPB_WIDTH,
+                            HealthBarGumpCustom.HPB_HEIGHT_SINGLELINE
+                        );
 
-                        if (status == null)
-                        {
-                            UIManager.Add(StatusGumpBase.AddStatusGump(World,ProfileManager.CurrentProfile.StatusGumpPosition.X, ProfileManager.CurrentProfile.StatusGumpPosition.Y));
-                        }
-                        else
-                        {
-                            status.BringOnTop();
-                        }
+                        UIManager.Add(
+                            new HealthBarGumpCustom(World, LocalSerial)
+                            {
+                                X = Mouse.Position.X - (bounds.Width >> 1),
+                                Y = Mouse.Position.Y - 5
+                            }
+                        );
                     }
                     else
                     {
-                        if (UIManager.GetGump<BaseHealthBarGump>(LocalSerial) != null)
-                        {
-                            break;
-                        }
+                        ref readonly SpriteInfo gumpInfo = ref Client.Game.UO.Gumps.GetGump(0x0804);
 
-                        if (ProfileManager.CurrentProfile.CustomBarsToggled)
-                        {
-                            var bounds = new Rectangle(
-                                0,
-                                0,
-                                HealthBarGumpCustom.HPB_WIDTH,
-                                HealthBarGumpCustom.HPB_HEIGHT_SINGLELINE
-                            );
-
-                            UIManager.Add(
-                                new HealthBarGumpCustom(World, LocalSerial)
-                                {
-                                    X = Mouse.Position.X - (bounds.Width >> 1),
-                                    Y = Mouse.Position.Y - 5
-                                }
-                            );
-                        }
-                        else
-                        {
-                            ref readonly SpriteInfo gumpInfo = ref Client.Game.UO.Gumps.GetGump(0x0804);
-
-                            UIManager.Add(
-                                new HealthBarGump(World,LocalSerial)
-                                {
-                                    X = Mouse.Position.X - (gumpInfo.UV.Width >> 1),
-                                    Y = Mouse.Position.Y - 5
-                                }
-                            );
-                        }
+                        UIManager.Add(
+                            new HealthBarGump(World,LocalSerial)
+                            {
+                                X = Mouse.Position.X - (gumpInfo.UV.Width >> 1),
+                                Y = Mouse.Position.Y - 5
+                            }
+                        );
                     }
 
                     break;
@@ -914,13 +763,12 @@ namespace ClassicUO.Game.UI.Gumps
 
         private enum Buttons
         {
-            Help,
-            Options,
-            LogOut,
-            Journal,
-            Quests,
-            Skills,
+            Story,
+            Titles,
+            Fame,
+            Karma,
             Guild,
+            Party,
             PeaceWarToggle,
             Status
         }
@@ -1140,48 +988,11 @@ namespace ClassicUO.Game.UI.Gumps
             public static ushort Graphic_Background_Player { get; set; } = 0x07d0;
             public static ushort Graphic_Background_Other { get; set; } = 0x07d1;
 
-            public static ushort Graphic_Button_Help_Normal { get; set; } = 0x07ef;
-            public static ushort Graphic_Button_Help_Pressed { get; set; } = 0x07f0;
-            public static ushort Graphic_Button_Help_Hover { get; set; } = 0x07f1;
-
-            public static ushort Graphic_Button_Options_Normal { get; set; } = 2006;
-            public static ushort Graphic_Button_Options_Pressed { get; set; } = 2007;
-            public static ushort Graphic_Button_Options_Hover { get; set; } = 2008;
-
-            public static ushort Graphic_Button_Logout_Normal { get; set; } = 2009;
-            public static ushort Graphic_Button_Logout_Pressed { get; set; } = 2010;
-            public static ushort Graphic_Button_Logout_Hover { get; set; } = 2011;
-
-            public static ushort Graphic_Button_Journal_Normal { get; set; } = 2012;
-            public static ushort Graphic_Button_Journal_Pressed { get; set; } = 2013;
-            public static ushort Graphic_Button_Journal_Hover { get; set; } = 2014;
-
-            public static ushort Graphic_Button_Quest_Normal { get; set; } = 22453;
-            public static ushort Graphic_Button_Quest_Pressed { get; set; } = 22455;
-            public static ushort Graphic_Button_Quest_Hover { get; set; } = 22454;
-
-            public static ushort Graphic_Button_Skills_Normal { get; set; } = 2015;
-            public static ushort Graphic_Button_Skills_Pressed { get; set; } = 2016;
-            public static ushort Graphic_Button_Skills_Hover { get; set; } = 2017;
-
-            public static ushort Graphic_Button_Guild_Normal { get; set; } = 22450;
-            public static ushort Graphic_Button_Guild_Pressed { get; set; } = 22452;
-            public static ushort Graphic_Button_Guild_Hover { get; set; } = 22451;
-
-            public static ushort Graphic_Button_Warmode_Normal { get; set; } = 0x07e8;
-            public static ushort Graphic_Button_Warmode_Pressed { get; set; } = 0x07e9;
-            public static ushort Graphic_Button_Warmode_Hover { get; set; } = 0x07ea;
-
-            public static ushort Graphic_Button_Peacemode_Normal { get; set; } = 0x07e5;
-            public static ushort Graphic_Button_Peacemode_Pressed { get; set; } = 0x07e6;
-            public static ushort Graphic_Button_Peacemode_Hover { get; set; } = 0x07e7;
-
             public static ushort Graphic_Button_Status_Normal { get; set; } = 2027;
             public static ushort Graphic_Button_Status_Pressed { get; set; } = 2028;
             public static ushort Graphic_Button_Status_Hover { get; set; } = 2029;
 
             public static ushort Graphic_Button_Profile { get; set; } = 0x07D2;
-            public static ushort Graphic_Button_Party { get; set; } = 0x07D2;
 
             public static ushort Graphic_Button_Virtue { get; set; } = 0x0071;
 
@@ -1199,36 +1010,15 @@ namespace ClassicUO.Game.UI.Gumps
             public static ushort Hue_Title { get; set; } = 0x0386;
             public static int Size_Width_Hue { get; set; } = 185;
 
-            public static int Position_X_Help { get; set; } = 185;
-            public static int Position_Y_Help { get; set; } = 44;
-
-            public static int Position_X_Options { get; set; } = 185;
-            public static int Position_Y_Options { get; set; } = 44 + 27 * 1;
-
-            public static int Position_X_Logout { get; set; } = 185;
-            public static int Position_Y_Logout { get; set; } = 44 + 27 * 2;
-
-            public static int Position_X_Journal { get; set; } = 185;
-            public static int Position_Y_Journal { get; set; } = 44 + 27 * 3;
-
-            public static int Position_X_Quest { get; set; } = 185;
-            public static int Position_Y_Quest { get; set; } = 44 + 27 * 3;
-
-            public static int Position_X_Skills { get; set; } = 185;
-            public static int Position_Y_Skills { get; set; } = 44 + 27 * 4;
-
-            public static int Position_X_Guild { get; set; } = 185;
-            public static int Position_Y_Guild { get; set; } = 44 + 27 * 5;
-
-            public static int Position_X_WarMode { get; set; } = 185;
-            public static int Position_Y_Warmode { get; set; } = 44 + 27 * 6;
+            public static int Position_X_Buttons { get; set; } = 185;
+            public static int Position_Y_Buttons { get; set; } = 44;
+            public static int Size_Height_Buttons { get; set; } = 27;
 
             public static int Position_X_Status { get; set; } = 185;
             public static int Position_Y_Status { get; set; } = 44 + 27 * 7;
 
             public static int Position_X_Profile { get; set; } = 25;
             public static int Position_Y_Profile { get; set; } = 196;
-            public static int Racial_Abilities_Width { get; set; } = 14;
 
             public static int Position_X_RacialAbilities { get; set; } = 23;
             public static int Position_Y_RacialAbilities { get; set; } = 200;

@@ -11,11 +11,6 @@ namespace ClassicUO.Game.UI.Controls
     public class TitlesMenuHitBox : HitBox
     {
         /// <summary>
-        /// The server command that opens the titles menu.
-        /// </summary>
-        private const string TITLES_COMMAND = "[Titles";
-
-        /// <summary>
         /// Creates the area at a position within the paperdoll.
         /// </summary>
         /// <param name="x">Left edge.</param>
@@ -34,7 +29,7 @@ namespace ClassicUO.Game.UI.Controls
             if (button != MouseButtonType.Left)
                 return false;
 
-            GameActions.Say(TITLES_COMMAND);
+            GameActions.OpenTitlesMenu();
 
             return true;
         }

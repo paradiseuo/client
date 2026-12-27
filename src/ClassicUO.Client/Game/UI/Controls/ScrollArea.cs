@@ -116,6 +116,20 @@ namespace ClassicUO.Game.UI.Controls
             _scrollBar.X = Width - ScaleHelper.Scaled(gutter, _scrollBar.InternalScale);
         }
 
+        /// <summary>Scrolls just far enough to show a stretch of the content, if any of it is out of view.</summary>
+        /// <param name="top">Top of the stretch, measured from the top of the content.</param>
+        /// <param name="bottom">Bottom of the stretch, measured from the top of the content.</param>
+        public void ScrollIntoView(int top, int bottom)
+        {
+            CalculateScrollBarMaxValue();
+
+            if (bottom > _scrollBar.Value + Height)
+                _scrollBar.Value = bottom - Height;
+
+            if (top < _scrollBar.Value)
+                _scrollBar.Value = top;
+        }
+
         public void ResetScrollbarPosition() => _scrollBar?.ResetScrollPosition();
 
         public int ScrollBarWidth()
