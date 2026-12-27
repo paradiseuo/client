@@ -71,7 +71,7 @@ namespace ClassicUO.Game.Managers
         {
             var list = new HashSet<string>();
 
-            string ignoreXmlPath = Path.Combine(ProfileManager.ProfilePath, "ignore_list.xml");
+            string ignoreXmlPath = Path.Combine(SettingsFolders.Account, "ignore_list.xml");
 
             if (!File.Exists(ignoreXmlPath))
             {
@@ -113,7 +113,7 @@ namespace ClassicUO.Game.Managers
         /// </summary>
         public void SaveIgnoreList()
         {
-            string ignoreXmlPath = Path.Combine(ProfileManager.ProfilePath, "ignore_list.xml");
+            string ignoreXmlPath = Path.Combine(SettingsFolders.Account, "ignore_list.xml");
 
             using (var xml = new XmlTextWriter(ignoreXmlPath, Encoding.UTF8)
             {

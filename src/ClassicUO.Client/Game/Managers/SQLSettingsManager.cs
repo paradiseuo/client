@@ -29,7 +29,7 @@ namespace ClassicUO.Game.Managers
 
         public SQLSettingsManager()
         {
-            _dataDir = Path.Combine(CUOEnviroment.ExecutablePath, "Data");
+            _dataDir = SettingsFolders.Shared;
             _dataPath = Path.Combine(_dataDir, DB_FILE);
 
             _connectionString = new SqliteConnectionStringBuilder

@@ -3,9 +3,10 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using ClassicUO.Game;
 using ClassicUO.Game.Managers;
+using ClassicUO.Network;
 using ClassicUO.Game.UI.Gumps.GridHighLight;
-using ClassicUO.Utility;
 using Microsoft.Xna.Framework;
 
 namespace ClassicUO.Configuration
@@ -54,7 +55,7 @@ namespace ClassicUO.Configuration
         /// </summary>
         public static bool IsNewCharacter { get; internal set; }
 
-        /// <summary>Machine-wide settings loaded once at startup.</summary>
+        /// <summary>Settings needed before a character is chosen, loaded once at startup.</summary>
         public static GlobalSettingsSave GlobalSettings { get; private set; }
 
         /// <summary>Settings for the currently selected server. Loaded once the server is known.</summary>
@@ -65,6 +66,10 @@ namespace ClassicUO.Configuration
 
         public static void LoadGlobalSettings()
         {
+            string data = SettingsFolders.GameData;
+            OldSettings.CopyShared(data, SettingsFolders.Shared, SettingsFolders.Scripts);
+            OldSettings.CopyGeneral(data, CUOEnviroment.IsLauncherAccount ? SettingsFolders.Account : SettingsFolders.Shared);
+
             GlobalSettings = GlobalSettingsSave.Load();
 
             // The crashreporter caches its opt-out setting, as the global config is nulled
@@ -73,16 +78,24 @@ namespace ClassicUO.Configuration
         }
 
         /// <summary>
-        /// Loads the settings for the currently selected server. The server folder is derived from
-        /// <see cref="World.ServerName"/>, so call this after the server has been selected.
+        /// Loads the settings for the currently selected server.
         /// </summary>
         public static void LoadServerSettings() => ServerSettings = ServerSettingsSave.Load();
 
         /// <summary>
-        /// Loads the settings for the currently logged-in account. The account folder is nested under the
-        /// server folder, so call this once both the server and account are known.
+        /// Loads the settings for the account that is logging in. Call this once the account and server are both known,
+        /// since an account that last played on an older version is brought over first.
         /// </summary>
-        public static void LoadAccountSettings() => AccountSettings = AccountSettingsSave.Load();
+        public static void LoadAccountSettings()
+        {
+            string oldProfiles = Settings.GlobalSettings.ProfilesPath;
+            string server = World.Instance?.ServerName;
+
+            if (!string.IsNullOrEmpty(server) && !string.IsNullOrEmpty(LoginHandshake.Account))
+                OldSettings.CopyAccount(SettingsFolders.GameData, string.IsNullOrWhiteSpace(oldProfiles) ? null : oldProfiles, LoginHandshake.Account, server, SettingsFolders.Account);
+
+            AccountSettings = AccountSettingsSave.Load();
+        }
 
         public static void SaveGlobalSettings()
         {
@@ -106,37 +119,15 @@ namespace ClassicUO.Configuration
             AccountSettings = null;
         }
 
-        public static string RootPath
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(field))
-                {
-                    if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.ProfilesPath))
-                    {
-                        field = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Profiles");
-                    }
-                    else
-                    {
-                        field = Settings.GlobalSettings.ProfilesPath;
-                    }
-                }
-
-                return field;
-            }
-        }
-
         public static void Load(string servername, string username, string charactername, uint serial)
         {
-            string path = FileSystemHelper.CreateFolderIfNotExists(RootPath, username.Trim(), servername.Trim(), charactername.Trim());
-            string fileToLoad = Path.Combine(path, "profile.json");
+            string account = SettingsFolders.Account;
 
-            ProfilePath = path;
+            ProfilePath = SettingsFolders.Character(charactername);
+            Directory.CreateDirectory(ProfilePath);
 
-            // Load through JsonSave (which recovers from the rotating backups), falling back to the
-            // default.json template when the character has no saved profile yet.
-            IsNewCharacter = !File.Exists(fileToLoad);
-            CurrentProfile = IsNewCharacter ? NewFromDefault() : Profile.Load();
+            IsNewCharacter = !File.Exists(Path.Combine(ProfilePath, SettingsFolders.CHARACTER_FILE));
+            CurrentProfile = IsNewCharacter ? Profile.NewCharacter() : Profile.LoadCharacter();
 
             CurrentProfile.Username = username;
             CurrentProfile.ServerName = servername;
@@ -144,21 +135,21 @@ namespace ClassicUO.Configuration
             CurrentProfile.Serial = serial;
 
             // Load (or migrate from the in-profile GridHighlightSetup / legacy per-list storage) the grid highlights.
-            if (GridHighlightsConfig.LoadForProfile(ProfilePath, CurrentProfile))
+            if (GridHighlightsConfig.LoadForProfile(account, CurrentProfile))
             {
                 CurrentProfile.Save();
             }
 
             // Load (or migrate from the legacy per-list profile storage) the cooldown-bar rules.
-            if (CooldownBarsConfig.LoadForProfile(ProfilePath, CurrentProfile))
+            if (CooldownBarsConfig.LoadForProfile(account, CurrentProfile))
             {
                 CurrentProfile.Save();
             }
 
-            GridContainerBandsConfig.LoadForProfile(ProfilePath);
+            GridContainerBandsConfig.LoadForProfile(account);
 
             // Load the screen overlay effects and their profiles.
-            FeatureConfigs.ScreenDecorations.ScreenDecorations.LoadForProfile(ProfilePath);
+            FeatureConfigs.ScreenDecorations.ScreenDecorations.LoadForProfile(account);
 
             TooltipOverridesConfig.Load();
 
@@ -168,10 +159,6 @@ namespace ClassicUO.Configuration
 
             Client.Game?.SetVSync(CurrentProfile.EnableVSync);
         }
-
-        public static void SetProfileAsDefault(Profile profile) => profile.SaveAs(RootPath, "default.json");
-
-        public static Profile NewFromDefault() => ConfigurationResolver.Load<Profile>(Path.Combine(RootPath, "default.json"), ProfileJsonContext.DefaultToUse.Profile) ?? new Profile();
 
         private static void ValidateFields(Profile profile)
         {

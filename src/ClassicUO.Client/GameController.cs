@@ -857,8 +857,7 @@ namespace ClassicUO
                 return false;
             }
 
-            // Events pumped while exiting (e.g. by the native save-conflict prompt) must reach SDL - and
-            // that prompt - untouched, but they must not be dispatched into the tearing-down game.
+            // Events pumped while exiting must reach SDL untouched, but they must not be dispatched into the tearing-down game.
             if (_isExiting)
             {
                 return true;

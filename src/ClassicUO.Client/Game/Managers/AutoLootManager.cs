@@ -677,7 +677,7 @@ namespace ClassicUO.Game.Managers
         }
 
         /// <summary>The full path to the current profile's auto loot config file.</summary>
-        private static string SavePath => Path.Combine(JsonSaveLocationHelper.GetScopeDirectory(SettingsScope.Char), AutoLootData.AutoLootFileName);
+        private static string SavePath => Path.Combine(SettingsFolders.For(SettingsScope.Char), AutoLootData.AutoLootFileName);
 
         /// <summary>
         /// Moves the very old <c>Data/Profiles/AutoLoot.json</c> into the current profile folder, if present.
@@ -843,22 +843,10 @@ namespace ClassicUO.Game.Managers
         {
             var otherConfigs = new Dictionary<string, List<AutoLootConfigEntry>>();
 
-            string rootpath;
-            if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.ProfilesPath))
-                rootpath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Profiles");
-            else
-                rootpath = Settings.GlobalSettings.ProfilesPath;
-
-            string currentCharacterName = ProfileManager.CurrentProfile?.CharacterName ?? "";
-            Dictionary<string, string> characterPaths = Utility.Extensions.GetAllCharacterPaths(rootpath);
-
-            foreach (KeyValuePair<string, string> kvp in characterPaths)
+            foreach (KeyValuePair<string, string> kvp in SettingsFolders.GetOtherCharacters())
             {
                 string characterName = kvp.Key;
                 string characterPath = kvp.Value;
-
-                if (characterPath == ProfileManager.ProfilePath)
-                    continue;
 
                 List<AutoLootConfigEntry> configs = LoadOtherCharacterConfig(characterPath);
                 if (configs.Count > 0) otherConfigs[characterName] = configs;

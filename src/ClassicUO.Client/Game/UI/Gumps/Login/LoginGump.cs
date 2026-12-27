@@ -282,7 +282,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 }
             );
 
-            _textboxAccount.SetText(Settings.GlobalSettings.Username);
+            _textboxAccount.SetText(CUOEnviroment.IsLauncherAccount ? HideName(Settings.GlobalSettings.Username) : Settings.GlobalSettings.Username);
+            _textboxAccount.IsEditable = !CUOEnviroment.IsLauncherAccount;
 
             Add
             (
@@ -302,7 +303,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 }
             );
 
-            string[] accts = SimpleAccountManager.GetAccounts();
+            string[] accts = CUOEnviroment.IsLauncherAccount ? [] : SimpleAccountManager.GetAccounts();
             if (accts.Length > 0)
             {
                 _textboxAccount.ContextMenu = new ContextMenuControl(this);
@@ -451,7 +452,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 if (ls.CurrentLoginStep == LoginSteps.Main)
                 {
-                    ls.Connect(_textboxAccount.Text, _passwordFake.RealText);
+                    ls.Connect(AccountName, _passwordFake.RealText);
                 }
             }
         }
@@ -463,9 +464,15 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             if (ls.CurrentLoginStep == LoginSteps.Main)
             {
-                ls.Connect(_textboxAccount.Text, _passwordFake.RealText);
+                ls.Connect(AccountName, _passwordFake.RealText);
             }
         }
+
+        // The launcher chose the account, and the box only shows part of its name.
+        private string AccountName => CUOEnviroment.IsLauncherAccount ? Settings.GlobalSettings.Username : _textboxAccount.Text;
+
+        /// <summary>Shortens an account's name the way the launcher does, for players who stream or share screenshots.</summary>
+        private static string HideName(string name) => string.IsNullOrEmpty(name) ? name : $"{name[..Math.Min(3, name.Length)]}****";
 
         private void SaveCheckboxStatus()
         {
@@ -529,7 +536,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                     if (!_textboxAccount.IsDisposed)
                     {
-                        Client.Game.GetScene<LoginScene>().Connect(_textboxAccount.Text, _passwordFake.RealText);
+                        Client.Game.GetScene<LoginScene>().Connect(AccountName, _passwordFake.RealText);
                     }
 
                     break;

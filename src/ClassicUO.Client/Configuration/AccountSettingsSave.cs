@@ -6,7 +6,7 @@ using ClassicUO.Game.Managers;
 namespace ClassicUO.Configuration
 {
     /// <summary>
-    /// Per-account settings that live in <c>Data/&lt;ServerName&gt;/&lt;Account&gt;</c>. Loaded once both the
+    /// Per-account settings that live in the account's folder. Loaded once both the
     /// server and account are known (see <see cref="ProfileManager.LoadAccountSettings"/>) and persisted when
     /// leaving the account/server.
     /// </summary>

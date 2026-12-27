@@ -65,7 +65,7 @@ namespace ClassicUO.Configuration
         public static GridContainerBandsConfig Current => _current ??= LoadForCurrentProfile();
 
         private static string GetFilePath() =>
-            string.IsNullOrEmpty(ProfileManager.ProfilePath) ? null : Path.Combine(ProfileManager.ProfilePath, FileName);
+            string.IsNullOrEmpty(ProfileManager.ProfilePath) ? null : Path.Combine(SettingsFolders.Account, FileName);
 
         /// <summary>Loads the band config for the given profile path and sets it as <see cref="Current"/>.</summary>
         public static void LoadForProfile(string profilePath)
@@ -85,7 +85,7 @@ namespace ClassicUO.Configuration
 
         private static GridContainerBandsConfig LoadForCurrentProfile()
         {
-            LoadForProfile(ProfileManager.ProfilePath);
+            LoadForProfile(string.IsNullOrEmpty(ProfileManager.ProfilePath) ? null : SettingsFolders.Account);
             return _current;
         }
 

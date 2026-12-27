@@ -16,13 +16,12 @@ using Microsoft.Xna.Framework;
 
 namespace ClassicUO.Game.UI.MyraWindows.Options.Pages;
 
-/// <summary>Options page for rarely touched settings, and copying settings between characters.</summary>
+/// <summary>Options page for rarely touched settings.</summary>
 internal static class AdvancedPage
 {
     /// <summary>Returns every section of the page.</summary>
     internal static IOptionSource GetContent() =>
         OptionsUi.Page(
-            ProfileTab.GetContent(),
             SearchResults(),
             Other(),
             PlayerPosition(),

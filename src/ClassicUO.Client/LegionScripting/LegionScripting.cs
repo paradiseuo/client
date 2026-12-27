@@ -36,13 +36,16 @@ namespace ClassicUO.LegionScripting
         private static bool _enabled, _loaded;
         private static World _world;
 
+        // Lets editors complete C# scripts.
+        private const string PROJECT_FILE = "Scripts.csproj";
+
         private const int STOP_THREAD_DETACH_TIMEOUT_MS = 2000;
 
         public static void Init(World world)
         {
             _world = world;
             Task.Factory.StartNew(Python.CreateEngine); //This is to preload engine stuff, helps with faster script startup later
-            ScriptPath = ScriptFolder.Resolve(CUOEnviroment.ExecutablePath);
+            ScriptPath = SettingsFolders.Scripts;
 
             if (!_loaded)
             {
@@ -1012,7 +1015,8 @@ namespace ClassicUO.LegionScripting
                                        public static LegionAPI API { get; } = null!;
                                    }
                                    """;
-            const string csProj = """
+            string client = Path.GetRelativePath(ScriptPath, CUOEnviroment.ExecutablePath);
+            string csProj = $"""
                                   <Project Sdk="Microsoft.NET.Sdk">
 
                                     <!--
@@ -1033,11 +1037,11 @@ namespace ClassicUO.LegionScripting
                                     <!-- Reference game assemblies for API IntelliSense -->
                                     <ItemGroup>
                                       <Reference Include="ParadiseUO">
-                                        <HintPath>../../ParadiseUO.dll</HintPath>
+                                        <HintPath>{client}/ParadiseUO.dll</HintPath>
                                         <Private>false</Private>
                                       </Reference>
                                       <Reference Include="FNA">
-                                        <HintPath>../../FNA.dll</HintPath>
+                                        <HintPath>{client}/FNA.dll</HintPath>
                                         <Private>false</Private>
                                       </Reference>
                                     </ItemGroup>
@@ -1062,7 +1066,7 @@ namespace ClassicUO.LegionScripting
                                   """;
 
             FileSystemHelper.WriteAllTextSafe(Path.Combine(ScriptPath, "_ScriptContext.cs"), scriptContext);
-            FileSystemHelper.WriteAllTextSafe(Path.Combine(ScriptPath, ScriptFolder.PROJECT_FILE), csProj);
+            FileSystemHelper.WriteAllTextSafe(Path.Combine(ScriptPath, PROJECT_FILE), csProj);
         }
     }
 }

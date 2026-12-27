@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause
 
+using ClassicUO.Configuration;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -823,16 +824,16 @@ internal static class CrashSuggestedFix
     /// </param>
     private static void AppendCleanReinstallSteps(StringBuilder sb, bool includeHeader = true, string redownloadInstruction = null)
     {
-        string dataPath = Path.Join(CUOEnviroment.ExecutablePath, "Data");
+        string settingsPath = SettingsFolders.Root;
 
         if (includeHeader)
             sb.AppendLine("A clean reinstall of ParadiseUO fixes this:");
 
         sb.AppendLine("1. Close ParadiseUO and the launcher.");
-        sb.AppendLine($"2. Back up your data folder ('{dataPath}'), which holds your profiles and scripts.");
-        sb.AppendLine("3. Delete everything else in the ParadiseUO folder. Do not install a new build on top of an old one.");
+        sb.AppendLine($"2. Back up your settings folder ('{settingsPath}'), which holds your options, macros, and scripts.");
+        sb.AppendLine("3. Delete the ParadiseUO folder. Do not install a new build on top of an old one.");
         sb.AppendLine($"4. {redownloadInstruction ?? "Re-download ParadiseUO from the launcher and let it finish."}");
-        sb.AppendLine("5. Copy your backed up folder back.");
+        sb.AppendLine("5. Copy your backed up folder back if it is gone.");
     }
 
     /// <summary>Builds advice for the case where the assembly file itself is absent.</summary>

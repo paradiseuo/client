@@ -7,14 +7,18 @@ using ClassicUO.Game;
 namespace ClassicUO.Configuration
 {
     /// <summary>
-    /// Machine-wide settings that live in the shared <c>Data</c> folder. Loaded once at startup via
+    /// Settings needed before a character is chosen, such as sound. Kept for the account when the launcher started the
+    /// client, and for everyone otherwise, since only the launcher says which account it is this early. Loaded once at startup via
     /// <see cref="ProfileManager.LoadGlobalSettings"/> and persisted when the client exits.
     /// </summary>
     public sealed class GlobalSettingsSave : JsonSave<GlobalSettingsSave>, INotifyPropertyChanged
     {
-        protected override SettingsScope Scope => SettingsScope.Global;
+        /// <summary>The name of the file.</summary>
+        internal const string FILE_NAME = "general.json";
 
-        protected override string FileName => "global_settings.json";
+        protected override SettingsScope Scope => CUOEnviroment.IsLauncherAccount ? SettingsScope.Account : SettingsScope.Global;
+
+        protected override string FileName => FILE_NAME;
 
         protected override JsonTypeInfo<GlobalSettingsSave> TypeInfo => ScopedSettingsJsonContext.DefaultToUse.GlobalSettingsSave;
 
@@ -52,18 +56,17 @@ namespace ClassicUO.Configuration
         public bool EnableCombatMusic { get; set => SetProperty(ref field, value); } = false;
         public bool ReproduceSoundsInBackground { get; set => SetProperty(ref field, value); }
 
-        /// <summary>Whether the fps cap has been matched to the monitor once on this install. Machine-wide.</summary>
+        /// <summary>Whether the fps cap has been matched to the monitor once.</summary>
         public bool FpsAutoSynced { get; set => SetProperty(ref field, value); }
 
-        /// <summary>Sound IDs the player has muted via the sound filter UI. Machine-wide.</summary>
+        /// <summary>Sound IDs the player has muted via the sound filter UI.</summary>
         public HashSet<int> FilteredSounds { get; set => SetProperty(ref field, value); } = new HashSet<int>();
 
-        /// <summary>Music IDs the player has muted via the music filter UI. Machine-wide.</summary>
+        /// <summary>Music IDs the player has muted via the music filter UI.</summary>
         public HashSet<int> FilteredMusic { get; set => SetProperty(ref field, value); } = new HashSet<int>();
 
         /// <summary>
         /// When true, WASD moves the character instead of the arrow keys, and chat needs Enter before typing.
-        /// Machine-wide.
         /// </summary>
         public bool UseWASDInsteadArrowKeys { get; set => SetProperty(ref field, value); } = true;
         public bool SingleClickIconUse { get; set => SetProperty(ref field, value); }
@@ -75,7 +78,7 @@ namespace ClassicUO.Configuration
         public bool HideJournalTimestamp { get; set => SetProperty(ref field, value); }
 
         /// <summary>
-        /// Maximum width in pixels of a system chat message line before it wraps. Machine-wide.
+        /// Maximum width in pixels of a system chat message line before it wraps.
         /// </summary>
         public int SystemChatMaxWidth { get; set => SetProperty(ref field, value); } = 320;
 
@@ -91,21 +94,21 @@ namespace ClassicUO.Configuration
         /// <summary>TrueType font size used for the names and timers on the improved buff bar.</summary>
         public int BuffBarFontSize { get; set => SetProperty(ref field, value); } = 14;
 
-        /// <summary>Web map journal panel width. Machine-wide.</summary>
+        /// <summary>Web map journal panel width.</summary>
         public int WebMapJournalWidth { get; set => SetProperty(ref field, value); } = 400;
 
-        /// <summary>Web map journal panel height. Machine-wide.</summary>
+        /// <summary>Web map journal panel height.</summary>
         public int WebMapJournalHeight { get; set => SetProperty(ref field, value); } = 300;
 
-        /// <summary>Whether the web map journal panel is collapsed. Machine-wide.</summary>
+        /// <summary>Whether the web map journal panel is collapsed.</summary>
         public bool WebMapJournalMinimized { get; set => SetProperty(ref field, value); }
 
-        /// <summary>Whether the web map controls panel is collapsed. Machine-wide.</summary>
+        /// <summary>Whether the web map controls panel is collapsed.</summary>
         public bool WebMapControlsMinimized { get; set => SetProperty(ref field, value); }
 
         /// <summary>
         /// Semicolon-separated poll ids the user has already voted on (see FirebasePollsManager /
-        /// PollsWindow). Machine-wide.
+        /// PollsWindow).
         /// </summary>
         public string VotedPolls { get; set => SetProperty(ref field, value); }
 

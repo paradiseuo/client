@@ -25,7 +25,7 @@ namespace ClassicUO.Configuration
 
     /// <summary>
     /// Base for the scoped tooltip-override saves. Each scope is a separate <see cref="JsonSave{T}"/>
-    /// persisting <c>tooltip_overrides.json</c> into its own folder (see <see cref="JsonSaveLocationHelper"/>),
+    /// persisting <c>tooltip_overrides.json</c> into its own folder (see <see cref="SettingsFolders"/>),
     /// so rules can be shared machine-wide, per server, per account or kept per character. The aggregate
     /// <see cref="TooltipOverridesConfig"/> owns one of each and merges them for tooltip processing.
     /// </summary>
@@ -113,7 +113,7 @@ namespace ClassicUO.Configuration
         protected override JsonTypeInfo<TooltipOverridesCharScope> TypeInfo => TooltipOverridesJsonContext.DefaultToUse.TooltipOverridesCharScope;
     }
 
-    /// <summary>Tooltip overrides scoped to <c>Data/&lt;Server&gt;/&lt;Account&gt;</c> (per account on a server).</summary>
+    /// <summary>Tooltip overrides kept for the account.</summary>
     public sealed class TooltipOverridesAccountScope : TooltipOverridesScopedSave<TooltipOverridesAccountScope>
     {
         protected override SettingsScope Scope => SettingsScope.Account;
@@ -123,17 +123,17 @@ namespace ClassicUO.Configuration
         protected override JsonTypeInfo<TooltipOverridesAccountScope> TypeInfo => TooltipOverridesJsonContext.DefaultToUse.TooltipOverridesAccountScope;
     }
 
-    /// <summary>Tooltip overrides scoped to <c>Data/&lt;Server&gt;</c> (per server).</summary>
+    /// <summary>Tooltip overrides kept for the server.</summary>
     public sealed class TooltipOverridesServerScope : TooltipOverridesScopedSave<TooltipOverridesServerScope>
     {
         protected override SettingsScope Scope => SettingsScope.Server;
 
-        protected override string FileName => TooltipOverridesConfig.TooltipOverridesFileName;
+        protected override string FileName => TooltipOverridesConfig.ServerFileName;
 
         protected override JsonTypeInfo<TooltipOverridesServerScope> TypeInfo => TooltipOverridesJsonContext.DefaultToUse.TooltipOverridesServerScope;
     }
 
-    /// <summary>Tooltip overrides scoped to the shared <c>Data</c> folder (machine-wide).</summary>
+    /// <summary>Tooltip overrides kept for everyone.</summary>
     public sealed class TooltipOverridesGlobalScope : TooltipOverridesScopedSave<TooltipOverridesGlobalScope>
     {
         protected override SettingsScope Scope => SettingsScope.Global;
@@ -152,16 +152,19 @@ namespace ClassicUO.Configuration
     {
         public const string TooltipOverridesFileName = "tooltip_overrides.json";
 
+        /// <summary>The server's rules are kept in the same folder as everyone's, so they need a name of their own.</summary>
+        internal const string ServerFileName = "server_tooltip_overrides.json";
+
         /// <summary>Per-character rules, persisted in the current profile folder.</summary>
         public TooltipOverridesCharScope Char { get; private set; } = new();
 
         /// <summary>Per-account rules, persisted under the account folder.</summary>
         public TooltipOverridesAccountScope Account { get; private set; } = new();
 
-        /// <summary>Per-server rules, persisted under the server folder.</summary>
+        /// <summary>Per-server rules, persisted in the shared folder.</summary>
         public TooltipOverridesServerScope Server { get; private set; } = new();
 
-        /// <summary>Machine-wide rules, persisted in the shared Data folder.</summary>
+        /// <summary>Machine-wide rules, persisted in the shared folder.</summary>
         public TooltipOverridesGlobalScope Global { get; private set; } = new();
 
         private static TooltipOverridesConfig _current;

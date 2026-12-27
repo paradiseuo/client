@@ -43,7 +43,7 @@ namespace ClassicUO.Game.Managers
 
         private ItemDatabaseManager()
         {
-            _databasePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "items.db");
+            _databasePath = Path.Combine(SettingsFolders.Shared, "items.db");
         }
 
         public void Initialize()

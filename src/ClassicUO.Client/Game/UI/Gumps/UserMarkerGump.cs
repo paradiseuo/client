@@ -46,7 +46,7 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Highest valid map/facet index for the currently loaded maps.</summary>
         private static int MaxMap => Client.Game.UO.FileManager.Maps.MapsDefaultSize.GetLength(0) - 1;
 
-        private readonly string _userMarkersFilePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client", $"{USER_MARKERS_FILE}.usr");
+        private readonly string _userMarkersFilePath = Path.Combine(SettingsFolders.MapMarkers, $"{USER_MARKERS_FILE}.usr");
 
         public event EventHandler EditEnd;
 

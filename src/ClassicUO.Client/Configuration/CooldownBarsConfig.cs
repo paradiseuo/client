@@ -54,7 +54,7 @@ namespace ClassicUO.Configuration
         public List<CooldownBarConfigEntry> Bars { get; set; } = new();
 
         /// <summary>Lives in the profile folder alongside the other per-character configs.</summary>
-        protected override SettingsScope Scope => SettingsScope.Char;
+        protected override SettingsScope Scope => SettingsScope.Account;
 
         protected override string FileName => CooldownBarsFileName;
 
@@ -98,7 +98,7 @@ namespace ClassicUO.Configuration
 
         private static CooldownBarsConfig LoadForCurrentProfile()
         {
-            LoadForProfile(ProfileManager.ProfilePath, ProfileManager.CurrentProfile);
+            LoadForProfile(SettingsFolders.Account, ProfileManager.CurrentProfile);
             return _current;
         }
 

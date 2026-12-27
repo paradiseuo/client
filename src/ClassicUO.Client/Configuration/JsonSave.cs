@@ -18,7 +18,7 @@ namespace ClassicUO.Configuration;
 
 /// <summary>
 ///     Base class for JSON save files that live in a scoped location on disk (see
-///     <see cref="SettingsScope" /> and <see cref="JsonSaveLocationHelper" />).
+///     <see cref="SettingsScope" /> and <see cref="SettingsFolders" />).
 ///     Provides:
 ///     <list type="bullet">
 ///         <item>
@@ -86,7 +86,7 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
 
     /// <summary>The directory this file is saved in, resolved from <see cref="Scope" />.</summary>
     [JsonIgnore]
-    public string SaveDirectory => JsonSaveLocationHelper.GetScopeDirectory(Scope);
+    public string SaveDirectory => SettingsFolders.For(Scope);
 
     /// <summary>The full path to the save file.</summary>
     [JsonIgnore]
@@ -171,6 +171,13 @@ public abstract class JsonSave<T> where T : JsonSave<T>, INotifyPropertyChanged,
             SaveCore(filePath, string.Equals(filePath, _boundPath, PathComparison));
             Bind(filePath);
         }
+    }
+
+    /// <summary>Treats what this instance holds now as what its file holds. Does nothing if it has no file yet.</summary>
+    protected void TakeAsSaved()
+    {
+        if (_boundPath != null)
+            Bind(_boundPath);
     }
 
     /// <summary>Remembers what this instance holds, so the next save writes only what changes from here on.</summary>

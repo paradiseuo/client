@@ -20,7 +20,7 @@ internal enum SaveNamePlatePresetResult
 
 internal sealed class NamePlatePresetStore(string directory)
 {
-    public static NamePlatePresetStore Shared => new(Path.Combine(JsonSaveLocationHelper.DataDirectory, "NameplatePresets"));
+    public static NamePlatePresetStore Shared => new(Path.Combine(SettingsFolders.Shared, "NameplatePresets"));
 
     public IReadOnlyList<SavedNamePlatePreset> Load()
     {

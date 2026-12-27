@@ -24,7 +24,7 @@ namespace ClassicUO.Configuration
         public List<GridHighlightSetupEntry> Highlights { get; set; } = new();
 
         /// <summary>Lives in the profile folder alongside the other per-character configs.</summary>
-        protected override SettingsScope Scope => SettingsScope.Char;
+        protected override SettingsScope Scope => SettingsScope.Account;
 
         protected override string FileName => GridHighlightsFileName;
 
@@ -69,7 +69,7 @@ namespace ClassicUO.Configuration
 
         private static GridHighlightsConfig LoadForCurrentProfile()
         {
-            LoadForProfile(ProfileManager.ProfilePath, ProfileManager.CurrentProfile);
+            LoadForProfile(SettingsFolders.Account, ProfileManager.CurrentProfile);
             return _current;
         }
 
