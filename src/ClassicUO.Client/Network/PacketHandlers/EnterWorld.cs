@@ -32,6 +32,7 @@ internal static class EnterWorld
         world.Player.Direction = (Direction)(p.ReadUInt8() & 0x7);
         world.RangeSize.X = x;
         world.RangeSize.Y = y;
+        world.Light.BeginLogin();
 
         if (
             ProfileManager.CurrentProfile != null

@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***New:*** The view fades to a new brightness over 1.5 seconds, such as on entering a dungeon or casting Night Sight. Lightning flashes and the first light after login still apply at once
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen
 * ***Fix:*** The light of a glowing creature, such as a fire elemental, is centered on its body whichever way it faces, and no longer goes out beside a wall
 * ***New:*** The hue of a glowing creature's light item picks its color, by its number in `LightColors.cs`. 33 is a new medium orange
