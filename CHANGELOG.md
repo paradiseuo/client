@@ -3,6 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Fix:*** The light of a glowing creature, such as a fire elemental, is centered on its body whichever way it faces, and no longer goes out beside a wall
+* ***New:*** The hue of a glowing creature's light item picks its color, by its number in `LightColors.cs`. 33 is a new medium orange
 * ***Change:*** The menu bar's labels are light on a plain dark backing instead of black on marble, and all sit at the same height. The bar itself is darker to match
 * ***Change:*** On an action bar cell, Set spell groups the spells by circle, Set skill lists only the skills the character has any of, with the rest under Others, and the bar's own settings are under Bar Options
 * ***Change:*** The login screen has no Options, Credits, or Quit buttons, and its two version numbers are in the top corners
