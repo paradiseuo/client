@@ -7,37 +7,14 @@ namespace ClassicUO.Utility
 {
     public static class Crypter
     {
-        public static string Encrypt(string source)
-        {
-            if (string.IsNullOrEmpty(source))
-            {
-                return string.Empty;
-            }
+        /// <summary>Encrypts a password with the key kept in the player's own user folder.</summary>
+        /// <param name="source">The password, or null or empty for none.</param>
+        /// <returns>The encrypted password, or an empty string when there is nothing to encrypt or no key.</returns>
+        public static string Encrypt(string source) => PasswordVault.Encrypt(source);
 
-            byte[] buff = Encoding.ASCII.GetBytes(source);
-            int kidx = 0;
-            string key = CalculateKey();
-
-            if (key == string.Empty)
-            {
-                return string.Empty;
-            }
-
-            var sb = new StringBuilder(source.Length * 2 + 2);
-            sb.Append("1-");
-
-            for (int i = 0; i < buff.Length; i++)
-            {
-                sb.AppendFormat("{0:X2}", (byte) (buff[i] ^ (byte) key[kidx++]));
-
-                if (kidx >= key.Length)
-                {
-                    kidx = 0;
-                }
-            }
-
-            return sb.ToString();
-        }
+        /// <summary>Tells whether a saved password is in the current format, rather than an older, weaker one.</summary>
+        /// <param name="source">The saved password.</param>
+        public static bool IsCurrent(string source) => PasswordVault.Owns(source);
 
         public static string Decrypt(string source)
         {
@@ -46,6 +23,12 @@ namespace ClassicUO.Utility
                 return string.Empty;
             }
 
+            if (PasswordVault.Owns(source))
+            {
+                return PasswordVault.Decrypt(source);
+            }
+
+            // Older formats, read so a password saved by an earlier version still works.
             byte[] buff = null;
 
             if (source.Length > 2 && source[0] == '1' && (source[1] == '-' || source[1] == '+'))

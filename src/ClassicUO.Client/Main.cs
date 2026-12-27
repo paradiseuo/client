@@ -86,6 +86,7 @@ namespace ClassicUO
             }
 
             ReadSettingsFromArgs(args);
+            SimpleAccountManager.UpgradeStoredPasswords();
 
             if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.Language))
             {
@@ -221,7 +222,9 @@ namespace ClassicUO
                         }
                     }
 
-                    Log.Trace($"ARG: {cmd}, VALUE: {value}");
+                    // Logs are shared when reporting problems, so logins are left out of them.
+                    bool isLogin = cmd is "username" or "password" or "password_enc" or "ip";
+                    Log.Trace($"ARG: {cmd}, VALUE: {(isLogin ? "(hidden)" : value)}");
 
                     switch (cmd)
                     {
@@ -489,6 +492,13 @@ namespace ClassicUO
                         case "no_server_ping":
 
                             CUOEnviroment.NoServerPing = true;
+
+                            break;
+
+                        case "launcher_account":
+                            CUOEnviroment.IsLauncherAccount = true;
+                            Settings.GlobalSettings.SaveAccount = false;
+                            Settings.GlobalSettings.AutoLogin = false;
 
                             break;
                     }

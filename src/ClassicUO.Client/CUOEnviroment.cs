@@ -18,6 +18,12 @@ namespace ClassicUO
         public static uint CurrentRefreshRate;
         public static bool SkipLoginScreen;
         public static bool NoServerPing;
+
+        /// <summary>
+        ///     Whether the launcher gave the login. It keeps the account itself, so the client doesn't save it and hides
+        ///     the options for doing so.
+        /// </summary>
+        public static bool IsLauncherAccount;
         public static Assembly Assembly => Assembly.GetEntryAssembly();
 
         public static readonly bool IsUnix = Environment.OSVersion.Platform != PlatformID.Win32NT && Environment.OSVersion.Platform != PlatformID.Win32Windows && Environment.OSVersion.Platform != PlatformID.Win32S && Environment.OSVersion.Platform != PlatformID.WinCE;
