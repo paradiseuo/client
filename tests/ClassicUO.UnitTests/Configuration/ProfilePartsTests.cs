@@ -45,7 +45,7 @@ public sealed class ProfilePartsTests
             AccountOptionsJsonContext.Default.AccountOptions
         );
 
-        JsonObject values = JsonSerializer.Deserialize(json, AccountOptionsJsonContext.Default.AccountOptions)!.Values!;
+        JsonObject values = JsonSerializer.Deserialize(json, AccountOptionsJsonContext.Default.AccountOptions)!.Values;
         Profile back = ProfileParts.Join(values, new JsonObject()).Deserialize(ProfileJsonContext.DefaultToUse.Profile)!;
 
         back.SpeechDelay.Should().Be(42);

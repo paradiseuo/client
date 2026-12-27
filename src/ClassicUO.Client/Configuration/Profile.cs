@@ -974,7 +974,7 @@ namespace ClassicUO.Configuration
         {
             try
             {
-                JsonObject account = ProfileParts.Join(AccountOptions.Load().Values ?? new JsonObject(), new JsonObject());
+                JsonObject account = ProfileParts.Join(AccountOptions.Load().Values, new JsonObject());
 
                 return WithAccountOptions(account.Deserialize(ProfileJsonContext.DefaultToUse.Profile));
             }
@@ -1010,7 +1010,7 @@ namespace ClassicUO.Configuration
             if (JsonNode.Parse(json) is not JsonObject character)
                 return json;
 
-            return ProfileParts.Join(AccountOptions.Load().Values ?? new JsonObject(), character).ToJsonString();
+            return ProfileParts.Join(AccountOptions.Load().Values, character).ToJsonString();
         }
 
         protected override string OnWriting(string json) =>

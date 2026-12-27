@@ -1,6 +1,9 @@
 #nullable enable
 
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -13,9 +16,29 @@ internal sealed class AccountOptions : JsonSave<AccountOptions>, INotifyProperty
     /// <summary>The name of the file.</summary>
     public const string FILE_NAME = "options.json";
 
-    /// <summary>The options by their names in the file. Null when nothing is saved yet.</summary>
+    /// <summary>The options as the serializer reads and writes them, straight into the file with nothing around them.</summary>
     [JsonExtensionData]
-    public JsonObject? Values { get; set; }
+    public Dictionary<string, JsonElement>? Stored { get; set; }
+
+    /// <summary>The options by their names in the file. Empty when nothing is saved yet.</summary>
+    [JsonIgnore]
+    public JsonObject Values
+    {
+        get
+        {
+            var values = new JsonObject();
+
+            foreach ((string name, JsonElement value) in Stored ?? [])
+                values[name] = JsonNode.Parse(value.GetRawText());
+
+            return values;
+        }
+        set
+        {
+            using JsonDocument document = JsonDocument.Parse(value.ToJsonString());
+            Stored = document.RootElement.EnumerateObject().ToDictionary(option => option.Name, option => option.Value.Clone());
+        }
+    }
 
     protected override SettingsScope Scope => SettingsScope.Account;
 
