@@ -101,6 +101,11 @@ namespace ClassicUO.Game.UI.Gumps
         }
 
 
+        /// <summary>Adjusts the size the gump is being dragged to, such as to keep its shape.</summary>
+        /// <param name="size">The size the mouse asks for, never below the gump's minimum.</param>
+        /// <returns>The size to use.</returns>
+        protected virtual Point ConstrainSize(Point size) => size;
+
         public override void Update()
         {
             if (IsDisposed)
@@ -127,8 +132,7 @@ namespace ClassicUO.Game.UI.Gumps
                     h = _minH;
                 }
 
-                _lastSize.X = w;
-                _lastSize.Y = h;
+                _lastSize = ConstrainSize(new Point(w, h));
                 GroupMatrixHeight = Height;
                 GroupMatrixWidth = Width;
             }
