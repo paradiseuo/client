@@ -46,7 +46,7 @@ internal static class StarterGumps
 
             // The number keys' codes run in order, as their characters do.
             for (int i = 0; i < ACTION_BAR_COLUMNS; i++)
-                bar.SetCellHotkey(i, new HotkeyBinding { Key = SDL.SDL_Keycode.SDLK_1 + i });
+                bar.SetCellHotkey(i, new HotkeyBinding { Key = SDL.SDL_Keycode.SDLK_1 + (uint)i });
 
             bar.RefreshHotkeyLabels();
         }
