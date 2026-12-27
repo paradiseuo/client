@@ -1322,7 +1322,7 @@ namespace ClassicUO.Game.UI.Gumps
                                 entryName = "Spell";
                                 break;
                             case MessageType.Guild:
-                                entryName = "Guild";
+                                entryName = "Clan";
                                 break;
                             case MessageType.Alliance:
                                 entryName = "Alliance";
