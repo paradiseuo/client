@@ -11,9 +11,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ClassicUO.Game.UI.MyraWindows.Widgets.Assistant.Macros;
+namespace ClassicUO.Game.UI.MyraWindows.Widgets.Macros;
 
-public static class MacrosTabContent
+/// <summary>The list and editor inside <see cref="MacrosWindow"/>.</summary>
+public static class MacrosContent
 {
     private static readonly HashSet<MacroType> _filteredMacroTypes = [MacroType.INVALID, MacroType.REMOVED, MacroType.REMOVED2, MacroType.REMOVED3, MacroType.REMOVED4];
 
@@ -23,7 +24,7 @@ public static class MacrosTabContent
     private static readonly MacroType[] _sortedMacroTypeValues;
     private static readonly Dictionary<MacroType, int> _macroTypeToDisplayIndex;
 
-    static MacrosTabContent()
+    static MacrosContent()
     {
         MacroType[] macroTypes = Enum.GetValues<MacroType>()
             .Where(t => !_filteredMacroTypes.Contains(t))

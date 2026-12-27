@@ -5,33 +5,53 @@ using ClassicUO.Utility.Logging;
 
 namespace ClassicUO.LegionScripting;
 
-/// <summary>Finds the folder that holds a player's own macros, moving them out of the folder older versions used.</summary>
-internal static class MacroFolder
+/// <summary>Finds the folder that holds a player's own scripts, moving them out of the folders older versions used.</summary>
+internal static class ScriptFolder
 {
-    /// <summary>The project file kept in the folder so that editors can complete C# macros.</summary>
-    public const string PROJECT_FILE = "Macros.csproj";
+    /// <summary>The project file kept in the folder so that editors can complete C# scripts.</summary>
+    public const string PROJECT_FILE = "Scripts.csproj";
 
     // The launcher deletes any folder it doesn't know during an update. It always keeps Data.
     private const string DATA_FOLDER = "Data";
-    private const string FOLDER = "Macros";
-    private const string OLD_FOLDER = "LegionScripts";
-    private const string OLD_PROJECT_FILE = "LegionScripts.csproj";
+    private const string FOLDER = "Scripts";
 
-    /// <summary>Finds the macros folder, moving an old one into place first.</summary>
+    // Newest first, so that the newest copy of a file is the one that's kept.
+    private static readonly (string Folder, string ProjectFile)[] _oldFolders =
+    [
+        (Path.Combine(DATA_FOLDER, "Macros"), "Macros.csproj"),
+        ("LegionScripts", "LegionScripts.csproj")
+    ];
+
+    /// <summary>Finds the scripts folder, moving old ones into place first.</summary>
     /// <param name="executablePath">The client's folder.</param>
-    /// <returns>The folder's full path. It may not exist yet. The old folder is returned when it couldn't be moved.</returns>
+    /// <returns>The folder's full path. It may not exist yet. An old folder is returned when it couldn't be moved.</returns>
     public static string Resolve(string executablePath)
     {
         string folder = Path.GetFullPath(Path.Combine(executablePath, DATA_FOLDER, FOLDER));
-        string oldFolder = Path.GetFullPath(Path.Combine(executablePath, OLD_FOLDER));
+        string? unmoved = null;
 
-        if (!Directory.Exists(oldFolder))
-            return folder;
+        foreach ((string name, string projectFile) in _oldFolders)
+        {
+            string oldFolder = Path.GetFullPath(Path.Combine(executablePath, name));
 
+            if (!Directory.Exists(oldFolder))
+                continue;
+
+            Move(oldFolder, projectFile, folder);
+
+            if (Directory.Exists(oldFolder))
+                unmoved ??= oldFolder;
+        }
+
+        return Directory.Exists(folder) ? folder : unmoved ?? folder;
+    }
+
+    private static void Move(string oldFolder, string projectFile, string folder)
+    {
         try
         {
-            // Generated, and its paths are wrong from the new folder.
-            File.Delete(Path.Combine(oldFolder, OLD_PROJECT_FILE));
+            // Generated again under its new name.
+            File.Delete(Path.Combine(oldFolder, projectFile));
 
             if (Directory.Exists(folder))
                 MoveMissingFiles(oldFolder, folder);
@@ -43,10 +63,8 @@ internal static class MacroFolder
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Error($"Couldn't move the macros from '{oldFolder}' to '{folder}': {e.Message}");
+            Log.Error($"Couldn't move the scripts from '{oldFolder}' to '{folder}': {e.Message}");
         }
-
-        return Directory.Exists(folder) ? folder : oldFolder;
     }
 
     /// <summary>Moves every file that the new folder doesn't have. A file in both stays where it is, so nothing is lost.</summary>

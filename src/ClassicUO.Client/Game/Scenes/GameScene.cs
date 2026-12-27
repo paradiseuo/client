@@ -1196,15 +1196,16 @@ namespace ClassicUO.Game.Scenes
                     _flags[3]
                 );
                 bool usesOneKey = (_flags[0] || _flags[2]) != (_flags[1] || _flags[3]);
-                Direction dir = _movementKeys.Update(held, usesOneKey, Time.Ticks);
+                Direction facing = _world.InGame ? _world.Player.FacingAfterSteps : Direction.NONE;
+                Direction dir = _movementKeys.Update(held, usesOneKey, facing, Time.Ticks);
 
                 if (_world.InGame && dir != Direction.NONE)
                 {
                     StopFollowing();
 
-                    if (!_world.Player.Pathfinder.AutoWalking)
+                    if (!_world.Player.Pathfinder.AutoWalking && (dir != facing || _movementKeys.CanStep))
                     {
-                        _world.Player.Walk(dir, currentProfile.RunWithMovementKeys);
+                        _world.Player.Walk(dir, currentProfile.RunWithMovementKeys, pauseAfterTurn: false);
                     }
                 }
             }

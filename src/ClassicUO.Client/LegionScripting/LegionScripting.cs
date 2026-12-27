@@ -42,7 +42,7 @@ namespace ClassicUO.LegionScripting
         {
             _world = world;
             Task.Factory.StartNew(Python.CreateEngine); //This is to preload engine stuff, helps with faster script startup later
-            ScriptPath = MacroFolder.Resolve(CUOEnviroment.ExecutablePath);
+            ScriptPath = ScriptFolder.Resolve(CUOEnviroment.ExecutablePath);
 
             if (!_loaded)
             {
@@ -57,13 +57,13 @@ namespace ClassicUO.LegionScripting
             AutoPlayChar();
             _enabled = true;
 
-            RegisterMacroCommand
+            RegisterScriptCommand
             (
-                "playmacro", "playlscript", a =>
+                ["playscript", "playmacro", "playlscript"], a =>
                 {
                     if (a.Length < 2)
                     {
-                        GameActions.Print(world, "Usage: playmacro <path or file name>");
+                        GameActions.Print(world, "Usage: playscript <path or file name>");
 
                         return;
                     }
@@ -74,13 +74,13 @@ namespace ClassicUO.LegionScripting
                 }
             );
 
-            RegisterMacroCommand
+            RegisterScriptCommand
             (
-                "stopmacro", "stoplscript", a =>
+                ["stopscript", "stopmacro", "stoplscript"], a =>
                 {
                     if (a.Length < 2)
                     {
-                        GameActions.Print(world, "Usage: stopmacro <path or file name>");
+                        GameActions.Print(world, "Usage: stopscript <path or file name>");
 
                         return;
                     }
@@ -91,13 +91,13 @@ namespace ClassicUO.LegionScripting
                 }
             );
 
-            RegisterMacroCommand
+            RegisterScriptCommand
             (
-                "togglemacro", "togglelscript", a =>
+                ["togglescript", "togglemacro", "togglelscript"], a =>
                 {
                     if (a.Length < 2)
                     {
-                        GameActions.Print(world, "Usage: togglemacro <path or file name>");
+                        GameActions.Print(world, "Usage: togglescript <path or file name>");
 
                         return;
                     }
@@ -123,7 +123,7 @@ namespace ClassicUO.LegionScripting
                 {
                     if (RunningScripts.Count == 0)
                     {
-                        GameActions.Print(world, "No macros are currently running.");
+                        GameActions.Print(world, "No scripts are currently running.");
                         return;
                     }
 
@@ -136,19 +136,18 @@ namespace ClassicUO.LegionScripting
                         StopScript(sf);
                     }
 
-                    GameActions.Print(world, $"Stopped {count} running macro(s).");
+                    GameActions.Print(world, $"Stopped {count} running script(s).");
                 }
             );
         }
 
-        /// <summary>Registers a command, along with the old name that macro buttons made before the rename still use.</summary>
-        /// <param name="name">The command's name.</param>
-        /// <param name="oldName">The name it used to have.</param>
+        /// <summary>Registers a command under every name it has had, since macro buttons made earlier still use the old ones.</summary>
+        /// <param name="names">The command's name, then its old names.</param>
         /// <param name="callback">What it does.</param>
-        private static void RegisterMacroCommand(string name, string oldName, Action<string[]> callback)
+        private static void RegisterScriptCommand(string[] names, Action<string[]> callback)
         {
-            _world.CommandManager.Register(name, callback);
-            _world.CommandManager.Register(oldName, callback);
+            foreach (string name in names)
+                _world.CommandManager.Register(name, callback);
         }
 
         /// <summary>
@@ -207,7 +206,7 @@ namespace ClassicUO.LegionScripting
             }
             catch (Exception e)
             {
-                Log.Error($"Unable to create the macros folder '{ScriptPath}': {e.Message}");
+                Log.Error($"Unable to create the scripts folder '{ScriptPath}': {e.Message}");
             }
 
             LoadedScripts.RemoveAll(ls => !ls.FileExists());
@@ -475,7 +474,7 @@ namespace ClassicUO.LegionScripting
             // would double-execute if we started a fresh thread, so refuse until it dies.
             if (script.IsZombie)
             {
-                GameActions.Print(_world, $"Macro '{script.FileName}' is still running in the background and cannot be restarted until it exits.", Constants.HUE_WARN);
+                GameActions.Print(_world, $"Script '{script.FileName}' is still running in the background and cannot be restarted until it exits.", Constants.HUE_WARN);
                 return;
             }
 
@@ -489,9 +488,9 @@ namespace ClassicUO.LegionScripting
 
                 // Route to correct executor based on script type
                 if (script.Type == ScriptFile.ScriptType.CSharp)
-                    script.ScriptThread = new Thread(() => ExecuteCSharpScript(script)) { Name = $"Macro: {script.FileName}", IsBackground = true };
+                    script.ScriptThread = new Thread(() => ExecuteCSharpScript(script)) { Name = $"Script: {script.FileName}", IsBackground = true };
                 else
-                    script.ScriptThread = new Thread(() => ExecutePythonScript(script)) { Name = $"Macro: {script.FileName}", IsBackground = true };
+                    script.ScriptThread = new Thread(() => ExecutePythonScript(script)) { Name = $"Script: {script.FileName}", IsBackground = true };
 
                 if(!PyThreads.TryAdd(script.ScriptThread.ManagedThreadId, script))
                     PyThreads[script.ScriptThread.ManagedThreadId] = script;
@@ -516,7 +515,7 @@ namespace ClassicUO.LegionScripting
                 code.IndexOf("while (true)", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 code.IndexOf("while(true)", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                GameActions.Print(_world, $"Macro '{script.FileName}' contains an unbounded 'while' loop. Change it to {(script.Type == ScriptFile.ScriptType.Python ? "while not API.StopRequested:" : "while (!API.StopRequested)")}", Constants.HUE_WARN);
+                GameActions.Print(_world, $"Script '{script.FileName}' contains an unbounded 'while' loop. Change it to {(script.Type == ScriptFile.ScriptType.Python ? "while not API.StopRequested:" : "while (!API.StopRequested)")}", Constants.HUE_WARN);
             }
         }
 
@@ -620,7 +619,7 @@ namespace ClassicUO.LegionScripting
         /// <param name="e">The thrown error</param>
         private static void ShowScriptError(ScriptFile script, Exception e)
         {
-            MainThreadQueue.EnqueueAction(() => GameActions.Print(_world, $"Macro '{script.FileName}' encountered an error.", Constants.HUE_ERROR));
+            MainThreadQueue.EnqueueAction(() => GameActions.Print(_world, $"Script '{script.FileName}' encountered an error.", Constants.HUE_ERROR));
 
             ExceptionOperations eo = script.PythonEngine?.GetService<ExceptionOperations>();
             if (eo != null)
@@ -715,7 +714,7 @@ namespace ClassicUO.LegionScripting
 
         private static void ShowCSharpCompilationError(ScriptFile script, CompilationErrorException e)
         {
-            MainThreadQueue.EnqueueAction(() => GameActions.Print(_world, $"Macro '{script.FileName}' has compilation errors.", Constants.HUE_ERROR));
+            MainThreadQueue.EnqueueAction(() => GameActions.Print(_world, $"Script '{script.FileName}' has compilation errors.", Constants.HUE_ERROR));
 
             var errorLocations = new List<ScriptErrorLocation>();
 
@@ -758,7 +757,7 @@ namespace ClassicUO.LegionScripting
 
         private static void ShowCSharpRuntimeError(ScriptFile script, Exception e)
         {
-            MainThreadQueue.EnqueueAction(() => GameActions.Print(_world, $"Macro '{script.FileName}' encountered a runtime error.", Constants.HUE_ERROR));
+            MainThreadQueue.EnqueueAction(() => GameActions.Print(_world, $"Script '{script.FileName}' encountered a runtime error.", Constants.HUE_ERROR));
 
             // Unwrap AggregateException if present
             Exception actualException = e;
@@ -916,7 +915,7 @@ namespace ClassicUO.LegionScripting
             ScriptStopped?.Invoke(null, script);
 
             if (warn)
-                GameActions.Print(_world, $"Macro '{script.FileName}' did not stop and keeps running in the background. It is inert and will exit when the client closes or it exits itself.", Constants.HUE_WARN);
+                GameActions.Print(_world, $"Script '{script.FileName}' did not stop and keeps running in the background. It is inert and will exit when the client closes or it exits itself.", Constants.HUE_WARN);
         }
 
         /// <summary>
@@ -959,7 +958,7 @@ namespace ClassicUO.LegionScripting
         }
 
         /// <summary>
-        /// Download the latest API.py file, which gives editors the macro commands.
+        /// Download the latest API.py file, which gives editors the script commands.
         /// </summary>
         public static void DownloadApiPy() => Task.Run
             (() =>
@@ -1017,8 +1016,8 @@ namespace ClassicUO.LegionScripting
                                   <Project Sdk="Microsoft.NET.Sdk">
 
                                     <!--
-                                      This project provides IntelliSense for C# macros.
-                                      Build errors are EXPECTED and can be ignored - macros run inside the client.
+                                      This project provides IntelliSense for C# scripts.
+                                      Build errors are EXPECTED and can be ignored - scripts run inside the client.
                                     -->
 
                                     <PropertyGroup>
@@ -1063,7 +1062,7 @@ namespace ClassicUO.LegionScripting
                                   """;
 
             FileSystemHelper.WriteAllTextSafe(Path.Combine(ScriptPath, "_ScriptContext.cs"), scriptContext);
-            FileSystemHelper.WriteAllTextSafe(Path.Combine(ScriptPath, MacroFolder.PROJECT_FILE), csProj);
+            FileSystemHelper.WriteAllTextSafe(Path.Combine(ScriptPath, ScriptFolder.PROJECT_FILE), csProj);
         }
     }
 }

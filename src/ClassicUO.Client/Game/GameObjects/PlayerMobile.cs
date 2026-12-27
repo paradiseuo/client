@@ -19,6 +19,10 @@ namespace ClassicUO.Game.GameObjects
     {
         private readonly Dictionary<BuffIconType, BuffIcon> _buffIcons = new Dictionary<BuffIconType, BuffIcon>();
 
+        /// <summary>How long after a step ends the player counts as standing still, in milliseconds.</summary>
+        private const uint STANDING_AFTER = 100;
+        private uint _lastStepEnd;
+
         public PlayerMobile(World world, uint serial) : base(world, serial)
         {
             Skills = new Skill[Client.Game.UO.FileManager.Skills.SkillsCount];
@@ -730,12 +734,23 @@ namespace ClassicUO.Game.GameObjects
         //}
         // #############################################
 
-        public bool Walk(Direction direction, bool run)
+        /// <summary>The way the player will face once every step already asked for is done.</summary>
+        public Direction FacingAfterSteps =>
+            (Steps.Count == 0 ? Direction : (Direction)Steps.Back().Direction) & Direction.Mask;
+
+        /// <summary>Asks the server for one step, or for a turn when the player faces another way.</summary>
+        /// <param name="direction">Which way to go.</param>
+        /// <param name="run">Whether to run.</param>
+        /// <param name="pauseAfterTurn">
+        /// Whether a turn from a standstill pauses before the first step, so that a click can turn without stepping.
+        /// </param>
+        /// <returns>Whether anything was asked for.</returns>
+        public bool Walk(Direction direction, bool run, bool pauseAfterTurn = true)
         {
             if (!ProfileManager.CurrentProfile.AutoAvoidObstacules
                 || Pathfinder.AutoWalking)
             {
-                return WalkNotAvoid(direction, run);
+                return WalkNotAvoid(direction, run, pauseAfterTurn);
             }
             else
             {
@@ -916,12 +931,28 @@ namespace ClassicUO.Game.GameObjects
 
                 int nowDelta = 0;
 
-                Walker.LastStepRequestTime = Time.Ticks + walkTime - nowDelta;
+                Walker.LastStepRequestTime = Time.Ticks + GetRequestDelay(x != startX || y != startY, walkTime, pauseAfterTurn) - nowDelta;
                 GetGroupForAnimation(this, 0, true);
 
                 return true;
             }
 
+        }
+
+        /// <summary>How long to wait before asking for the next step or turn, in milliseconds.</summary>
+        private ushort GetRequestDelay(bool stepped, ushort walkTime, bool pauseAfterTurn)
+        {
+            if (stepped)
+            {
+                _lastStepEnd = Time.Ticks + walkTime;
+
+                return walkTime;
+            }
+
+            // A turn in the middle of a walk goes straight into the next step.
+            bool standing = Time.Ticks > _lastStepEnd + STANDING_AFTER;
+
+            return pauseAfterTurn && standing ? walkTime : (ushort)0;
         }
 
         bool IsCardinalDirection(Direction direction) => direction == Direction.North || direction == Direction.South ||
@@ -952,7 +983,7 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        public bool WalkNotAvoid(Direction direction, bool run)
+        public bool WalkNotAvoid(Direction direction, bool run, bool pauseAfterTurn = true)
         {
             if (Walker.WalkingFailed || Walker.LastStepRequestTime > Time.Ticks || Walker.StepsCount >= Constants.MAX_STEP_COUNT || Client.Game.UO.Version >= ClientVersion.CV_60142 && IsParalyzed || SpeedMode == CharacterSpeedType.CantWalkOrRun)
             {
@@ -1120,7 +1151,7 @@ namespace ClassicUO.Game.GameObjects
             //_lastDir = (int) direction;
 
 
-            Walker.LastStepRequestTime = Time.Ticks + walkTime - nowDelta;
+            Walker.LastStepRequestTime = Time.Ticks + GetRequestDelay(x != startX || y != startY, walkTime, pauseAfterTurn) - nowDelta;
             GetGroupForAnimation(this, 0, true);
 
             return true;

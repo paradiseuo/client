@@ -3,9 +3,14 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** Turning no longer pauses movement. A second movement key turns and starts running at once, and changing direction while moving is instant. A lone key from a standstill turns at once, then waits up to 50 milliseconds for a second key before the first step. With the mouse, a turn from a standstill still pauses
 * ***Removed:*** The starting point, stat, and skill screens of character creation. It goes from appearance straight to the starting town, since the server starts every character the same way
 * ***New:*** The view fades to a new brightness over 1.5 seconds, such as on entering a dungeon or casting Night Sight. Lightning flashes and the first light after login still apply at once
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen
+* ***New:*** The Scripts window lists the shard's shared scripts under the player's own, in the same categories as the skills window, folded until opened. The separate library window is gone
+* ***Change:*** The Python files are called scripts, and macros are only the lists of actions that a key or button sets off. The scripts folder moves to `Data/Scripts` by itself, and the commands are `playscript`, `stopscript`, and `togglescript`, with the old names still working
+* ***New:*** Macros have a window of their own under Tools, in place of the Assistant's Macros tab
+* ***Removed:*** Commands and Patch Notes in the menu bar's Info menu
 * ***Fix:*** The light of a glowing creature, such as a fire elemental, is centered on its body whichever way it faces, and no longer goes out beside a wall
 * ***New:*** The hue of a glowing creature's light item picks its color, by its number in `LightColors.cs`. 33 is a new medium orange
 * ***Change:*** The menu bar's labels are light on a plain dark backing instead of black on marble, and all sit at the same height. The bar itself is darker to match
@@ -57,6 +62,9 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** The maps are laid out in `Pages.txt`, in the markers repository, so changing a layout only needs a Markers-Deploy
 * ***Change:*** The world map has 3 zoom steps instead of 11: an overview that fits the whole map in the window, a region view, and a close-up. The overview is skipped when the region view already fits. Every marker group shows at every step on a dungeon's map
 * ***Change:*** Follow player and Tilt map are at the top of the world map's right-click menu. Pathfind shows only when the spot that was clicked is on the map the player is in
+* ***Change:*** The Loot Helper has no title. Its options button sits beside Loot All and Set Loot Bag
+* ***Fix:*** The page buttons in Options are all as wide as their column
+* ***Change:*** New Group in the skills window is text like Reset Groups, and the skill total uses the font of the skill values
 
 ## 12/26/26
 * ***New:*** Status, a button in the menu bar beside Paperdoll, opens the status window or brings it to the front

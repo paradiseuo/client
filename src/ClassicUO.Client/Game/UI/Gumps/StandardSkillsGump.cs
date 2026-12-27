@@ -35,12 +35,13 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly GumpPic _gumpPic;
         private readonly HitBox _hitBox;
         private bool _isMinimized;
-        private readonly Button _newGroupButton;
         private readonly ExpandableScroll _scrollArea;
 
         private readonly List<SkillsGroupControl> _skillsControl = new List<SkillsGroupControl>();
         private readonly Label _skillsLabelSum;
-        private readonly NiceButton _resetGroups;
+
+        private const int NEW_GROUP_BUTTON = 0;
+        private const int RESET_GROUPS_BUTTON = 1;
 
         /// <summary>From the title's middle to the middle of the empty space on either side of it.</summary>
         private const int TITLE_TO_SIDE = 91;
@@ -130,27 +131,14 @@ namespace ClassicUO.Game.UI.Gumps
                 (
                     World.Player.Skills.Sum(s => s.Value).ToString("F1"),
                     false,
-                    600,
-                    0,
-                    3
+                    0x0288,
+                    font: 9
                 ) { X = _bottomComment.X + _bottomComment.Width + S(5), Y = _bottomComment.Y - S(5) }
             );
             _skillsLabelSum.SetInternalScale(GumpScale);
 
             // New Group and Reset Groups are on the top roll, on either side of the title.
             int middle = _scrollArea.Width / 2;
-
-            Add
-            (
-                _newGroupButton = new Button(0, 0x083A, 0x083A, 0x083A)
-                {
-                    ContainsByBounds = true,
-                    ButtonAction = ButtonAction.Activate
-                }
-            );
-            _newGroupButton.ApplyScale(GumpScale, scalePosition: false);
-            _newGroupButton.X = middle - S(TITLE_TO_SIDE) - _newGroupButton.Width / 2;
-            _newGroupButton.Y = S(TOP_ROLL_Y) - _newGroupButton.Height / 2;
 
             Add
             (
@@ -190,18 +178,8 @@ namespace ClassicUO.Game.UI.Gumps
 
             LoadSkills();
 
-            Add(_resetGroups = new NiceButton(middle + S(TITLE_TO_SIDE - 50), S(TOP_ROLL_Y - 9), S(100), S(18),
-                                              ButtonAction.Activate, TazLang.Get("reset_groups"),
-                                              unicode: false,
-                                              font: 6)
-            {
-                ButtonParameter = 1,
-                IsSelectable = false,
-                //Alpha = 1f
-            });
-            // NiceButton renders its label through a child control; scale that subtree (size only,
-            // the position above is already in scaled space).
-            ApplyScaleRecursive(_resetGroups, scaleRootPosition: false);
+            AddTitleButton(TazLang.Get("new_group"), middle - S(TITLE_TO_SIDE), NEW_GROUP_BUTTON);
+            AddTitleButton(TazLang.Get("reset_groups"), middle + S(TITLE_TO_SIDE), RESET_GROUPS_BUTTON);
 
             _hitBox = new HitBox(S(160), 0, S(23), S(24));
             Add(_hitBox);
@@ -213,6 +191,34 @@ namespace ClassicUO.Game.UI.Gumps
 
             X = last_x;
             Y = last_y;
+        }
+
+        /// <summary>Adds a text button to the scroll's top roll, beside the title.</summary>
+        /// <param name="text">The button's text.</param>
+        /// <param name="center">Where the button's middle goes, in scaled space.</param>
+        /// <param name="buttonID">What <see cref="OnButtonClick"/> is given.</param>
+        private void AddTitleButton(string text, int center, int buttonID)
+        {
+            var button = new NiceButton
+            (
+                center - S(50),
+                S(TOP_ROLL_Y - 9),
+                S(100),
+                S(18),
+                ButtonAction.Activate,
+                text,
+                unicode: false,
+                font: 6
+            )
+            {
+                ButtonParameter = buttonID,
+                IsSelectable = false
+            };
+
+            Add(button);
+            // NiceButton renders its label through a child control; scale that subtree (size only,
+            // the position above is already in scaled space).
+            ApplyScaleRecursive(button, scaleRootPosition: false);
         }
 
         protected override void OnMove(int x, int y)
@@ -280,7 +286,7 @@ namespace ClassicUO.Game.UI.Gumps
 
         public override void OnButtonClick(int buttonID)
         {
-            if (buttonID == 0)
+            if (buttonID == NEW_GROUP_BUTTON)
             {
                 var g = new SkillsGroup
                 {
@@ -296,7 +302,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 _container.ReArrangeChildren();
             }
-            else if (buttonID == 1) // reset
+            else if (buttonID == RESET_GROUPS_BUTTON)
             {
                 UIManager.Add(
                     new MessageBoxGump(World, 300, 200,
@@ -360,7 +366,7 @@ namespace ClassicUO.Game.UI.Gumps
             _bottomLine.Y = Height - S(98);
             _bottomComment.Y = Height - S(85);
             _area.Height = Height - S(150 + _diffY);
-            _skillsLabelSum.Y = _bottomComment.Y + S(2);
+            _skillsLabelSum.Y = _bottomComment.Y + (_bottomComment.Height - _skillsLabelSum.Height) / 2;
             _checkReal.Y = Height - S(BOTTOM_ROLL_Y) - _checkReal.Height / 2;
             _checkCaps.Y = Height - S(BOTTOM_ROLL_Y) - _checkCaps.Height / 2;
         }

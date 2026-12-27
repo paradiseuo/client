@@ -431,7 +431,7 @@ namespace ClassicUO.Game.UI.Controls
                 case (int)buttonsOption.OpenMacroOptions:
                     UIManager.Gumps.OfType<MacroGump>().FirstOrDefault()?.Dispose();
 
-                    GameActions.OpenSettings(_gump.World, 4);
+                    MacrosWindow.Show();
                     break;
                 case (int)buttonsOption.OpenButtonEditor:
                     MacroButtonEditorWindow.Show(Macro);
