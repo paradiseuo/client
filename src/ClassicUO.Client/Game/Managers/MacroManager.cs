@@ -110,10 +110,9 @@ namespace ClassicUO.Game.Managers
 
             if (!File.Exists(path))
             {
-                Log.Trace("No macros.xml file. Creating a default file.");
+                Log.Trace("No macros.xml file. Starting with no macros.");
 
                 Clear();
-                CreateDefaultMacros();
                 Save();
 
                 return;
@@ -275,111 +274,6 @@ namespace ClassicUO.Game.Managers
             }
 
             return false;
-        }
-
-        private void CreateDefaultMacros()
-        {
-            PushToBack
-            (
-                new Macro
-                (
-                    TazLang.Get("paperdoll"),
-                    (SDL_Keycode)112,
-                    true,
-                    false,
-                    false
-                )
-                {
-                    Items = new MacroObject((MacroType)8, (MacroSubType)10)
-                    {
-                        SubMenuType = 1
-                    }
-                }
-            );
-
-            PushToBack
-            (
-                new Macro
-                (
-                    TazLang.Get("options"),
-                    (SDL_Keycode)111,
-                    true,
-                    false,
-                    false
-                )
-                {
-                    Items = new MacroObject((MacroType)8, (MacroSubType)9)
-                    {
-                        SubMenuType = 1
-                    }
-                }
-            );
-
-            PushToBack
-            (
-                new Macro
-                (
-                    TazLang.Get("journal"),
-                    (SDL_Keycode)106,
-                    true,
-                    false,
-                    false
-                )
-                {
-                    Items = new MacroObject((MacroType)8, (MacroSubType)12)
-                    {
-                        SubMenuType = 1
-                    }
-                }
-            );
-
-            PushToBack
-            (
-                new Macro
-                (
-                    TazLang.Get("backpack"),
-                    (SDL_Keycode)105,
-                    true,
-                    false,
-                    false
-                )
-                {
-                    Items = new MacroObject((MacroType)8, (MacroSubType)16)
-                    {
-                        SubMenuType = 1
-                    }
-                }
-            );
-
-            PushToBack
-            (
-                new Macro
-                (
-                    "Use last object",
-                    SDL_Keycode.SDLK_F5,
-                    false,
-                    false,
-                    false
-                )
-                {
-                    Items = new MacroObject(MacroType.LastObject, MacroSubType.Overview)
-                }
-            );
-
-            PushToBack
-            (
-                new Macro
-                (
-                    "Last target",
-                    SDL_Keycode.SDLK_F6,
-                    false,
-                    false,
-                    false
-                )
-                {
-                    Items = new MacroObject(MacroType.LastTarget, MacroSubType.Overview)
-                }
-            );
         }
 
         public List<Macro> GetAllMacros()
