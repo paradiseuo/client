@@ -52,6 +52,9 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** The maps are laid out in `Pages.txt`, in the markers repository, so changing a layout only needs a Markers-Deploy
 * ***Change:*** The world map has 3 zoom steps instead of 11: an overview that fits the whole map in the window, a region view, and a close-up. The overview is skipped when the region view already fits. Every marker group shows at every step on a dungeon's map
 * ***Change:*** Follow player and Tilt map are at the top of the world map's right-click menu. Pathfind shows only when the spot that was clicked is on the map the player is in
+* ***Change:*** The Loot Helper has no title. Its options button sits beside Loot All and Set Loot Bag
+* ***Fix:*** The page buttons in Options are all as wide as their column
+* ***Change:*** New Group in the skills window is text like Reset Groups, and the skill total uses the font of the skill values
 
 ## 12/26/26
 * ***New:*** Status, a button in the menu bar beside Paperdoll, opens the status window or brings it to the front

@@ -538,12 +538,15 @@ public class OptionsWindow : MyraControl
 
     private ButtonBase2 GetCategoryButton(string category)
     {
-        var unstyledButton = new ToggleTextButton(category, _ => NavigateTo(new SearchPath(category))) { SpringLoaded = true, Width = RAIL_WIDTH };
+        var unstyledButton = new ToggleTextButton(category, _ => NavigateTo(new SearchPath(category))) { SpringLoaded = true };
 
         // Each button listens to the category selection event and updates its pressed state accordingly
         SelectedCategoryChanged += (_, _) => unstyledButton.IsPressed = _currentCategory == category;
 
-        return ApplyTabStyleToButton(unstyledButton);
+        ButtonBase2 button = ApplyTabStyleToButton(unstyledButton);
+        button.Width = RAIL_WIDTH; // Applying a style resets the width, so it has to come after.
+
+        return button;
     }
 
     /// <summary>
