@@ -2,20 +2,23 @@
 
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
+using ClassicUO.Game.Managers.Hotkeys;
+using SDL3;
 
 namespace ClassicUO.Game.UI.Gumps;
 
 /// <summary>
-/// Opens the windows a character starts with on its first login: an action bar holding what they carry, and the info bar if the profile
-/// shows it. Both are then saved with the character's window layout, so a player who closes one keeps it closed.
+/// Opens the windows a character starts with on its first login: an action bar holding what they carry, on the number keys,
+/// and the info bar if the profile shows it. Both are then saved with the character's window layout, so a player who
+/// closes one keeps it closed.
 /// </summary>
 internal static class StarterGumps
 {
     /// <summary>Puts the info bar just below the top bar.</summary>
     private const int INFO_BAR_Y = 30;
 
-    /// <summary>Wider than a normal new bar, for extra room and so the configure hint in its name fits.</summary>
-    private const int ACTION_BAR_COLUMNS = 8;
+    /// <summary>One more than a normal new bar. Each cell gets a number key, which the bar's name tells the player.</summary>
+    private const int ACTION_BAR_COLUMNS = 6;
 
     /// <summary>
     /// The art of what the server gives a new character, in the bar's order: The Adventurer's Guide, bread, the lantern
@@ -34,12 +37,18 @@ internal static class StarterGumps
         {
             ActionBarGump bar = ActionBarGump.Create(
                 world,
-                TazLang.Get("actionbar_startername", "Action Bar - Right Click to Configure"),
+                TazLang.Get("actionbar_startername", "Action Bar - Hotkeys are 1-6"),
                 ACTION_BAR_COLUMNS
             );
 
             for (int i = 0; i < _startingItems.Length; i++)
                 bar.GetActionItem(i)?.SetGraphic(_startingItems[i], 0);
+
+            // The number keys' codes run in order, as their characters do.
+            for (int i = 0; i < ACTION_BAR_COLUMNS; i++)
+                bar.SetCellHotkey(i, new HotkeyBinding { Key = SDL.SDL_Keycode.SDLK_1 + i });
+
+            bar.RefreshHotkeyLabels();
         }
     }
 }
