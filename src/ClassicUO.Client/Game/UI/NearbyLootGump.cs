@@ -19,6 +19,9 @@ namespace ClassicUO.Game.UI
     public class NearbyLootGump : Gump
     {
         public const int WIDTH = 250;
+        private const int BUTTON_HEIGHT = 20;
+        private const int OPTIONS_WIDTH = 20;
+        private const int LOOT_BUTTON_WIDTH = (WIDTH - OPTIONS_WIDTH) / 2;
 
         public static int SelectedIndex
         {
@@ -69,20 +72,7 @@ namespace ClassicUO.Game.UI
 
             Add(_alphaBg = new AlphaBlendControl() { Width = Width, Height = Height });
 
-            Control c;
-            c = TextBox.GetOne("Nearby Loot", Assets.TrueTypeLoader.EMBEDDED_FONT, 24, Color.OrangeRed, TextBox.RTLOptions.DefaultCentered(WIDTH));
-            c.AcceptMouseInput = false;
-            Add(c);
-
-            Add(c = new NiceButton(Width - 20, 0, 20, 20, ButtonAction.Default, "+"));
-            c.SetTooltip("Options");
-            c.MouseUp += (s, e) =>
-            {
-                if (e.Button == MouseButtonType.Left)
-                    GenOptionsContext().Show();
-            };
-
-            Add(_lootButton = new NiceButton(0, c.Height, WIDTH >> 1, 20, ButtonAction.Default, "Loot All"));
+            Add(_lootButton = new NiceButton(0, 0, LOOT_BUTTON_WIDTH, BUTTON_HEIGHT, ButtonAction.Default, "Loot All"));
             _lootButton.MouseUp += (sender, e) =>
             {
                 if (e.Button == MouseButtonType.Left)
@@ -97,14 +87,24 @@ namespace ClassicUO.Game.UI
                 }
             };
 
-            Add(c = new NiceButton(WIDTH >> 1, c.Height, WIDTH >> 1, 20, ButtonAction.Default, "Set Loot Bag"));
-            c.MouseUp += (sender, e) =>
+            var bagButton = new NiceButton(LOOT_BUTTON_WIDTH, 0, LOOT_BUTTON_WIDTH, BUTTON_HEIGHT, ButtonAction.Default, "Set Loot Bag");
+            bagButton.MouseUp += (sender, e) =>
             {
                 if (e.Button != MouseButtonType.Left) return;
 
                 GameActions.Print(World, TazLang.Get("target_container_to_grab_items_into"));
                 World.TargetManager.SetTargeting(CursorTarget.SetGrabBag, 0, TargetType.Neutral);
             };
+            Add(bagButton);
+
+            var optionsButton = new NiceButton(WIDTH - OPTIONS_WIDTH, 0, OPTIONS_WIDTH, BUTTON_HEIGHT, ButtonAction.Default, "+");
+            optionsButton.SetTooltip("Options");
+            optionsButton.MouseUp += (s, e) =>
+            {
+                if (e.Button == MouseButtonType.Left)
+                    GenOptionsContext().Show();
+            };
+            Add(optionsButton);
 
             Add(_scrollArea = new ModernScrollArea(0, _lootButton.Y + _lootButton.Height, Width, Height - _lootButton.Y - _lootButton.Height)
             {
