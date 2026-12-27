@@ -195,10 +195,11 @@ namespace ClassicUO.Game.Scenes
         public bool DisconnectionRequested { get; set; }
 
         private bool UseLights =>
-            ProfileManager.CurrentProfile != null
-            && ProfileManager.CurrentProfile.UseCustomLightLevel
-                ? _world.Light.Personal < _world.Light.Overall
-                : _world.Light.RealPersonal < _world.Light.RealOverall;
+            _world.Light.IsFading
+            || (ProfileManager.CurrentProfile != null
+                && ProfileManager.CurrentProfile.UseCustomLightLevel
+                    ? _world.Light.Personal < _world.Light.Overall
+                    : _world.Light.RealPersonal < _world.Light.RealOverall);
 
         private bool UseAltLights =>
             ProfileManager.CurrentProfile != null
