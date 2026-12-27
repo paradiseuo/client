@@ -14,13 +14,13 @@ using ClassicUO.Utility.Logging;
 
 namespace ClassicUO.LegionScripting;
 
-[JsonSerializable(typeof(MacroLibrary.RepositoryTree))]
-internal partial class MacroLibraryJsonContext : JsonSerializerContext { }
+[JsonSerializable(typeof(ScriptLibrary.RepositoryTree))]
+internal partial class ScriptLibraryJsonContext : JsonSerializerContext { }
 
-/// <summary>Lists, fetches, and runs the macros in the shard's public macros repository.</summary>
-public static class MacroLibrary
+/// <summary>Lists, fetches, and runs the scripts in the shard's public <c>macros</c> repository.</summary>
+public static class ScriptLibrary
 {
-    /// <summary>The GitHub repository that holds the macros.</summary>
+    /// <summary>The GitHub repository that holds the scripts.</summary>
     public const string REPO = "paradiseuo/macros";
 
     // One request lists the whole repository. GitHub allows 60 an hour without an account, and text doesn't count.
@@ -37,49 +37,50 @@ public static class MacroLibrary
     };
 
     private static readonly Dictionary<string, LibraryScriptFile> _scripts = new();
-    private static List<LibraryMacro>? _macros;
+    private static List<LibraryEntry>? _entries;
     private static DateTime _listedAt;
 
-    /// <summary>Lists every macro, from memory when the list is recent.</summary>
-    /// <returns>The macros, sorted by folder and then by name.</returns>
+    /// <summary>Lists every script, from memory when the list is recent.</summary>
+    /// <param name="refresh">Whether to ask GitHub even when the list is recent.</param>
+    /// <returns>The scripts, sorted by folder and then by name.</returns>
     /// <exception cref="HttpRequestException">GitHub couldn't be reached or refused the request.</exception>
-    public static async Task<List<LibraryMacro>> GetMacrosAsync()
+    public static async Task<List<LibraryEntry>> GetEntriesAsync(bool refresh = false)
     {
-        List<LibraryMacro>? recent = _macros;
+        List<LibraryEntry>? recent = _entries;
 
-        if (recent != null && DateTime.UtcNow - _listedAt < _listLifetime)
+        if (!refresh && recent != null && DateTime.UtcNow - _listedAt < _listLifetime)
             return recent;
 
-        List<LibraryMacro> macros = ParseTree(await _httpClient.GetStringAsync(LIST_URL).ConfigureAwait(false));
-        _macros = macros;
+        List<LibraryEntry> entries = ParseTree(await _httpClient.GetStringAsync(LIST_URL).ConfigureAwait(false));
+        _entries = entries;
         _listedAt = DateTime.UtcNow;
 
-        return macros;
+        return entries;
     }
 
-    /// <summary>Fetches a macro's current text.</summary>
-    /// <param name="macro">The macro to fetch.</param>
+    /// <summary>Fetches a script's current text.</summary>
+    /// <param name="entry">The script to fetch.</param>
     /// <returns>Its text.</returns>
     /// <exception cref="HttpRequestException">GitHub couldn't be reached or refused the request.</exception>
-    public static Task<string> GetSourceAsync(LibraryMacro macro) =>
-        _httpClient.GetStringAsync(TEXT_URL + string.Join('/', macro.Path.Split('/').Select(Uri.EscapeDataString)));
+    public static Task<string> GetSourceAsync(LibraryEntry entry) =>
+        _httpClient.GetStringAsync(TEXT_URL + string.Join('/', entry.Path.Split('/').Select(Uri.EscapeDataString)));
 
-    /// <summary>Whether a macro is running. Main thread only.</summary>
-    /// <param name="macro">The macro to check.</param>
+    /// <summary>Whether a script is running. Main thread only.</summary>
+    /// <param name="entry">The script to check.</param>
     /// <returns>True while it runs.</returns>
-    public static bool IsPlaying(LibraryMacro macro) =>
-        _scripts.TryGetValue(macro.Path, out LibraryScriptFile? script) && script.IsPlaying;
+    public static bool IsPlaying(LibraryEntry entry) =>
+        _scripts.TryGetValue(entry.Path, out LibraryScriptFile? script) && script.IsPlaying;
 
-    /// <summary>Runs a macro, unless it's already running. Main thread only.</summary>
-    /// <param name="macro">The macro to run.</param>
+    /// <summary>Runs a script, unless it's already running. Main thread only.</summary>
+    /// <param name="entry">The script to run.</param>
     /// <param name="source">Its text.</param>
-    public static void Play(LibraryMacro macro, string source)
+    public static void Play(LibraryEntry entry, string source)
     {
         // A script that is running, or stuck in the background, has to be reused so that it can't run twice.
-        if (!_scripts.TryGetValue(macro.Path, out LibraryScriptFile? script) || (!script.IsPlaying && !script.IsZombie))
+        if (!_scripts.TryGetValue(entry.Path, out LibraryScriptFile? script) || (!script.IsPlaying && !script.IsZombie))
         {
-            script = new LibraryScriptFile(World.Instance, macro);
-            _scripts[macro.Path] = script;
+            script = new LibraryScriptFile(World.Instance, entry);
+            _scripts[entry.Path] = script;
         }
 
         if (script.IsPlaying)
@@ -89,11 +90,11 @@ public static class MacroLibrary
         LegionScripting.PlayScript(script);
     }
 
-    /// <summary>Stops a running macro. Main thread only.</summary>
-    /// <param name="macro">The macro to stop.</param>
-    public static void Stop(LibraryMacro macro)
+    /// <summary>Stops a running script. Main thread only.</summary>
+    /// <param name="entry">The script to stop.</param>
+    public static void Stop(LibraryEntry entry)
     {
-        if (_scripts.TryGetValue(macro.Path, out LibraryScriptFile? script))
+        if (_scripts.TryGetValue(entry.Path, out LibraryScriptFile? script))
             LegionScripting.StopScript(script);
     }
 
@@ -118,7 +119,7 @@ public static class MacroLibrary
             using (var writer = new StreamWriter(stream))
                 writer.Write(contents);
 
-            GameActions.Print(World.Instance, TazLang.GetEx("macrolibrary_saved", "Saved {0} to your macros.", [savedName]));
+            GameActions.Print(World.Instance, TazLang.GetEx("scriptlibrary_saved", "Saved {0} to your scripts.", [savedName]));
             ScriptManagerWindow.Instance?.Refresh();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -126,26 +127,26 @@ public static class MacroLibrary
             Log.Error($"Couldn't save a copy of {fileName}: {e}");
             GameActions.Print(
                 World.Instance,
-                TazLang.GetEx("macrolibrary_save_failed", "Couldn't save {0}.", [fileName]),
+                TazLang.GetEx("scriptlibrary_save_failed", "Couldn't save {0}.", [fileName]),
                 Constants.HUE_ERROR
             );
         }
     }
 
-    /// <summary>Picks the macros out of GitHub's listing of the repository.</summary>
+    /// <summary>Picks the scripts out of GitHub's listing of the repository.</summary>
     /// <param name="json">GitHub's answer.</param>
-    /// <returns>The macros, sorted by folder and then by name.</returns>
+    /// <returns>The scripts, sorted by folder and then by name.</returns>
     /// <exception cref="JsonException">The answer isn't a listing.</exception>
-    internal static List<LibraryMacro> ParseTree(string json)
+    internal static List<LibraryEntry> ParseTree(string json)
     {
-        RepositoryTree? tree = JsonSerializer.Deserialize(json, MacroLibraryJsonContext.Default.RepositoryTree);
+        RepositoryTree? tree = JsonSerializer.Deserialize(json, ScriptLibraryJsonContext.Default.RepositoryTree);
 
         return (tree?.Tree ?? [])
-            .Where(entry => entry.Type == "blob")
-            .Select(entry => LibraryMacro.FromPath(entry.Path))
-            .OfType<LibraryMacro>()
-            .OrderBy(macro => macro.Folder, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(macro => macro.Name, StringComparer.OrdinalIgnoreCase)
+            .Where(file => file.Type == "blob")
+            .Select(file => LibraryEntry.FromPath(file.Path))
+            .OfType<LibraryEntry>()
+            .OrderBy(entry => entry.Folder, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 

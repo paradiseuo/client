@@ -7,6 +7,10 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Removed:*** The starting point, stat, and skill screens of character creation. It goes from appearance straight to the starting town, since the server starts every character the same way
 * ***New:*** The view fades to a new brightness over 1.5 seconds, such as on entering a dungeon or casting Night Sight. Lightning flashes and the first light after login still apply at once
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen
+* ***New:*** The Scripts window lists the shard's shared scripts under the player's own, in the same categories as the skills window, folded until opened. The separate library window is gone
+* ***Change:*** The Python files are called scripts, and macros are only the lists of actions that a key or button sets off. The scripts folder moves to `Data/Scripts` by itself, and the commands are `playscript`, `stopscript`, and `togglescript`, with the old names still working
+* ***New:*** Macros have a window of their own under Tools, in place of the Assistant's Macros tab
+* ***Removed:*** Commands and Patch Notes in the menu bar's Info menu
 * ***Fix:*** The light of a glowing creature, such as a fire elemental, is centered on its body whichever way it faces, and no longer goes out beside a wall
 * ***New:*** The hue of a glowing creature's light item picks its color, by its number in `LightColors.cs`. 33 is a new medium orange
 * ***Change:*** The menu bar's labels are light on a plain dark backing instead of black on marble, and all sit at the same height. The bar itself is darker to match

@@ -7,10 +7,10 @@ using Xunit;
 
 namespace ClassicUO.UnitTests.LegionScripting;
 
-public class MacroLibraryTests
+public class ScriptLibraryTests
 {
     [Fact]
-    public void ListsMacrosByFolderAndName()
+    public void ListsScriptsByFolderAndName()
     {
         const string json = """
             {"sha":"1","truncated":false,"tree":[
@@ -24,8 +24,8 @@ public class MacroLibraryTests
             ]}
             """;
 
-        MacroLibrary.ParseTree(json)
-            .Select(macro => $"{macro.Folder}: {macro.Name}")
+        ScriptLibrary.ParseTree(json)
+            .Select(entry => $"{entry.Folder}: {entry.Name}")
             .Should()
             .Equal("Training: Anatomy", "Training: Mining", "Utility: Auto Bandage");
     }
@@ -41,5 +41,5 @@ public class MacroLibraryTests
     [InlineData("Training/..\\Anatomy.py")]
     [InlineData("Training/C:Anatomy.py")]
     [InlineData("Training/.py")]
-    public void RefusesAnythingElse(string? path) => LibraryMacro.FromPath(path).Should().BeNull();
+    public void RefusesAnythingElse(string? path) => LibraryEntry.FromPath(path).Should().BeNull();
 }

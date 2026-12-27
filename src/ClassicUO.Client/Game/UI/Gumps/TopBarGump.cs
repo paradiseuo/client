@@ -302,7 +302,8 @@ namespace ClassicUO.Game.UI.Gumps
         private ContextMenuControl BuildToolsMenu()
         {
             var menu = new ContextMenuControl(this);
-            menu.Add(TazLang.Get("topbargump_macros", "Macros"), ScriptManagerWindow.Show);
+            menu.Add(TazLang.Get("topbargump_macros", "Macros"), MacrosWindow.Show);
+            menu.Add(TazLang.Get("topbargump_scripts", "Scripts"), ScriptManagerWindow.Show);
             menu.Add(TazLang.Get("topbargump_assistant", "Assistant"), AssistantWindow.Show);
             menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
             menu.Add(TazLang.Get("topbargump_newactionbar", "New Action Bar"), PromptNewActionBar);
@@ -314,9 +315,7 @@ namespace ClassicUO.Game.UI.Gumps
         private ContextMenuControl BuildInfoMenu()
         {
             var menu = new ContextMenuControl(this);
-            menu.Add(TazLang.Get("topbargump_commandsentry", "Commands"), () => UIManager.Add(new CommandsGump(World)));
             menu.Add(TazLang.Get("topbargump_wiki", "Wiki"), () => PlatformHelper.LaunchBrowser(WIKI_URL));
-            menu.Add(TazLang.Get("topbargump_patchnotes", "Patch Notes"), () => PlatformHelper.LaunchBrowser(WIKI_URL + "patch_notes"));
             menu.Add(TazLang.Get("topbargump_help", "Help"), () => GameActions.RequestHelp());
             menu.Add(TazLang.Get("topbargump_togglenameplates", "Nameplates"), () => World.NameOverHeadManager.ToggleOverheads());
             menu.Add(TazLang.Get("topbargump_buffs", "Buffs"), () => GameActions.OpenBuffBar(World));
