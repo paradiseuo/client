@@ -102,7 +102,7 @@ namespace ClassicUO.Game.UI.Gumps
         protected override void OnMove(int x, int y)
         {
             base.OnMove(x, y);
-            ProfileManager.CurrentProfile.StatusGumpPosition = Location;
+            ProfileManager.CurrentProfile.StatusGumpPosition = Home;
         }
 
         public override void OnMouseDown(int x, int y, MouseButtonType button)

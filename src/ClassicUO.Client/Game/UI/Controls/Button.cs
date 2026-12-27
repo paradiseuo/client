@@ -19,7 +19,7 @@ namespace ClassicUO.Game.UI.Controls
 
     public class Button : Control
     {
-        private readonly string _caption;
+        private string _caption;
         private bool _entered;
         private bool _hasBeenClicked; //Use in python api
         private readonly RenderedText[] _fontTexture;
@@ -175,6 +175,25 @@ namespace ClassicUO.Game.UI.Controls
         public int CaptionHeight { get; set; }
 
         public bool ContainsByBounds { get; set; }
+
+        /// <summary>The button's label. A button made without one can't be given one later.</summary>
+        public string Caption
+        {
+            get => _caption;
+            set
+            {
+                if (_fontTexture == null || _caption == value)
+                    return;
+
+                _caption = value;
+
+                foreach (RenderedText text in _fontTexture)
+                {
+                    if (text != null)
+                        text.Text = value;
+                }
+            }
+        }
 
         protected override void OnMouseEnter(int x, int y) => _entered = true;
 

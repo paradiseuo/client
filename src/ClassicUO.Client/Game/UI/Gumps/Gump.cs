@@ -134,8 +134,9 @@ namespace ClassicUO.Game.UI.Gumps
         public virtual void Save(XmlTextWriter writer)
         {
             writer.WriteAttributeString("type", ((int)GumpType).ToString());
-            writer.WriteAttributeString("x", X.ToString());
-            writer.WriteAttributeString("y", Y.ToString());
+            Point home = Home;
+            writer.WriteAttributeString("x", home.X.ToString());
+            writer.WriteAttributeString("y", home.Y.ToString());
             writer.WriteAttributeString("serial", LocalSerial.ToString());
             writer.WriteAttributeString("serverSerial", ServerSerial.ToString());
             writer.WriteAttributeString("isLocked", isLocked.ToString());
@@ -174,6 +175,15 @@ namespace ClassicUO.Game.UI.Gumps
             CenterYInViewPort();
             return this;
         }
+
+        /// <summary>Whether the window places itself, so nothing else should when the game window changes size.</summary>
+        public virtual bool KeepsOwnPlace => false;
+
+        /// <summary>
+        /// The spot to save for this window: where the player left it, even while a small game window has it pushed
+        /// elsewhere.
+        /// </summary>
+        public Point Home => WindowSpots.HomeOf(this);
 
         /// <summary>Moves the window, along with any windows attached to it, so that all of it shows.</summary>
         public virtual void SnapInScreen()

@@ -948,12 +948,12 @@ public partial class GridContainer : ResizableGump
 
             if (IsPlayerBackpack && ProfileManager.CurrentProfile != null)
             {
-                ProfileManager.CurrentProfile.BackpackGridPosition = Location;
+                ProfileManager.CurrentProfile.BackpackGridPosition = Home;
                 ProfileManager.CurrentProfile.BackpackGridSize = new Point(Width, Height);
             }
             else if (_isCorpse && ProfileManager.CurrentProfile != null)
             {
-                ProfileManager.CurrentProfile.CoprseContainerPosition = Location;
+                ProfileManager.CurrentProfile.CoprseContainerPosition = Home;
             }
 
             Item item = World.Items.Get(LocalSerial);
@@ -1246,7 +1246,7 @@ public partial class GridContainer : ResizableGump
             }
 
             if (IsPlayerBackpack && Location != ProfileManager.CurrentProfile.BackpackGridPosition)
-                ProfileManager.CurrentProfile.BackpackGridPosition = Location;
+                ProfileManager.CurrentProfile.BackpackGridPosition = Home;
 
             if (UIManager.MouseOverControl != null &&
                 (UIManager.MouseOverControl == this || UIManager.MouseOverControl.RootParent == this))

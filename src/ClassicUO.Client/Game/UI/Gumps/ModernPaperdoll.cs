@@ -264,14 +264,14 @@ namespace ClassicUO.Game.UI.Gumps
               lastX = X;
               lastY = Y;
               if (ProfileManager.CurrentProfile != null)
-                  ProfileManager.CurrentProfile.ModernPaperdollPosition = new Point(X, Y);
+                  ProfileManager.CurrentProfile.ModernPaperdollPosition = Home;
           }
         }
 
         public override void Dispose()
         {
             if (ProfileManager.CurrentProfile != null)
-                ProfileManager.CurrentProfile.ModernPaperdollPosition = new Point(X, Y);
+                ProfileManager.CurrentProfile.ModernPaperdollPosition = Home;
             lastX = X;
             lastY = Y;
 

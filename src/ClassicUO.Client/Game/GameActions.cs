@@ -567,6 +567,7 @@ internal static class GameActions
 
     internal static bool OpenBackpack(World world)
     {
+        QuietBackpack.Cancel();
         Item backpack = world.Player.Backpack;
 
         if (backpack == null)

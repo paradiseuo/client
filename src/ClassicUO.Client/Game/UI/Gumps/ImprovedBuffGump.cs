@@ -4,6 +4,7 @@ using ClassicUO.Game.UI.Controls;
 using System;
 using System.Collections.Generic;
 using System.Xml;
+using Microsoft.Xna.Framework;
 
 namespace ClassicUO.Game.UI.Gumps
 {
@@ -173,8 +174,9 @@ namespace ClassicUO.Game.UI.Gumps
             //Need to override base here, don't call it.
 
             writer.WriteAttributeString("type", ((int)GumpType).ToString());
-            writer.WriteAttributeString("x", X.ToString());
-            writer.WriteAttributeString("y", (_direction ? Y : Bounds.Bottom - PADDING_HANDLE).ToString());
+            Point home = Home;
+            writer.WriteAttributeString("x", home.X.ToString());
+            writer.WriteAttributeString("y", (home.Y + (_direction ? 0 : Height - PADDING_HANDLE)).ToString());
             writer.WriteAttributeString("serial", LocalSerial.ToString());
             writer.WriteAttributeString("serverSerial", ServerSerial.ToString());
             writer.WriteAttributeString("isLocked", IsLocked.ToString());

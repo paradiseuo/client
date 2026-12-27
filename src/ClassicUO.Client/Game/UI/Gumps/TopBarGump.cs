@@ -50,6 +50,13 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Height of a label with no letters that hang below the line, which every label is centered by.</summary>
         private readonly int _labelHeight = MeasureLabel("S");
 
+        /// <summary>How often the FPS and ping buttons change, in milliseconds, slow enough to read.</summary>
+        private const int READOUT_INTERVAL = 500;
+
+        private readonly RighClickableButton _fpsButton;
+        private readonly RighClickableButton _pingButton;
+        private uint _nextReadout;
+
         private RighClickableButton XmlGumps;
 
         private TopBarGump(World world) : base(world, 0, 0)
@@ -120,6 +127,8 @@ namespace ClassicUO.Game.UI.Gumps
             AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)));
             AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
             AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
+            _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump);
+            _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump);
             AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)));
             AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
 
@@ -205,6 +214,28 @@ namespace ClassicUO.Game.UI.Gumps
             return button;
         }
 
+        /// <summary>
+        /// Adds a bar button that shows a number, wide enough for three digits so the buttons after it hold still.
+        /// </summary>
+        /// <param name="startX">Left edge for the new button; moved past it on return.</param>
+        /// <param name="labelKey">Language key of the label, with the number's place in it.</param>
+        /// <param name="onClick">Action run when the button is clicked.</param>
+        private RighClickableButton AddReadoutButton(ref int startX, string labelKey, System.Action onClick) =>
+            AddActionButton(ref startX, TazLang.Get(labelKey, ["888"]), onClick);
+
+        private void UpdateReadouts()
+        {
+            if (Time.Ticks < _nextReadout)
+                return;
+
+            _nextReadout = Time.Ticks + READOUT_INTERVAL;
+            NetStatistics network = AsyncNetClient.Socket.Statistics;
+            string ping = network.CurrentPingSource == PingSource.Disabled ? "-" : System.Math.Min(network.Ping, 999).ToString();
+
+            _fpsButton.Caption = TazLang.Get("topbargump_fps", [System.Math.Min(CUOEnviroment.CurrentRefreshRate, 999).ToString()]);
+            _pingButton.Caption = TazLang.Get("topbargump_ping", [ping]);
+        }
+
         private static int MeasureLabel(string text)
         {
             RenderedText label = RenderedText.Create(text, LABEL_HUE, LABEL_FONT, true);
@@ -274,9 +305,12 @@ namespace ClassicUO.Game.UI.Gumps
         {
             base.Update();
 
+            if (!IsDisposed)
+                UpdateReadouts();
+
             // Whatever moved it off, such as a smaller game window or an old saved spot, the bar always comes back.
             if (!IsDisposed && UIManager.DraggingControl != this)
-                SnapInScreen();
+                WindowSpots.Fit(this);
         }
 
         /// <inheritdoc/>
@@ -319,8 +353,6 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(TazLang.Get("topbargump_help", "Help"), () => GameActions.RequestHelp());
             menu.Add(TazLang.Get("topbargump_togglenameplates", "Nameplates"), () => World.NameOverHeadManager.ToggleOverheads());
             menu.Add(TazLang.Get("topbargump_buffs", "Buffs"), () => GameActions.OpenBuffBar(World));
-            menu.Add(TazLang.Get("topbargump_fps", "FPS"), ToggleDebugGump);
-            menu.Add(TazLang.Get("topbargump_ping", "Ping"), ToggleNetworkStatsGump);
 
             return menu;
         }
@@ -477,7 +509,7 @@ namespace ClassicUO.Game.UI.Gumps
                 X = 0;
                 Y = 0;
 
-                ProfileManager.CurrentProfile.TopbarGumpPosition = Location;
+                ProfileManager.CurrentProfile.TopbarGumpPosition = Home;
             }
         }
 
@@ -490,7 +522,7 @@ namespace ClassicUO.Game.UI.Gumps
         protected override void OnDragEnd(int x, int y)
         {
             base.OnDragEnd(x, y);
-            ProfileManager.CurrentProfile.TopbarGumpPosition = Location;
+            ProfileManager.CurrentProfile.TopbarGumpPosition = Home;
         }
 
         /// <summary>Does nothing: each button runs its own action when it's clicked.</summary>

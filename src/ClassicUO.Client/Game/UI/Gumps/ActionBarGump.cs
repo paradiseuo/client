@@ -53,6 +53,9 @@ namespace ClassicUO.Game.UI.Gumps
         private int _barId;
         private bool _showLabel = true;
 
+        /// <summary>Space under a centered bar, so the chat line can be read and typed on.</summary>
+        private const int BOTTOM_MARGIN = 28;
+
         /// <summary>Restore constructor: state is filled in by <see cref="Restore"/>.</summary>
         public ActionBarGump(World world) : base(world, 0, 0)
         {
@@ -101,6 +104,15 @@ namespace ClassicUO.Game.UI.Gumps
 
         /// <summary>Height of the title strip, or zero when the name label is hidden so the cells sit flush to the top.</summary>
         private int HeaderHeight => _showLabel ? HEADER_HEIGHT : 0;
+
+        /// <summary>
+        /// Whether the bar keeps itself at the bottom center of the game window, whatever its size. Dragging the bar away
+        /// turns this off.
+        /// </summary>
+        public bool IsCentered { get; set; } = true;
+
+        /// <inheritdoc/>
+        public override bool KeepsOwnPlace => IsCentered;
 
         /// <summary>Whether the bar's name label is shown in its header strip.</summary>
         public bool ShowLabel => _showLabel;
@@ -436,6 +448,7 @@ namespace ClassicUO.Game.UI.Gumps
                 new ContextMenuItemEntry(TazLang.Get("actionbar_rename", "Rename bar"), Rename),
                 new ContextMenuItemEntry(_showLabel ? TazLang.Get("actionbar_hidelabel", "Hide label") : TazLang.Get("actionbar_showlabel", "Show label"), ToggleLabel),
                 size,
+                new ContextMenuItemEntry(TazLang.Get("actionbar_centered", "Keep at bottom center"), () => IsCentered = !IsCentered, true, IsCentered),
                 showHotkeys,
                 new ContextMenuItemEntry(TazLang.Get("actionbar_delete", "Delete bar"), Dispose)
             ];
@@ -506,6 +519,7 @@ namespace ClassicUO.Game.UI.Gumps
             writer.WriteAttributeString("columns", _columns.ToString());
             writer.WriteAttributeString("rectsize", _rectSize.ToString());
             writer.WriteAttributeString("showlabel", _showLabel.ToString());
+            writer.WriteAttributeString("centered", IsCentered.ToString());
 
             ActionItem[] controls = GetControls<ActionItem>();
 
@@ -579,6 +593,9 @@ namespace ClassicUO.Game.UI.Gumps
             // Missing attribute keeps the label visible (matching the pre-option default).
             _showLabel = !xml.HasAttribute("showlabel") || (bool.TryParse(xml.GetAttribute("showlabel"), out bool showLabel) && showLabel);
 
+            // A bar saved before this option existed stays where the player put it.
+            IsCentered = bool.TryParse(xml.GetAttribute("centered"), out bool centered) && centered;
+
             BuildGump();
 
             XmlElement controlsXml = xml["controls"];
@@ -627,6 +644,43 @@ namespace ClassicUO.Game.UI.Gumps
             }
 
             RefreshHotkeyLabels();
+        }
+
+        /// <inheritdoc/>
+        public override void Update()
+        {
+            base.Update();
+
+            if (IsDisposed || !IsCentered || UIManager.DraggingControl == this)
+                return;
+
+            Point spot = FindCenteredSpot();
+
+            if (Location != spot)
+                Location = spot;
+        }
+
+        /// <inheritdoc/>
+        protected override void OnDragEnd(int x, int y)
+        {
+            base.OnDragEnd(x, y);
+
+            if (Location != FindCenteredSpot())
+                IsCentered = false;
+        }
+
+        /// <summary>Finds this bar's place at the bottom center, above any older bars that are kept there too.</summary>
+        private Point FindCenteredSpot()
+        {
+            int bottom = ScaleHelper.LogicalWindowHeight - BOTTOM_MARGIN;
+
+            foreach (IGui gui in UIManager.Gumps)
+                if (gui is ActionBarGump { IsDisposed: false, IsCentered: true } bar && bar._barId < _barId)
+                    bottom -= bar.Height;
+
+            var area = new Rectangle((ScaleHelper.LogicalWindowWidth - Width) / 2, bottom - Height, Width, Height);
+
+            return ScreenEdges.KeepInside(area);
         }
 
         protected override void OnLockedChanged()
