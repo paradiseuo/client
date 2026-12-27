@@ -21,8 +21,16 @@ namespace ClassicUO.Game.UI.Gumps.Login
         private const int SCREEN_WIDTH = 640;
         private const int SCREEN_HEIGHT = 480;
 
-        /// <summary>Space between the version numbers and the edges of the screen.</summary>
+        /// <summary>Space between the version numbers and the sides of the screen.</summary>
         private const int VERSION_MARGIN = 6;
+        private const int VERSION_BAR_HEIGHT = 28;
+
+        /// <summary>
+        /// Where the version font's letters start inside their label, and how tall they are. The label has more empty space
+        /// under the letters than over them, so centering the label itself would leave them too high.
+        /// </summary>
+        private const int VERSION_LETTER_TOP = 2;
+        private const int VERSION_LETTER_HEIGHT = 8;
         private const ushort VERSION_HUE = 0x034E;
         private const float VERSION_BAR_ALPHA = 0.7f;
 
@@ -430,14 +438,13 @@ namespace ClassicUO.Game.UI.Gumps.Login
             var uoVersion = new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, VERSION_HUE, font: 9);
             var clientVersion = new Label(TazLang.Get("tazuoversion", [CUOEnviroment.Version]), false, VERSION_HUE, font: 9);
 
-            int barHeight = Math.Max(uoVersion.Height, clientVersion.Height) + VERSION_MARGIN * 2;
-            int barY = SCREEN_HEIGHT - barHeight;
+            const int BAR_Y = SCREEN_HEIGHT - VERSION_BAR_HEIGHT;
 
             uoVersion.X = VERSION_MARGIN;
             clientVersion.X = SCREEN_WIDTH - clientVersion.Width - VERSION_MARGIN;
-            uoVersion.Y = clientVersion.Y = barY + VERSION_MARGIN;
+            uoVersion.Y = clientVersion.Y = BAR_Y + (VERSION_BAR_HEIGHT - VERSION_LETTER_HEIGHT) / 2 - VERSION_LETTER_TOP;
 
-            Add(new AlphaBlendControl(VERSION_BAR_ALPHA) { Y = barY, Width = SCREEN_WIDTH, Height = barHeight });
+            Add(new AlphaBlendControl(VERSION_BAR_ALPHA) { Y = BAR_Y, Width = SCREEN_WIDTH, Height = VERSION_BAR_HEIGHT });
             Add(uoVersion);
             Add(clientVersion);
         }

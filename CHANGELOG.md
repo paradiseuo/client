@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Fix:*** The login screen's version numbers sit in the middle of their bar
 * ***Removed:*** The macros a new account started with, such as Alt+P for the paperdoll. The menu bar opens the same windows, and a new account starts with no macros
 * ***New:*** The world map outlines guard zones with a dashed white line. Show guard zones, in the Show part of its right-click menu, turns it off
 * ***Change:*** Everything a player can change is in one `Settings` folder beside the launcher: `Shared` for what every account uses, `Scripts`, and a folder for each account with one for each of its characters. Options, macros, hotkeys, sound, and filters follow the account, and window positions, dress, looting, and shopping follow the character. Old settings are copied over once, and the old files stay where they were
