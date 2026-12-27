@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Removed:*** The starting point, stat, and skill screens of character creation. It goes from appearance straight to the starting town, since the server starts every character the same way
 * ***New:*** The view fades to a new brightness over 1.5 seconds, such as on entering a dungeon or casting Night Sight. Lightning flashes and the first light after login still apply at once
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen
 * ***Fix:*** The light of a glowing creature, such as a fire elemental, is centered on its body whichever way it faces, and no longer goes out beside a wall
