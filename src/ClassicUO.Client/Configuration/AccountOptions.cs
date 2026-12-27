@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.ComponentModel;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -7,7 +8,7 @@ using System.Text.Json.Serialization.Metadata;
 namespace ClassicUO.Configuration;
 
 /// <summary>The part of a <see cref="Profile" /> that every character on the account shares, kept in the account's folder.</summary>
-internal sealed class AccountOptions : JsonSave<AccountOptions>
+internal sealed class AccountOptions : JsonSave<AccountOptions>, INotifyPropertyChanged
 {
     /// <summary>The name of the file.</summary>
     public const string FILE_NAME = "options.json";
