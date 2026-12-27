@@ -472,7 +472,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
         private string AccountName => CUOEnviroment.IsLauncherAccount ? Settings.GlobalSettings.Username : _textboxAccount.Text;
 
         /// <summary>Shortens an account's name the way the launcher does, for players who stream or share screenshots.</summary>
-        private static string HideName(string name) => string.IsNullOrEmpty(name) ? name : $"{name[..Math.Min(3, name.Length - 1)]}****";
+        private static string HideName(string name) => string.IsNullOrEmpty(name) ? name : $"{name[..Math.Min(3, name.Length - 1)]}***";
 
         private void SaveCheckboxStatus()
         {
