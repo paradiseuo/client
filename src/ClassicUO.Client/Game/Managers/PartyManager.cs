@@ -34,6 +34,7 @@ namespace ClassicUO.Game.Managers
             byte code = p.ReadUInt8();
 
             bool add = false;
+            bool wasMember = Contains(_world.Player);
 
             switch (code)
             {
@@ -157,6 +158,10 @@ namespace ClassicUO.Game.Managers
                         Clear();
                     }
 
+                    // The server lets a new member's party loot them until it hears otherwise, so tell it what the party
+                    // window says.
+                    if (!wasMember && Contains(_world.Player))
+                        GameActions.RequestPartyLootState(CanLoot);
 
                     UIManager.GetGump<PartyGump>()?.RequestUpdateContents();
 

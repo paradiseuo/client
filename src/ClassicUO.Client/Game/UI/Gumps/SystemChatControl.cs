@@ -707,6 +707,7 @@ namespace ClassicUO.Game.UI.Gumps
                                 if (_gump.World.Party.Leader != 0)
                                 {
                                     _gump.World.Party.CanLoot = !_gump.World.Party.CanLoot;
+                                    GameActions.RequestPartyLootState(_gump.World.Party.CanLoot);
                                 }
                                 else
                                 {
