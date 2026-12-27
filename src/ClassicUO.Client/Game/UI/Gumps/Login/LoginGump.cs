@@ -4,7 +4,6 @@ using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Scenes;
 using ClassicUO.Game.UI.Controls;
-using ClassicUO.Game.UI.MyraWindows;
 using ClassicUO.Input;
 using ClassicUO.Assets;
 using ClassicUO.Renderer;
@@ -17,6 +16,12 @@ namespace ClassicUO.Game.UI.Gumps.Login
 {
     public class LoginGump : Gump
     {
+        /// <summary>Width of the login screen's art, which the gump's layout is based on.</summary>
+        private const int SCREEN_WIDTH = 640;
+
+        /// <summary>Space between the version numbers and the edges of the screen.</summary>
+        private const int VERSION_MARGIN = 6;
+
         private readonly ushort _buttonNormal;
         private readonly ushort _buttonOver;
         private readonly Checkbox _checkboxAutologin;
@@ -56,17 +61,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 //UO Flag
                 Add(new GumpPic(0, 4, 0x15A0, 0) { AcceptKeyboardInput = false });
 
-                // Quit Button
-                Add
-                (
-                    new Button((int)Buttons.Quit, 0x1589, 0x158B, 0x158A)
-                    {
-                        X = 555,
-                        Y = 4,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
-
                 //Login Panel
                 Add
                 (
@@ -83,17 +77,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 {
                     Add(new GumpPic(286, 45, 0x058A, 0));
                 }
-
-                // Credits
-                Add
-                (
-                    new Button((int)Buttons.Credits, 0x1583, 0x1585, 0x1584)
-                    {
-                        X = 60,
-                        Y = 385,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
 
                 // Login to ultima online
                 Add
@@ -182,28 +165,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 _buttonOver = 0x5CB;
 
                 Add(new GumpPic(0, 0, 0x014E, 0));
-
-                //// Quit Button
-                Add
-                (
-                    new Button((int)Buttons.Quit, 0x05CA, 0x05C9, 0x05C8)
-                    {
-                        X = 25,
-                        Y = 240,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
-
-                //// Credit Button
-                Add
-                (
-                    new Button((int)Buttons.Credits, 0x05D0, 0x05CF, 0x5CE)
-                    {
-                        X = 530,
-                        Y = 125,
-                        ButtonAction = ButtonAction.Activate
-                    }
-                );
 
                 // Arrow Button
                 Add
@@ -445,126 +406,25 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 font: 9
             )
             {
-                Y = 5
+                Y = VERSION_MARGIN + 15
             };
-            loadTimeLabel.X = 640 - loadTimeLabel.Width - 5;
+            loadTimeLabel.X = SCREEN_WIDTH - loadTimeLabel.Width - VERSION_MARGIN;
             Add(loadTimeLabel);
 #endif
 
+            // The UO version is in the top left corner, and ours is in the top right.
             Add
             (
                 new Label(TazLang.Get("uoversion", [Settings.GlobalSettings.ClientVersion]), false, 0x034E, font: 9)
                 {
-                    X = 286,
-                    Y = 453
+                    X = VERSION_MARGIN,
+                    Y = VERSION_MARGIN
                 }
             );
 
-            Add
-            (
-                new Label(TazLang.Get("tazuoversion", [CUOEnviroment.Version]), false, 0x034E, font: 9)
-                {
-                    X = 286,
-                    Y = 465
-                }
-            );
-
-            var optionsButton = new NiceButton(5, 5, 80, 30, ButtonAction.Default, TazLang.Get("options")) { IsSelectable = false, BackgroundColor = new Color(0.7f, 0.7f, 0.7f, 0.7f) };
-            optionsButton.MouseDown += (s,e) =>
-            {
-                ContextMenuControl c = GenOptionsContext();
-                optionsButton.ContextMenu = c;
-                c.Show();
-            };
-            Add(optionsButton);
-        }
-
-        private ContextMenuControl GenOptionsContext()
-        {
-            var c = new ContextMenuControl(this);
-            c.Add(new ContextMenuItemEntry(TazLang.Get("skipserverselectdesc"), () =>
-            {
-                ProfileManager.GlobalSettings.SkipServerSelection = !ProfileManager.GlobalSettings.SkipServerSelection;
-            }, true, ProfileManager.GlobalSettings.SkipServerSelection));
-
-            c.Add(new ContextMenuItemEntry(TazLang.Get("editsettings"), OpenEditSettings, true, false));
-
-            c.Add(new ContextMenuItemEntry(TazLang.Get("logingump_loghistory", "Log History"), LogHistoryWindow.Show, true, false));
-
-            return c;
-        }
-
-        private void OpenEditSettings()
-        {
-            var existing = QuickOptionsWindow.GetExisting(TazLang.Get("editsettings"));
-            if (existing != null)
-            {
-                existing.CenterInScreen();
-                existing.BringOnTop();
-                return;
-            }
-
-            Settings s = Settings.GlobalSettings;
-
-            var w = new QuickOptionsWindow(TazLang.Get("editsettings"));
-
-            w.AddInput(TazLang.Get("ipentry"), s.IP, v => { s.IP = v; s.Save(); }, 200, TazLang.Get("iporhostnamedesc"));
-
-            w.AddInput(TazLang.Get("portentry"), s.Port.ToString(), v =>
-            {
-                if (ushort.TryParse(v, out ushort port) && port >= 1)
-                {
-                    s.Port = port;
-                    s.Save();
-                }
-            }, 80, TazLang.Get("serverporttooltip"));
-
-            w.AddCheckbox(TazLang.Get("autologin"), s.AutoLogin, v => { s.AutoLogin = v; s.Save(); },
-                TazLang.Get("autologintooltip"));
-
-            w.AddCheckbox(TazLang.Get("reconnect"), s.Reconnect, v => { s.Reconnect = v; s.Save(); },
-                TazLang.Get("autoreconnecttooltip"));
-
-            w.AddInput(TazLang.Get("reconnecttimeentry"), s.ReconnectTime.ToString(), v =>
-            {
-                if (int.TryParse(v, out int time) && time >= 0)
-                {
-                    s.ReconnectTime = time;
-                    s.Save();
-                }
-            }, 80, TazLang.Get("reconnecttooltip"));
-
-            w.AddInput(TazLang.Get("forcedriver"), s.ForceDriver.ToString(), v =>
-            {
-                if (byte.TryParse(v, out byte driver))
-                {
-                    s.ForceDriver = driver;
-                    s.Save();
-                }
-            }, 80, TazLang.Get("forcedrivertooltip"));
-
-            w.AddLabel(TazLang.Get("forcedriverwarning"));
-
-            string[] langs = TazLang.GetAvailableLanguages();
-            int langIdx = System.Array.IndexOf(langs, s.UILanguage ?? "EN");
-            w.AddDropdown(
-                TazLang.Get("uilangentry"),
-                langs,
-                langIdx >= 0 ? langIdx : 0,
-                i =>
-                {
-                    s.UILanguage = langs[i];
-                    s.Save();
-
-                    // Reload the language strings and rebuild the login screen so the
-                    // selection takes effect live without requiring a restart.
-                    TazLang.Load(langs[i]);
-                    Client.Game.GetScene<LoginScene>()?.RebuildLoginGump();
-                },
-                TazLang.Get("uilangtooltip")
-            );
-
-            w.CenterInScreen();
+            var clientVersion = new Label(TazLang.Get("tazuoversion", [CUOEnviroment.Version]), false, 0x034E, font: 9) { Y = VERSION_MARGIN };
+            clientVersion.X = SCREEN_WIDTH - clientVersion.Width - VERSION_MARGIN;
+            Add(clientVersion);
         }
 
         protected override void OnControllerButtonUp(SDL.SDL_GamepadButton button)
@@ -657,16 +517,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
                     {
                         Client.Game.GetScene<LoginScene>().Connect(_textboxAccount.Text, _passwordFake.RealText);
                     }
-
-                    break;
-
-                case Buttons.Quit:
-                    Client.Game.Exit();
-
-                    break;
-
-                case Buttons.Credits:
-                    UIManager.Add(new CreditsGump(World));
 
                     break;
             }
@@ -822,9 +672,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
         private enum Buttons
         {
-            NextArrow,
-            Quit,
-            Credits
+            NextArrow
         }
     }
 }

@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** The login screen has no Options, Credits, or Quit buttons, and its two version numbers are in the top corners
 * ***Change:*** Right-clicking anywhere on an action bar, its label included, opens a menu with Rename bar, Hide label, Size, Show hotkeys, and Delete bar. On a cell, the same entries follow the cell's own
 * ***Change:*** The action bar's menu has no Options submenu, and is rebuilt on every right-click. Set spell goes straight to the Magery spells, and both kinds of macros are under one Set macro
 * ***Removed:*** Other spell schools, weapon abilities, Quick set spell, Use object, Set Rows, Set Columns, and the item counter settings, from the action bar's menu
