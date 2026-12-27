@@ -26,6 +26,7 @@ namespace ClassicUO.Game.Scenes
         private bool _boatRun,
             _boatIsMoving;
         private readonly bool[] _flags = new bool[5];
+        private readonly MovementKeyFilter _movementKeys = new MovementKeyFilter();
         private uint _holdMouse2secOverItemTime;
         private bool _isMouseLeftDown;
         private bool _isSelectionActive;
