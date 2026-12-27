@@ -1402,7 +1402,6 @@ internal static class GameActions
                 world.Player.GetEquippedItems(),
                 ProfileManager.CurrentProfile.ServerName,
                 world.Player.Name,
-                ProfileManager.CurrentProfile.Username,
                 world.Player.Graphic,
                 world.Player.Hue,
                 world.Player.IsFemale

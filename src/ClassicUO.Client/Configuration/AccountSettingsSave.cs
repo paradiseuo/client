@@ -30,8 +30,8 @@ namespace ClassicUO.Configuration
         public Dictionary<Season, Season> SeasonFilters { get; set => SetProperty(ref field, value); } = new Dictionary<Season, Season>();
 
         /// <summary>
-        /// Per-character last-equipment snapshots used by the character selection paperdoll, keyed by a
-        /// composite server+account+character id. Per-account so it follows the account across characters.
+        /// Per-character last-equipment snapshots used by the character selection paperdoll, keyed by
+        /// shard and character. Per-account so it follows the account across characters.
         /// </summary>
         public Dictionary<string, string> LastEquipmentData { get; set => SetProperty(ref field, value); } = new Dictionary<string, string>();
     }

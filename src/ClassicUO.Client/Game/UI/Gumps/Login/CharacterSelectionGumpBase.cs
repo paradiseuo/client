@@ -85,7 +85,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 if (!character.NotNullNotEmpty())
                     continue;
 
-                LemCharData? lem = LastEquipmentManager.Load(LoginHandshake.Instance.LastServerName, character, LoginHandshake.Account);
+                LemCharData? lem = LastEquipmentManager.Load(LoginHandshake.Instance.LastServerName, character);
 
                 valid++;
 

@@ -24,6 +24,9 @@ namespace ClassicUO
         ///     the options for doing so.
         /// </summary>
         public static bool IsLauncherAccount;
+
+        /// <summary>Whether the login screen shows only the first letters of the username, as the launcher does.</summary>
+        public static bool HideUsername;
         public static Assembly Assembly => Assembly.GetEntryAssembly();
 
         public static readonly bool IsUnix = Environment.OSVersion.Platform != PlatformID.Win32NT && Environment.OSVersion.Platform != PlatformID.Win32Windows && Environment.OSVersion.Platform != PlatformID.Win32S && Environment.OSVersion.Platform != PlatformID.WinCE;

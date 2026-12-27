@@ -3,12 +3,16 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** Everything a player can change is in one `Settings` folder beside the launcher: `Shared` for what every account uses, `Scripts`, and a folder for each account with one for each of its characters. Options, macros, hotkeys, sound, and filters follow the account, and window positions, dress, looting, and shopping follow the character. Old settings are copied over once, and the old files stay where they were
+* ***Removed:*** The window that asked which copy of a settings file to keep. Each client writes only what was changed in it, and a setting changed in two clients takes the newest value
+* ***Removed:*** Settings transfers, in the Advanced options. A new character starts with its account's options, and the launcher copies settings from one account to another
+* ***Change:*** An account opened from the launcher can't have its username changed on the login screen, and `-hide_username` shows only its first letters there
 * ***Change:*** Turning no longer pauses movement. A second movement key turns and starts running at once, and changing direction while moving is instant. A lone key from a standstill turns at once, then waits up to 50 milliseconds for a second key before the first step. With the mouse, a turn from a standstill still pauses
 * ***Removed:*** The starting point, stat, and skill screens of character creation. It goes from appearance straight to the starting town, since the server starts every character the same way
 * ***New:*** The view fades to a new brightness over 1.5 seconds, such as on entering a dungeon or casting Night Sight. Lightning flashes and the first light after login still apply at once
 * ***Change:*** The login screen's version numbers are back at the bottom, on a see-through dark bar as wide as the screen
 * ***New:*** The Scripts window lists the shard's shared scripts under the player's own, in the same categories as the skills window, folded until opened. The separate library window is gone
-* ***Change:*** The Python files are called scripts, and macros are only the lists of actions that a key or button sets off. The scripts folder moves to `Data/Scripts` by itself, and the commands are `playscript`, `stopscript`, and `togglescript`, with the old names still working
+* ***Change:*** The Python files are called scripts, and macros are only the lists of actions that a key or button sets off. The scripts are copied to `Settings/Scripts`, and the commands are `playscript`, `stopscript`, and `togglescript`, with the old names still working
 * ***New:*** A new character's action bar holds their guide book, bread, lantern, and dagger. It has six cells, on the number keys 1 to 6, and its label says so
 * ***Fix:*** Action bars count and use what's in the backpack from the moment of login, without the backpack being opened first
 * ***New:*** The menu bar shows the FPS and ping on two buttons between Info and Options. Clicking one opens its full window, and both are gone from the Info menu

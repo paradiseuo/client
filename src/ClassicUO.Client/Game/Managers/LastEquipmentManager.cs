@@ -15,9 +15,9 @@ public static class LastEquipmentManager
     private const string ID = "lem_equipment_";
     private const string DELIMITER = ";";
 
-    private static string GetSaveID(string serverName, string charName, string accountName) => ID + serverName + accountName + charName;
+    private static string GetSaveID(string serverName, string charName) => ID + serverName + charName;
 
-    public static void Save(Item[] items, string serverName, string charName, string accountName, ushort playerGraphic, ushort bodyHue, bool isFemale)
+    public static void Save(Item[] items, string serverName, string charName, ushort playerGraphic, ushort bodyHue, bool isFemale)
     {
         var sb = new StringBuilder();
 
@@ -35,7 +35,7 @@ public static class LastEquipmentManager
             }
         }
 
-        string id = GetSaveID(serverName, charName, accountName);
+        string id = GetSaveID(serverName, charName);
         Log.TraceDebug($"Saving LEM data for ({id}): [{sb}]");
 
         AccountSettingsSave? accountSettings = ProfileManager.AccountSettings;
@@ -45,9 +45,9 @@ public static class LastEquipmentManager
         accountSettings.LastEquipmentData[id] = sb.ToString();
     }
 
-    public static LemCharData? Load(string serverName, string charName, string accountName)
+    public static LemCharData? Load(string serverName, string charName)
     {
-        string id = GetSaveID(serverName, charName, accountName);
+        string id = GetSaveID(serverName, charName);
 
         AccountSettingsSave? accountSettings = ProfileManager.AccountSettings;
         string res = accountSettings?.LastEquipmentData.TryGetValue(id, out string? value) == true ? value ?? string.Empty : string.Empty;

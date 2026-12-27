@@ -18,6 +18,7 @@ namespace ClassicUO.Configuration;
 internal static class OldSettings
 {
     private const string GLOBAL_FILE = "global_settings.json";
+    private const string ACCOUNT_SETTINGS_FILE = "account_settings.json";
     private const string PROFILE_FILE = "profile.json";
     private const string TOOLTIPS_FILE = "tooltip_overrides.json";
     private const string PROFILES = "Profiles";
@@ -142,7 +143,16 @@ internal static class OldSettings
             string accountScope = FindFolder(Path.Combine(data, server), username);
 
             foreach (string file in FilesIn(accountScope).Where(IsPlayerData))
-                Copy(file, account);
+            {
+                // The old equipment snapshots have the username in them. They're taken again at the next login.
+                if (Path.GetFileName(file) == ACCOUNT_SETTINGS_FILE && Read(file) is { } settings)
+                {
+                    settings.Remove("last_equipment_data");
+                    Write(Path.Combine(account, ACCOUNT_SETTINGS_FILE), settings);
+                }
+                else
+                    Copy(file, account);
+            }
 
             // Last, since this is what says that the account is done.
             if (characters.Count > 0)

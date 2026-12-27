@@ -495,6 +495,11 @@ namespace ClassicUO
 
                             break;
 
+                        case "hide_username":
+                            CUOEnviroment.HideUsername = true;
+
+                            break;
+
                         case "launcher_account":
                             CUOEnviroment.IsLauncherAccount = true;
                             Settings.GlobalSettings.SaveAccount = false;

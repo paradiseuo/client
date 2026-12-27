@@ -80,7 +80,7 @@ public sealed class OldSettingsTests : IDisposable
         Write("old macros", old, "macros.xml");
         Write("new macros", recent, "macros.xml");
         Write("her windows", old, "gumps.xml");
-        Write("equipment", Data, SERVER, "Rosalind", "account_settings.json");
+        Write("""{"bandage_agent_distance":5,"last_equipment_data":{"rosalind":"1"}}""", Data, SERVER, "Rosalind", "account_settings.json");
 
         // The server ignores how a name is capitalized, so the folder's may differ.
         OldSettings.CopyAccount(Data, null, "ROSALIND", SERVER, Account);
@@ -88,7 +88,7 @@ public sealed class OldSettingsTests : IDisposable
         Options().Should().ContainKey("speech_delay").And.NotContainKey("grab_bag_serial");
         ((int)Options()["speech_delay"]!).Should().Be(70);
         Read(Account, "macros.xml").Should().Be("new macros");
-        Read(Account, "account_settings.json").Should().Be("equipment");
+        Read(Account, "account_settings.json").Should().Contain("bandage_agent_distance").And.NotContain("rosalind");
         Read(Account, "Ysolde", "gumps.xml").Should().Be("her windows");
         File.Exists(Path.Combine(Account, "Ysolde", "macros.xml")).Should().BeFalse();
 

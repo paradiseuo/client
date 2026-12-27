@@ -282,7 +282,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 }
             );
 
-            _textboxAccount.SetText(CUOEnviroment.IsLauncherAccount ? HideName(Settings.GlobalSettings.Username) : Settings.GlobalSettings.Username);
+            _textboxAccount.SetText(CUOEnviroment.IsLauncherAccount && CUOEnviroment.HideUsername ? HideName(Settings.GlobalSettings.Username) : Settings.GlobalSettings.Username);
             _textboxAccount.IsEditable = !CUOEnviroment.IsLauncherAccount;
 
             Add
@@ -468,11 +468,11 @@ namespace ClassicUO.Game.UI.Gumps.Login
             }
         }
 
-        // The launcher chose the account, and the box only shows part of its name.
+        // The launcher chose the account, and the box may only show part of its name.
         private string AccountName => CUOEnviroment.IsLauncherAccount ? Settings.GlobalSettings.Username : _textboxAccount.Text;
 
         /// <summary>Shortens an account's name the way the launcher does, for players who stream or share screenshots.</summary>
-        private static string HideName(string name) => string.IsNullOrEmpty(name) ? name : $"{name[..Math.Min(3, name.Length)]}****";
+        private static string HideName(string name) => string.IsNullOrEmpty(name) ? name : $"{name[..Math.Min(3, name.Length - 1)]}****";
 
         private void SaveCheckboxStatus()
         {
