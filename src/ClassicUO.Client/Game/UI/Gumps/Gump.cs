@@ -175,6 +175,19 @@ namespace ClassicUO.Game.UI.Gumps
             return this;
         }
 
+        /// <summary>Moves the window, along with any windows attached to it, so that all of it shows.</summary>
+        public virtual void SnapInScreen()
+        {
+            Point spot = ScreenEdges.KeepInside(Bounds);
+            Point move = spot - Location;
+
+            if (move == Point.Zero)
+                return;
+
+            Location = spot;
+            InvokeMove(move.X, move.Y);
+        }
+
         public void SetInScreen()
         {
             // Gump coordinates live in logical UI space; clamp against the logical window bounds so

@@ -103,8 +103,13 @@ public class MyraControl : IGui, IDisposable
         Bounds.Y = _rootWindow.Top;
     }
 
-    private void DesktopOnTouchUp(object sender, EventArgs e) =>
+    private void DesktopOnTouchUp(object sender, EventArgs e)
+    {
         OnMouseUp(Mouse.Position.X, Mouse.Position.Y, MouseButtonType.Left);
+
+        // Letting go may have ended a drag. Moving the window waits until Myra is done with the click.
+        Defer(SnapInScreen);
+    }
 
     private void DesktopOnTouchDown(object sender, TouchEventArgs e) =>
         OnMouseDown(Mouse.Position.X, Mouse.Position.Y, MouseButtonType.Left);
@@ -241,6 +246,15 @@ public class MyraControl : IGui, IDisposable
         _rootWindow.Left = x;
         _rootWindow.Top = y;
         UpdateBoundsToContents();
+    }
+
+    /// <summary>Moves the window so that all of it shows.</summary>
+    public void SnapInScreen()
+    {
+        Point spot = ScreenEdges.KeepInside(Bounds);
+
+        if (spot.X != X || spot.Y != Y)
+            SetPosition(spot.X, spot.Y);
     }
 
     /// <summary>

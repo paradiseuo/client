@@ -219,7 +219,6 @@ public class WorldMapGump : ResizableGump
         _map = World.Map;
         LoadSettings();
 
-        GameActions.Print(World, TazLang.Get("world_map_loading"), 0x35);
         ChangeMap(World.MapIndex);
         OnResize();
 
@@ -2204,7 +2203,6 @@ public class WorldMapGump : ResizableGump
             {
                 ZonesFile zf = System.Text.Json.JsonSerializer.Deserialize(File.ReadAllText(filename), ZonesJsonContext.Default.ZonesFile);
                 ZoneSetDict[filename] = new ZoneSet(zf, filename, hidden);
-                GameActions.Print(world, string.Format(TazLang.Get("map_zone_file_loaded"), ZoneSetDict[filename].NiceFileName), 0x3A /* yellow green */);
             }
             catch (Exception ee)
             {
@@ -2314,8 +2312,6 @@ public class WorldMapGump : ResizableGump
         // Also implicitly ignored hidden/system files
         var dirEnumOptions = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive };
 
-        GameActions.Print(World, TazLang.Get("loading_world_map_markers"), 0x2A);
-
         foreach (Texture2D t in _markerIcons.Values)
             if (t is { IsDisposed: false })
                 t.Dispose();
@@ -2397,14 +2393,7 @@ public class WorldMapGump : ResizableGump
 
         BuildContextMenu();
 
-        int count = 0;
-
-        foreach (WMapMarkerFile file in _markerFiles)
-            count += file.Markers.Count;
-
         _mapMarkersLoaded = true;
-
-        GameActions.Print(World, string.Format(TazLang.Get("world_map_markers_loaded0"), count), 0x2A);
     }
 
     /// <summary>
@@ -2500,9 +2489,6 @@ public class WorldMapGump : ResizableGump
 
             return markerFile;
         }
-
-        if (markerFile.Markers.Count > 0)
-            GameActions.Print(World, $"..{Path.GetFileName(mapFilePath)} ({markerFile.Markers.Count})", 0x2B);
 
         if (skippedMarkers > 0)
             GameActions.Print(World, $"..{Path.GetFileName(mapFilePath)}: skipped {skippedMarkers} malformed marker line(s), see log for details",

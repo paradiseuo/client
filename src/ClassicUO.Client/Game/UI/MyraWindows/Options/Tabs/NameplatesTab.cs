@@ -68,7 +68,7 @@ public static class NameplatesTab
         return profileEditor;
     }
 
-    private static WrapPanel GetEditorForProfile(NameOverheadOption profile)
+    private static VerticalStackPanel GetEditorForProfile(NameOverheadOption profile)
     {
 
         WrapPanel settingsPanel = OptionTabCommons.StyledHorizontalWrapPanel(
@@ -89,7 +89,7 @@ public static class NameplatesTab
 
         var currentHotkey = new HotkeyBinding(profile.Key, mods);
 
-        return OptionTabCommons.StyledVerticalWrapPanel(
+        return OptionTabCommons.StyledColumn(
             OptionTabCommons.StyledHorizontalSpaceBetween(
                 [
                     new HotkeyInput(
@@ -124,7 +124,7 @@ public static class NameplatesTab
     ///     Builds the search / negative-search input rows for a nameplate profile. The values are stored on
     ///     the profile so they persist per nameplate option (see <see cref="NameOverheadOption.Search" />).
     /// </summary>
-    private static WrapPanel GetSearchFieldsPanel(NameOverheadOption profile)
+    private static VerticalStackPanel GetSearchFieldsPanel(NameOverheadOption profile)
     {
         WrapPanel searchRow = MyraInputBox.LabeledHorizontalStackPanel(
             "Search:",
@@ -147,7 +147,7 @@ public static class NameplatesTab
         );
         negativeSearchInput.LostFocus = () => profile.NegativeSearch = negativeSearchInput.Text;
 
-        WrapPanel panel = OptionTabCommons.StyledVerticalWrapPanel(searchRow, negativeSearchRow);
+        VerticalStackPanel panel = OptionTabCommons.StyledColumn(searchRow, negativeSearchRow);
         panel.Margin = new Thickness(0, MyraStyle.STANDARD_SPACING, 0, 0);
         return panel;
     }

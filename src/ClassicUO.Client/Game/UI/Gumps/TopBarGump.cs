@@ -241,6 +241,16 @@ namespace ClassicUO.Game.UI.Gumps
         }
 
         /// <inheritdoc/>
+        public override void Update()
+        {
+            base.Update();
+
+            // Whatever moved it off, such as a smaller game window or an old saved spot, the bar always comes back.
+            if (!IsDisposed && UIManager.DraggingControl != this)
+                SnapInScreen();
+        }
+
+        /// <inheritdoc/>
         protected override void OnDragBegin(int x, int y)
         {
             base.OnDragBegin(x, y);
@@ -264,11 +274,10 @@ namespace ClassicUO.Game.UI.Gumps
         {
             var menu = new ContextMenuControl(this);
             menu.Add(TazLang.Get("topbargump_macros", "Macros"), ScriptManagerWindow.Show);
-            menu.Add(TazLang.Get("topbargump_assistant", "Automation"), AssistantWindow.Show);
+            menu.Add(TazLang.Get("topbargump_assistant", "Assistant"), AssistantWindow.Show);
             menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
             menu.Add(TazLang.Get("topbargump_newactionbar", "New Action Bar"), PromptNewActionBar);
             menu.Add(TazLang.Get("topbargump_objectlookup", "Object Lookup"), TargetObjectLookup);
-            menu.Add(TazLang.Get("topbargump_restorewindows", "Restore Windows"), RestoreWindows);
 
             return menu;
         }
@@ -308,28 +317,6 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(devSubmenu);
 
             return menu;
-        }
-
-        /// <summary>Moves every window that's partly or fully off screen back onto it.</summary>
-        private static void RestoreWindows()
-        {
-            for (LinkedListNode<IGui> last = UIManager.Gumps.Last; last != null; last = last.Previous)
-            {
-                IGui c = last.Value;
-
-                if (c.IsDisposed)
-                    continue;
-
-                switch (c)
-                {
-                    case Gump g:
-                        g.SetInScreen();
-                        break;
-                    case MyraControl m:
-                        m.SetInScreen();
-                        break;
-                }
-            }
         }
 
         private void PromptNewActionBar() =>

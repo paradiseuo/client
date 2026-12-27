@@ -54,9 +54,9 @@ namespace ClassicUO.Configuration
 
         /// <summary>
         /// Loads language strings from <c>Data/language.{langCode}.ini</c> into <see cref="Get(string, string)"/>.
-        /// Falls back to <c>language.EN.ini</c> if the requested file does not exist.
-        /// Creates <c>Data/language.EN.ini</c> from the embedded resource on first run.
-        /// Missing keys are auto-appended from the embedded EN resource when the version is stale.
+        /// Falls back to English if the requested file does not exist. English always comes from the client itself, and
+        /// <c>Data/language.EN.ini</c> is only a copy for translators, rewritten whenever the client's text changes.
+        /// Keys missing from a translation are appended from the English.
         /// </summary>
         /// <param name="langCode">Language code matching a <c>language.{code}.ini</c> filename (e.g. <c>"EN"</c>, <c>"DE"</c>). Defaults to <c>"EN"</c>.</param>
         public static void Load(string langCode = "EN")
@@ -68,25 +68,28 @@ namespace ClassicUO.Configuration
             Directory.CreateDirectory(dataDir);
 
             string enPath = Path.Combine(dataDir, "language.EN.ini");
-            if (!File.Exists(enPath))
-                LangIniSerializer.ExtractEmbedded(enPath);
-
-            if (!File.Exists(enPath))
-            {
-                Log.Error("Failed to load language file");
-                return;
-            }
+            LangIniSerializer.RefreshEnglish(enPath);
 
             string target = Path.Combine(dataDir, $"language.{langCode}.ini");
-            if (!File.Exists(target))
+            bool isEnglish = langCode.Equals("EN", StringComparison.OrdinalIgnoreCase);
+
+            if (!isEnglish && !File.Exists(target))
             {
-                if (!langCode.Equals("EN", StringComparison.OrdinalIgnoreCase))
-                    Log.Warn($"TazLang: language file not found: '{target}', falling back to EN");
-                target = enPath;
+                Log.Warn($"TazLang: language file not found: '{target}', falling back to EN");
+                isEnglish = true;
             }
 
-            Dictionary<string, string> dict = LangIniSerializer.Parse(FileSystemHelper.ReadAllTextShared(target));
-            LangIniSerializer.MergeIfStale(target, dict);
+            Dictionary<string, string> dict;
+
+            if (isEnglish)
+            {
+                dict = LangIniSerializer.ReadEmbedded();
+            }
+            else
+            {
+                dict = LangIniSerializer.Parse(FileSystemHelper.ReadAllTextShared(target));
+                LangIniSerializer.MergeIfStale(target, dict);
+            }
 
             dict.Remove("_version");
             _strings = dict;

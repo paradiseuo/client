@@ -362,9 +362,9 @@ namespace ClassicUO.Configuration
         public int InfoBarHighlightType { get; set => SetProperty(ref field, value); } // 0 = text colour changes, 1 = underline
 
         [JsonIgnore] public bool CounterBarEnabled { get; set => SetProperty(ref field, value); }
-        public bool CounterBarHighlightOnUse { get; set => SetProperty(ref field, value); }
-        public bool CounterBarHighlightOnAmount { get; set => SetProperty(ref field, value); }
-        public bool CounterBarDisplayAbbreviatedAmount { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool CounterBarHighlightOnUse { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool CounterBarHighlightOnAmount { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool CounterBarDisplayAbbreviatedAmount { get; set => SetProperty(ref field, value); }
         public int CounterBarAbbreviatedAmount { get; set => SetProperty(ref field, value); } = 1000;
         public int CounterBarHighlightAmount { get; set => SetProperty(ref field, value); } = 5;
         public int CounterBarCellSize { get; set => SetProperty(ref field, value); } = 40;
@@ -891,8 +891,8 @@ namespace ClassicUO.Configuration
         public EnhancedMapConfig EnhancedMap { get; set => SetProperty(ref field, value); } = new();
         public string BandageAgentJournalMessages { get; set; } = "You apply the bandages;You finish applying;You heal what little;You have been cured;You failed to cure;Your fingers slip";
         public bool BandageAgentUseJournalTrigger { get; set; }
-        public bool CounterBarDisableIconScaling { get; set; }
-        public bool CounterBarDisableItemScaling { get; set; }
+        [JsonIgnore] public bool CounterBarDisableIconScaling { get; set; }
+        [JsonIgnore] public bool CounterBarDisableItemScaling { get; set; }
         public bool CounterBarShowHotkeys { get; set; }
         public bool QueueManualItemMoves { get; set; }
         public bool AutoOpenDoorsIfHidden { get; set; } = true;

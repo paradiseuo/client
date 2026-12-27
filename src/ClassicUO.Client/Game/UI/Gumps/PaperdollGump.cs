@@ -142,16 +142,16 @@ namespace ClassicUO.Game.UI.Gumps
                 Add(_picBase = new GumpPic(0, 0, Settings.Graphic_Background_Player, Settings.Hue_Background_Player));
                 _picBase.MouseDoubleClick += _picBase_MouseDoubleClick;
 
-                AddButton(Buttons.Story, "story", 0);
-                AddButton(Buttons.Titles, "titles", 1);
-                AddButton(Buttons.Fame, "fame", 2);
-                AddButton(Buttons.Karma, "karma", 3);
-                AddButton(Buttons.Guild, "guild", 4);
-                AddButton(Buttons.Clan, "clan", 5);
-                AddButton(Buttons.Party, "party", 6);
-
                 _isWarMode = World.Mobiles.Get(LocalSerial)?.InWarMode ?? false;
-                _warModeBtn = AddButton(Buttons.PeaceWarToggle, _isWarMode ? WAR_IMAGE : PEACE_IMAGE, 7);
+                _warModeBtn = AddButton(Buttons.PeaceWarToggle, _isWarMode ? WAR_IMAGE : PEACE_IMAGE, 0);
+
+                AddButton(Buttons.Story, "story", 1);
+                AddButton(Buttons.Titles, "titles", 2);
+                AddButton(Buttons.Fame, "fame", 3);
+                AddButton(Buttons.Karma, "karma", 4);
+                AddButton(Buttons.Guild, "guild", 5);
+                AddButton(Buttons.Clan, "clan", 6);
+                AddButton(Buttons.Party, "party", 7);
 
                 _hitBox = new HitBox(Settings.Position_X_MinimizeButton, Settings.Position_Y_MinimizeButton, Settings.Size_Width_MinimizeButton, Settings.Size_Height_MinimizeButton, alpha: 0f);
                 _hitBox.MouseUp += _hitBox_MouseUp;

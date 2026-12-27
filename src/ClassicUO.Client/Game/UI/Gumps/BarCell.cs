@@ -59,18 +59,6 @@ namespace ClassicUO.Game.UI.Gumps
         private readonly Label _hotkeyLabel;
 
         private CounterBarSlot _slot = CounterBarSlot.Empty();
-        private readonly ContextMenuItemEntry _useEntry;
-        private ContextMenuItemEntry _macroMenu;
-        private ContextMenuItemEntry _scriptMenu;
-        private ContextMenuItemEntry _dressAgentMenu;
-
-        /// <summary>Shared bar-management submenu; a derived cell host may add its own entries to it.</summary>
-        protected ContextMenuItemEntry OptionsMenu;
-
-        // Checkable Options entries paired with the setting they reflect, so their checkmarks can be
-        // re-synced whenever the menu opens (the value may have changed in the options window).
-        private readonly List<(ContextMenuItemEntry Entry, Func<bool> Get)> _optionToggles = new();
-
         public BarCell(IBarCellHost host, int x, int y, int w, int h)
         {
             _host = host;
@@ -97,65 +85,43 @@ namespace ClassicUO.Game.UI.Gumps
                 AcceptMouseInput = false,
                 IsVisible = false
             });
-
-            ContextMenu = new ContextMenuControl(_gump);
-            _useEntry = new ContextMenuItemEntry(TazLang.Get("use_object"), Use);
-            ContextMenu.Add(_useEntry);
-            ContextMenu.Add(TazLang.Get("counterbar_clearcell", "Clear cell"), RemoveItem);
-            ContextMenu.Add(TazLang.Get("spellbar_setspell"), GenSpellList());
-            ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("spellbar_quicksetspell"), QuickSetSpell));
-
-            _macroMenu = new ContextMenuItemEntry(TazLang.Get("spellbar_setmacro"));
-            GenMacroList(_macroMenu);
-            ContextMenu.Add(_macroMenu);
-
-            var abilityMenu = new ContextMenuItemEntry(TazLang.Get("spellbar_setability"));
-            abilityMenu.Add(new ContextMenuItemEntry(TazLang.Get("spellbar_ability_primary"), () => SetSlot(CounterBarSlot.FromAbility(true))));
-            abilityMenu.Add(new ContextMenuItemEntry(TazLang.Get("spellbar_ability_secondary"), () => SetSlot(CounterBarSlot.FromAbility(false))));
-            ContextMenu.Add(abilityMenu);
-
-            _scriptMenu = new ContextMenuItemEntry(TazLang.Get("spellbar_setscript"));
-            GenScriptList(_scriptMenu);
-            ContextMenu.Add(_scriptMenu);
-
-            var skillMenu = new ContextMenuItemEntry(TazLang.Get("spellbar_setskill"));
-            GenSkillList(skillMenu);
-            ContextMenu.Add(skillMenu);
-
-            _dressAgentMenu = new ContextMenuItemEntry(TazLang.Get("counterbar_setdressagent", "Set dress agent"));
-            GenDressAgentList(_dressAgentMenu);
-            ContextMenu.Add(_dressAgentMenu);
-
-            OptionsMenu = new ContextMenuItemEntry(TazLang.Get("options", "Options"));
-            OptionsMenu.Add(new ContextMenuItemEntry(TazLang.Get("counterbar_sethotkey"), SetHotkey));
-            OptionsMenu.Add(new ContextMenuItemEntry(
-                TazLang.Get("counterbar_setcellcolor", "Set Cell Color"),
-                () => RGBColorPickerGump.Open(CellColor, SetCellColor)));
-
-            Profile profile = ProfileManager.CurrentProfile;
-            AddOptionToggle(TazLang.Get("mog_counters_showhotkeys"), () => profile.CounterBarShowHotkeys, b => profile.CounterBarShowHotkeys = b, RefreshAllHotkeyLabels);
-            AddOptionToggle(TazLang.Get("mog_counters_disableitemscaling"), () => profile.CounterBarDisableItemScaling, b => profile.CounterBarDisableItemScaling = b);
-            AddOptionToggle(TazLang.Get("mog_counters_disableiconscaling"), () => profile.CounterBarDisableIconScaling, b => profile.CounterBarDisableIconScaling = b);
-            AddOptionToggle(TazLang.Get("mog_counters_abbreviatedvalues"), () => profile.CounterBarDisplayAbbreviatedAmount, b => profile.CounterBarDisplayAbbreviatedAmount = b);
-            AddOptionToggle(TazLang.Get("mog_counters_highlightitemsonuse"), () => profile.CounterBarHighlightOnUse, b => profile.CounterBarHighlightOnUse = b);
-            AddOptionToggle(TazLang.Get("mog_counters_highlightredwhenamountislow"), () => profile.CounterBarHighlightOnAmount, b => profile.CounterBarHighlightOnAmount = b);
-
-            ContextMenu.Add(OptionsMenu);
         }
 
         /// <summary>
-        /// Adds a checkable Options entry bound to a profile setting, so the setting can be toggled
-        /// from a cell. Invoking it flips the setting and runs <paramref name="onChanged"/> (if any).
+        /// Builds the cell's menu. It's rebuilt on every right-click, so it lists new macros and outfits, and only has
+        /// entries that can do something.
         /// </summary>
-        private void AddOptionToggle(string text, Func<bool> get, Action<bool> set, Action onChanged = null)
+        private ContextMenuControl BuildMenu()
         {
-            var entry = new ContextMenuItemEntry(text, () => { set(!get()); onChanged?.Invoke(); }, canBeSelected: true, defaultValue: get());
-            _optionToggles.Add((entry, get));
-            OptionsMenu.Add(entry);
+            var menu = new ContextMenuControl(_gump);
+
+            menu.Add(TazLang.Get("spellbar_setspell"), ListSpells());
+            menu.Add(TazLang.Get("spellbar_setskill"), ListSkills());
+            AddIfAny(menu, TazLang.Get("spellbar_setmacro"), ListMacros());
+            AddIfAny(menu, TazLang.Get("counterbar_setdressagent"), ListOutfits());
+            menu.Add(TazLang.Get("counterbar_sethotkey"), SetHotkey);
+            menu.Add(TazLang.Get("counterbar_setcellcolor"), () => RGBColorPickerGump.Open(CellColor, SetCellColor));
+
+            if (HasAction || Graphic != 0)
+                menu.Add(TazLang.Get("counterbar_clearcell"), RemoveItem);
+
+            AddBarEntries(menu);
+
+            return menu;
+        }
+
+        /// <summary>Adds the settings of the whole bar below the cell's own, so they can be found from anywhere on it.</summary>
+        /// <param name="menu">The cell's menu.</param>
+        protected virtual void AddBarEntries(ContextMenuControl menu) { }
+
+        private static void AddIfAny(ContextMenuControl menu, string text, List<ContextMenuItemEntry> entries)
+        {
+            if (entries.Count > 0)
+                menu.Add(text, entries);
         }
 
         /// <summary>Refreshes the keybind labels on every open counter/action bar after the toggle changed.</summary>
-        private static void RefreshAllHotkeyLabels()
+        internal static void RefreshAllHotkeyLabels()
         {
             foreach (IGui gui in UIManager.Gumps)
             {
@@ -287,19 +253,6 @@ namespace ClassicUO.Game.UI.Gumps
                 GameActions.DoubleClick(_gump.World, item);
         }
 
-        /// <summary>
-        /// True when the cell has an item counter for an item that is currently in the player's
-        /// backpack, i.e. there is a real object to use. Action cells and absent items return false.
-        /// </summary>
-        private bool HasUsableObject()
-        {
-            if (Graphic == 0)
-                return false;
-
-            Item backpack = _gump.World.Player?.Backpack;
-            return backpack != null && backpack.FindItem(Graphic, Hue) != null;
-        }
-
         /// <summary>Opens the shared hotkey capture window to bind (or clear) a hotkey that triggers this cell.</summary>
         private void SetHotkey()
         {
@@ -352,108 +305,60 @@ namespace ClassicUO.Game.UI.Gumps
             Use();
         }
 
-        private void QuickSetSpell() =>
-            UIManager.Add
-            (
-                new SpellQuickSearch
-                (World.Instance,
-                    ScreenCoordinateX - 20, ScreenCoordinateY - 90, (s) =>
-                    {
-                        SetSlot(CounterBarSlot.FromSpell(s));
-                    }, true
-                )
-            );
-
-        private List<ContextMenuItemEntry> GenSpellList()
+        private List<ContextMenuItemEntry> ListSpells()
         {
             var list = new List<ContextMenuItemEntry>();
 
-            void AddSchool(string label, IEnumerable<SpellDefinition> spells)
-            {
-                var entry = new ContextMenuItemEntry(label);
-                foreach (SpellDefinition spell in spells)
-                    entry.Add(new ContextMenuItemEntry(spell.GetLocalizedName(), () => SetSlot(CounterBarSlot.FromSpell(spell))));
-                list.Add(entry);
-            }
-
-            AddSchool(TazLang.Get("spellschool_magery"), SpellsMagery.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_necromancy"), SpellsNecromancy.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_chivalry"), SpellsChivalry.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_bushido"), SpellsBushido.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_ninjitsu"), SpellsNinjitsu.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_spellweaving"), SpellsSpellweaving.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_mysticism"), SpellsMysticism.GetAllSpells.Values);
-            AddSchool(TazLang.Get("spellschool_mastery"), SpellsMastery.GetAllSpells.Values);
+            foreach (SpellDefinition spell in SpellsMagery.GetAllSpells.Values)
+                list.Add(new ContextMenuItemEntry(spell.GetLocalizedName(), () => SetSlot(CounterBarSlot.FromSpell(spell))));
 
             return list;
         }
 
-        private void GenMacroList(ContextMenuItemEntry parent)
+        /// <summary>Lists the hotkey macros, then the script macros by path, so two with the same name can be told apart.</summary>
+        private List<ContextMenuItemEntry> ListMacros()
         {
-            if (parent == null)
-                return;
-
-            parent.Items.Clear();
+            var list = new List<ContextMenuItemEntry>();
 
             foreach (Macro macro in _gump.World.Macros.GetAllMacros())
-                parent.Add(new ContextMenuItemEntry(macro.Name, () => SetSlot(CounterBarSlot.FromMacro(macro))));
+                list.Add(new ContextMenuItemEntry(macro.Name, () => SetSlot(CounterBarSlot.FromMacro(macro))));
+
+            foreach (ScriptFile script in ClassicUO.LegionScripting.LegionScripting.LoadedScripts)
+                list.Add(new ContextMenuItemEntry(script.RelativePath, () => SetSlot(CounterBarSlot.FromScript(script))));
+
+            return list;
         }
 
-        private void GenScriptList(ContextMenuItemEntry parent)
+        private List<ContextMenuItemEntry> ListSkills()
         {
-            if (parent == null)
-                return;
-
-            parent.Items.Clear();
-
-            foreach (ScriptFile s in ClassicUO.LegionScripting.LegionScripting.LoadedScripts)
-            {
-                ScriptFile script = s;
-                // RelativePath (e.g. "group/loot.py") so same-named scripts in different groups stay distinguishable.
-                parent.Add(new ContextMenuItemEntry(script.RelativePath, () => SetSlot(CounterBarSlot.FromScript(script))));
-            }
-        }
-
-        private void GenSkillList(ContextMenuItemEntry parent)
-        {
-            if (parent == null)
-                return;
-
-            parent.Items.Clear();
+            var list = new List<ContextMenuItemEntry>();
 
             // Only skills that have a usable action can be invoked.
             foreach (var skill in Client.Game.UO.FileManager.Skills.SortedSkills)
             {
-                if (!skill.HasAction)
-                    continue;
-
-                int index = skill.Index;
-                parent.Add(new ContextMenuItemEntry(skill.Name, () => SetSlot(CounterBarSlot.FromSkill(index))));
+                if (skill.HasAction)
+                    list.Add(new ContextMenuItemEntry(skill.Name, () => SetSlot(CounterBarSlot.FromSkill(skill.Index))));
             }
+
+            return list;
         }
 
-        private void GenDressAgentList(ContextMenuItemEntry parent)
+        private List<ContextMenuItemEntry> ListOutfits()
         {
-            if (parent == null)
-                return;
-
-            parent.Items.Clear();
+            var list = new List<ContextMenuItemEntry>();
 
             foreach (DressConfig config in DressAgentManager.Instance.CurrentPlayerConfigs)
             {
                 if (config == null)
                     continue;
 
-                DressConfig selectedConfig = config;
-                var configMenu = new ContextMenuItemEntry(selectedConfig.Name ?? string.Empty);
-                configMenu.Add(new ContextMenuItemEntry(
-                    TazLang.Get("dressagent_dress", "Dress"),
-                    () => SetSlot(CounterBarSlot.FromDressAgent(selectedConfig, false))));
-                configMenu.Add(new ContextMenuItemEntry(
-                    TazLang.Get("dressagent_undress", "Undress"),
-                    () => SetSlot(CounterBarSlot.FromDressAgent(selectedConfig, true))));
-                parent.Add(configMenu);
+                var outfit = new ContextMenuItemEntry(config.Name ?? string.Empty);
+                outfit.Add(new ContextMenuItemEntry(TazLang.Get("dressagent_dress", "Dress"), () => SetSlot(CounterBarSlot.FromDressAgent(config, false))));
+                outfit.Add(new ContextMenuItemEntry(TazLang.Get("dressagent_undress", "Undress"), () => SetSlot(CounterBarSlot.FromDressAgent(config, true))));
+                list.Add(outfit);
             }
+
+            return list;
         }
 
         /// <summary>Ctrl+Alt+click toggles the owning gump's lock. Overridable so a host can also persist the state.</summary>
@@ -462,20 +367,7 @@ namespace ClassicUO.Game.UI.Gumps
         public override void OnMouseUp(int x, int y, MouseButtonType button)
         {
             if (button == MouseButtonType.Right)
-            {
-                // Refresh the dynamic lists so newly added macros, scripts, and dress configs appear.
-                GenMacroList(_macroMenu);
-                GenScriptList(_scriptMenu);
-                GenDressAgentList(_dressAgentMenu);
-
-                // Only offer Use Object when the cell counts an item that is actually present; an
-                // action cell or a missing item has nothing to use.
-                _useEntry.IsVisible = HasUsableObject();
-
-                // Re-sync the Options checkmarks with the profile, in case they were changed elsewhere.
-                foreach ((ContextMenuItemEntry entry, Func<bool> get) in _optionToggles)
-                    entry.IsSelected = get();
-            }
+                ContextMenu = BuildMenu();
 
             if (button == MouseButtonType.Left)
             {

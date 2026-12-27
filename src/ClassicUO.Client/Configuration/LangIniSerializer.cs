@@ -51,21 +51,31 @@ namespace ClassicUO.Configuration
             return Parse(reader.ReadToEnd());
         }
 
-        public static void ExtractEmbedded(string destPath)
+        /// <summary>Rewrites the English file on disk when it differs from the client's own text.</summary>
+        /// <param name="path">Path of the file, which is created if it's missing.</param>
+        public static void RefreshEnglish(string path)
         {
-            Assembly assembly = typeof(TazLang).Assembly;
-            foreach(string s in assembly.GetManifestResourceNames())
-                Console.WriteLine(s);
-
-            using Stream stream = assembly.GetManifestResourceStream(EMBEDDED_RESOURCE);
+            using Stream stream = typeof(TazLang).Assembly.GetManifestResourceStream(EMBEDDED_RESOURCE);
 
             if (stream == null)
             {
-                throw new Exception("Failed to find language file.");
+                Log.Error("Failed to find the embedded language file");
+                return;
             }
 
-            using var dest = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-            stream.CopyTo(dest);
+            using var reader = new StreamReader(stream, Encoding.UTF8);
+            string english = reader.ReadToEnd();
+
+            // Nothing reads this copy in English, so failing to write it, as when another client has it open, is harmless.
+            try
+            {
+                if (!File.Exists(path) || FileSystemHelper.ReadAllTextShared(path) != english)
+                    File.WriteAllText(path, english);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Warn($"Could not write '{path}': {e.Message}");
+            }
         }
 
         // Compares _version in user dict vs embedded EN.

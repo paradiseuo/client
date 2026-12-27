@@ -3,6 +3,15 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** Right-clicking anywhere on an action bar, its label included, opens a menu with Rename bar, Hide label, Size, Show hotkeys, and Delete bar. On a cell, the same entries follow the cell's own
+* ***Change:*** The action bar's menu has no Options submenu, and is rebuilt on every right-click. Set spell goes straight to the Magery spells, and both kinds of macros are under one Set macro
+* ***Removed:*** Other spell schools, weapon abilities, Quick set spell, Use object, Set Rows, Set Columns, and the item counter settings, from the action bar's menu
+* ***New:*** A window dragged past the edge of the game window snaps back so that all of it shows, on its own or with the windows attached to it. Every window does so a second after login, and after the game window changes size, and the menu bar does at any time. Restore Windows is gone, since nothing is left to restore
+* ***Fix:*** Changed wording reaches clients that are already installed. The English text now comes from the client itself, and `Data/language.EN.ini` is a copy of it for translators. It used to be written once and only gain new entries
+* ***Change:*** Automation is named Assistant, in the Tools menu and in the window's title
+* ***Fix:*** Options sections stay in one column instead of running off the right side, and the window is at least 640 wide. Health Bars and Names is now Bars and Names, and all of the page buttons are the same width
+* ***Change:*** Peace/War is at the top of the paperdoll's buttons
+* ***Change:*** Opening the world map only prints "World map loaded!"
 * ***Change:*** Player guilds are called clans in everything the client shows, including the clanstone, the clan deed, their menus and messages, and clan chat. `ClanWording.cs` rewords the UO files' own text as it loads
 * ***New:*** Clan, a button on a player's own paperdoll, opens the window about their clan
 * ***Change:*** The paperdoll's buttons use the art in the player's UO files. Guild, Peace, and War are the original buttons, and the rest are lettered onto a blank one made from the originals
@@ -12,13 +21,13 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** The skills window opens tall enough for every group. Its contents were laid out for its old height
 * ***Change:*** The skills window has New Group and Reset Groups across from each other at the top, and Show Real and Show Caps side by side at the bottom
 * ***Fix:*** The question asked before quitting fits inside its frame, and says "Quit Paradise?"
-* ***Change:*** Options has nine pages: General, Controls, Combat, Health Bars and Names, Windows, Containers, Chat, Display, and Advanced. Each is one column that scrolls, and the window opens at the same size on all of them
+* ***Change:*** Options has nine pages: General, Controls, Combat, Bars and Names, Windows, Containers, Chat, Display, and Advanced. Each is one column that scrolls, and the window opens at the same size on all of them
 * ***Removed:*** Settings the shard has no use for: guild and alliance chat, item counters, the old skills window and buff bar, large container windows, separate scales for single windows, and technical settings such as mouse threading. `HiddenOptions.cs` keeps them, and their saved values no longer apply
 * ***Change:*** The world map zooms in six steps: the overview, then levels 1, 2, 4, 5, and 6
 * ***Change:*** The buttons on a player's own paperdoll are Story, Titles, Fame, Karma, Guild, Party, and Peace/War, with new art. The scrolls are gone from it, and stay on everyone else's
 * ***Change:*** A story can hold 10,000 letters. It saves while it's written, and its window grows by up to five lines to fit
 * ***Change:*** The menu bar is Paperdoll, Status, Inventory, Skills, Journal, Quests, Map, Tools, Info, Options, and Quit, with each button only as wide as its label
-* ***Change:*** Tools holds Macros, Automation, Loot Helper, New Action Bar, Object Lookup, and Restore Windows, which brings back windows that are off screen. Info holds Commands, Wiki, Patch Notes, Help, Nameplates, Buffs, FPS, and Ping
+* ***Change:*** Tools holds Macros, Assistant, Loot Helper, New Action Bar, and Object Lookup. Info holds Commands, Wiki, Patch Notes, Help, Nameplates, Buffs, FPS, and Ping
 * ***Change:*** The skills window opens just tall enough to show every group without a scroll bar
 * ***Change:*** The world map's corner handle is back. It resizes the window, always 16:9, and never below 320 by 180
 * ***Change:*** Panning the world map in fullscreen no longer snaps back to the player. It does once the map is windowed again, if Follow player is on

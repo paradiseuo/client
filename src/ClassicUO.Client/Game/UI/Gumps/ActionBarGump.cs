@@ -10,6 +10,7 @@ using ClassicUO.Game.Managers;
 using ClassicUO.Game.Managers.Hotkeys;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Game.UI.MyraWindows;
+using ClassicUO.Input;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
 
@@ -248,23 +249,8 @@ namespace ClassicUO.Game.UI.Gumps
 
         public void RemoveColumn() => SetLayout(_rectSize, _rows, _columns - 1);
 
-        /// <summary>Current square cell size, in pixels.</summary>
-        public int CellSize => _rectSize;
-
-        /// <summary>Current number of cell rows.</summary>
-        public int Rows => _rows;
-
-        /// <summary>Current number of cell columns.</summary>
-        public int Columns => _columns;
-
         /// <summary>Applies a new cell size, clamped to the supported range; grid dimensions are unchanged.</summary>
         public void SetCellSize(int size) => SetLayout(size, _rows, _columns);
-
-        /// <summary>Applies a new row count, clamped to the supported range; other layout is unchanged.</summary>
-        public void SetRows(int rows) => SetLayout(_rectSize, rows, _columns);
-
-        /// <summary>Applies a new column count, clamped to the supported range; other layout is unchanged.</summary>
-        public void SetColumns(int columns) => SetLayout(_rectSize, _rows, columns);
 
         public void SetLayout(int size, int rows, int columns)
         {
@@ -399,11 +385,85 @@ namespace ClassicUO.Game.UI.Gumps
             }
 
             ApplyLayout();
-
-            // Every cell's menu carries its own toggle entry, so refresh them all to reflect the new state.
-            foreach (ActionItem item in GetControls<ActionItem>())
-                item.RefreshLabelToggleText();
         }
+
+        /// <summary>Opens the bar's menu on a right-click between or above the cells. Cells have their own.</summary>
+        public override void OnMouseUp(int x, int y, MouseButtonType button)
+        {
+            if (button == MouseButtonType.Right)
+            {
+                // Cells pass their clicks up to the bar.
+                if (UIManager.MouseOverControl is BarCell)
+                    return;
+
+                ContextMenu = new ContextMenuControl(this);
+                AddBarEntries(ContextMenu);
+            }
+
+            base.OnMouseUp(x, y, button);
+        }
+
+        /// <summary>Adds the settings that belong to the whole bar rather than to a cell.</summary>
+        /// <param name="menu">The menu of the bar or of one of its cells.</param>
+        private void AddBarEntries(ContextMenuControl menu)
+        {
+            Profile profile = ProfileManager.CurrentProfile;
+
+            menu.Add(TazLang.Get("actionbar_rename", "Rename bar"), Rename);
+            menu.Add(_showLabel ? TazLang.Get("actionbar_hidelabel", "Hide label") : TazLang.Get("actionbar_showlabel", "Show label"), ToggleLabel);
+
+            menu.Add
+            (
+                TazLang.Get("actionbar_size", "Size"),
+                [
+                    new ContextMenuItemEntry(TazLang.Get("actionbar_addrow", "Add row"), AddRow),
+                    new ContextMenuItemEntry(TazLang.Get("actionbar_addcolumn", "Add column"), AddColumn),
+                    new ContextMenuItemEntry(TazLang.Get("actionbar_removerow", "Remove row"), RemoveRow),
+                    new ContextMenuItemEntry(TazLang.Get("actionbar_removecolumn", "Remove column"), RemoveColumn),
+                    new ContextMenuItemEntry(TazLang.Get("actionbar_setcellsize", "Set cell size"), AskCellSize)
+                ]
+            );
+
+            menu.Add
+            (
+                TazLang.Get("actionbar_showhotkeys", "Show hotkeys"),
+                () =>
+                {
+                    profile.CounterBarShowHotkeys = !profile.CounterBarShowHotkeys;
+                    BarCell.RefreshAllHotkeyLabels();
+                },
+                true,
+                profile.CounterBarShowHotkeys
+            );
+
+            menu.Add(TazLang.Get("actionbar_delete", "Delete bar"), Dispose);
+        }
+
+        private void Rename() =>
+            _ = new PromptPopupWindow(
+                TazLang.Get("actionbar_rename", "Rename bar"),
+                TazLang.Get("actionbar_renameprompt", "New name:"),
+                SetName,
+                TazLang.Get("spellbar_save", "Save"),
+                TazLang.Get("uicommons_cancel", "Cancel"),
+                null,
+                _name
+            );
+
+        private void AskCellSize() =>
+            _ = new PromptPopupWindow(
+                TazLang.Get("actionbar_setcellsize", "Set cell size"),
+                TazLang.Get("actionbar_setcellsizeprompt", "New cell size:"),
+                text =>
+                {
+                    if (int.TryParse(text, out int size))
+                        SetCellSize(size);
+                },
+                TazLang.Get("spellbar_save", "Save"),
+                TazLang.Get("uicommons_cancel", "Cancel"),
+                null,
+                _rectSize.ToString()
+            );
 
         public ActionItem GetActionItem(int index)
         {
@@ -614,105 +674,18 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
-        /// <summary>An action-bar cell: a plain item counter or an action, with bar-management entries added to its context menu.</summary>
+        /// <summary>An action-bar cell: a plain item counter or an action, with the bar's settings below its own.</summary>
         public class ActionItem : BarCell
         {
             private readonly ActionBarGump _gump;
-            private readonly ContextMenuItemEntry _labelToggle;
 
             public ActionItem(ActionBarGump gump, int x, int y, int w, int h) : base(gump, x, y, w, h)
             {
                 _gump = gump;
-
-                var sizeMenu = new ContextMenuItemEntry(TazLang.Get("actionbar_size", "Size"));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_addrow", "Add row"), _gump.AddRow));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_addcolumn", "Add column"), _gump.AddColumn));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_removerow", "Remove row"), _gump.RemoveRow));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_removecolumn", "Remove column"), _gump.RemoveColumn));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_setcellsize", "Set Cell Size"), SetCellSize));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_setrows", "Set Rows"), SetRows));
-                sizeMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_setcolumns", "Set Columns"), SetColumns));
-
-                // Bar-management entries fold into the shared Options submenu, ahead of Set hotkey.
-                OptionsMenu.Items.Insert(0, sizeMenu);
-                _labelToggle = new ContextMenuItemEntry(LabelToggleText(), _gump.ToggleLabel);
-                OptionsMenu.Add(_labelToggle);
-                OptionsMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_rename", "Rename action bar"), Rename));
-                OptionsMenu.Add(new ContextMenuItemEntry(TazLang.Get("actionbar_delete", "Delete action bar"), () => _gump.Dispose()));
             }
 
-            /// <summary>Refreshes the toggle entry's text to match the bar's current label visibility.</summary>
-            public void RefreshLabelToggleText() => _labelToggle.Text = LabelToggleText();
-
-            private string LabelToggleText() => _gump.ShowLabel
-                ? TazLang.Get("actionbar_hidelabel", "Hide label")
-                : TazLang.Get("actionbar_showlabel", "Show label");
-
-            private void SetCellSize()
-            {
-                new PromptPopupWindow(
-                    TazLang.Get("actionbar_setcellsize", "Set Cell Size"),
-                    TazLang.Get("actionbar_setcellsizeprompt", "New cell size:"),
-                    OnCellSizeEntered,
-                    TazLang.Get("spellbar_save", "Save"),
-                    TazLang.Get("uicommons_cancel", "Cancel"),
-                    null,
-                    _gump.CellSize.ToString()
-                );
-            }
-
-            private void OnCellSizeEntered(string text)
-            {
-                if (int.TryParse(text, out int size))
-                    _gump.SetCellSize(size);
-            }
-
-            private void SetRows()
-            {
-                new PromptPopupWindow(
-                    TazLang.Get("actionbar_setrows", "Set Rows"),
-                    TazLang.Get("actionbar_setrowsprompt", "New row count:"),
-                    text =>
-                    {
-                        if (int.TryParse(text, out int rows))
-                            _gump.SetRows(rows);
-                    },
-                    TazLang.Get("spellbar_save", "Save"),
-                    TazLang.Get("uicommons_cancel", "Cancel"),
-                    null,
-                    _gump.Rows.ToString()
-                );
-            }
-
-            private void SetColumns()
-            {
-                new PromptPopupWindow(
-                    TazLang.Get("actionbar_setcolumns", "Set Columns"),
-                    TazLang.Get("actionbar_setcolumnsprompt", "New column count:"),
-                    text =>
-                    {
-                        if (int.TryParse(text, out int columns))
-                            _gump.SetColumns(columns);
-                    },
-                    TazLang.Get("spellbar_save", "Save"),
-                    TazLang.Get("uicommons_cancel", "Cancel"),
-                    null,
-                    _gump.Columns.ToString()
-                );
-            }
-
-            private void Rename()
-            {
-                new PromptPopupWindow(
-                    TazLang.Get("actionbar_rename", "Rename action bar"),
-                    TazLang.Get("actionbar_renameprompt", "New name:"),
-                    _gump.SetName,
-                    TazLang.Get("spellbar_save", "Save"),
-                    TazLang.Get("uicommons_cancel", "Cancel"),
-                    null,
-                    _gump.Name
-                );
-            }
+            /// <inheritdoc/>
+            protected override void AddBarEntries(ContextMenuControl menu) => _gump.AddBarEntries(menu);
         }
     }
 }
