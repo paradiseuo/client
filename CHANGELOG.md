@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Fix:*** Pressing two movement keys a moment apart moves diagonally right away, instead of turning the first key's way and losing a turn delay. A single key from a standstill waits 50 milliseconds for a second one, and letting go of two keys a moment apart no longer turns the player at the end. Quick taps still turn or step
 * ***Change:*** The world map window no longer locks or resizes by its corner. Left-dragging always moves it, and Map size, under Options in its right-click menu, sets it to small (250), medium (400), large (600), or extra large (800). A saved size goes to the closest one. Double-clicking toggles fullscreen
 * ***New:*** Dragging with the right mouse button pans the world map. It snaps back on release while Follow player is on, and stays put while it's off. This replaces panning with the left button, the middle button, or Alt
 * ***Change:*** The world map's right-click menu is sorted again. Follow player and Tilt map come first, then what can be done at the clicked spot, then the submenus Maps, Markers, Show, and Options, then Close map. Show holds everything drawn besides markers, and One map at a time is under Maps. Nothing is more than two menus deep

@@ -1170,12 +1170,14 @@ namespace ClassicUO.Game.Scenes
 
             if (!MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
             {
-                Direction dir = DirectionHelper.DirectionFromKeyboardArrows(
+                Direction held = DirectionHelper.DirectionFromKeyboardArrows(
                     _flags[0],
                     _flags[2],
                     _flags[1],
                     _flags[3]
                 );
+                bool usesOneKey = (_flags[0] || _flags[2]) != (_flags[1] || _flags[3]);
+                Direction dir = _movementKeys.Update(held, usesOneKey, Time.Ticks);
 
                 if (_world.InGame && dir != Direction.NONE)
                 {
