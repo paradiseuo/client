@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Change:*** Right-clicking anywhere on an action bar, its label included, opens a menu with Rename bar, Hide label, Size, Show hotkeys, and Delete bar. On a cell, the same entries follow the cell's own
+* ***Change:*** The action bar's menu has no Options submenu, and is rebuilt on every right-click. Set spell goes straight to the Magery spells, and both kinds of macros are under one Set macro
+* ***Removed:*** Other spell schools, weapon abilities, Quick set spell, Use object, Set Rows, Set Columns, and the item counter settings, from the action bar's menu
 * ***New:*** A window dragged past the edge of the game window snaps back so that all of it shows, on its own or with the windows attached to it. The menu bar does so at any time, so it can't be lost, and Restore Windows brings every window fully back
 * ***Fix:*** Changed wording reaches clients that are already installed. The English text now comes from the client itself, and `Data/language.EN.ini` is a copy of it for translators. It used to be written once and only gain new entries
 * ***Change:*** Automation is named Assistant, in the Tools menu and in the window's title
