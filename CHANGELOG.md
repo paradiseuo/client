@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/27/26
+* ***Fix:*** The party can't loot a member's corpse until that member allows it, as the party window has always said. The server was never told, so it let everyone loot. `/loot` now changes the setting too, instead of only the window's text
 * ***Fix:*** The login screen's version numbers sit in the middle of their bar
 * ***Removed:*** The macros a new account started with, such as Alt+P for the paperdoll. The menu bar opens the same windows, and a new account starts with no macros
 * ***New:*** The world map outlines guard zones with a dashed white line. Show guard zones, in the Show part of its right-click menu, turns it off
