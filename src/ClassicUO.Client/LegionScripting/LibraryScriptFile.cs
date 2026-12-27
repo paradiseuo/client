@@ -3,23 +3,23 @@ using ClassicUO.Game;
 
 namespace ClassicUO.LegionScripting;
 
-/// <summary>A script that runs from text fetched from the macros repository, with no file on disk.</summary>
+/// <summary>A script that runs from text fetched from the <c>macros</c> repository, with no file on disk.</summary>
 public class LibraryScriptFile : ScriptFile
 {
     private string _source = string.Empty;
 
-    /// <summary>Creates a script for a library macro. It does nothing until it's given its text.</summary>
+    /// <summary>Creates a script for a library entry. It does nothing until it's given its text.</summary>
     /// <param name="world">The current world.</param>
-    /// <param name="macro">The macro to run.</param>
-    public LibraryScriptFile(World world, LibraryMacro macro)
-        : base(world, LegionScripting.ScriptPath, macro.FileName)
+    /// <param name="entry">The script to run.</param>
+    public LibraryScriptFile(World world, LibraryEntry entry)
+        : base(world, LegionScripting.ScriptPath, entry.FileName)
     {
-        Group = macro.Folder;
-        FullPath = $"{MacroLibrary.REPO}::{macro.Path}";
+        Group = entry.Folder;
+        FullPath = $"{ScriptLibrary.REPO}::{entry.Path}";
     }
 
     /// <summary>Sets the text that the next run uses.</summary>
-    /// <param name="source">The macro's text.</param>
+    /// <param name="source">The script's text.</param>
     public void SetSource(string source)
     {
         _source = source.Replace("\r\n", "\n");
@@ -39,5 +39,5 @@ public class LibraryScriptFile : ScriptFile
 
     /// <summary>Edits can't go back to the repository, so they're saved as a copy among the player's own scripts.</summary>
     /// <param name="contents">The edited text.</param>
-    public override void OverrideFileContents(string contents) => MacroLibrary.SaveCopy(FileName, contents);
+    public override void OverrideFileContents(string contents) => ScriptLibrary.SaveCopy(FileName, contents);
 }

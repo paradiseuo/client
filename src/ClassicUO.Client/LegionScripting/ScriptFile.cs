@@ -46,7 +46,7 @@ public partial class ScriptFile : IDisposable
     public bool IsZombie => ZombieThread is { IsAlive: true } || CSharpRunTask is { IsCompleted: false };
 
     /// <summary>
-    /// Stable, portable identifier: the script's path relative to the macros folder,
+    /// Stable, portable identifier: the script's path relative to the scripts folder,
     /// normalized to '/'. Unique across groups/subgroups and zip entries
     /// (zip form: "<relative-zip>::<entry>"). Used to bind scripts to UI without colliding
     /// on bare file names.
@@ -63,7 +63,7 @@ public partial class ScriptFile : IDisposable
         string root = (scriptRoot ?? string.Empty).Replace('\\', '/').TrimEnd('/');
 
         // Strip the root only on a path-segment boundary, so a sibling dir that merely shares
-        // the root as a string prefix (e.g. ".../Macros2/...") is not stripped.
+        // the root as a string prefix (e.g. ".../Scripts2/...") is not stripped.
         if (root.Length > 0)
         {
             if (full.Equals(root, System.StringComparison.Ordinal))

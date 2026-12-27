@@ -1569,6 +1569,11 @@ namespace ClassicUO.Configuration
                     assistant.Load(xml);
                     UIManager.Add(assistant);
                     break;
+                case "ClassicUO.Game.UI.MyraWindows.MacrosWindow":
+                    var macros = new MacrosWindow();
+                    macros.Load(xml);
+                    UIManager.Add(macros);
+                    break;
                 case "ClassicUO.Game.UI.MyraWindows.RunningScriptsWindow":
                     var rsw = new RunningScriptsWindow();
                     rsw.Load(xml);

@@ -346,7 +346,7 @@ namespace ClassicUO.LegionScripting
                 return "# No actions recorded";
 
             var script = new StringBuilder();
-            script.AppendLine("# Recorded macro");
+            script.AppendLine("# Recorded script");
             script.AppendLine("# Created: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
             script.AppendLine();
             script.AppendLine("import API");
