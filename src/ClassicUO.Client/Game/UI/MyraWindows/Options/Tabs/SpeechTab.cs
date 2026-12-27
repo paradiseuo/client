@@ -15,7 +15,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 internal static class SpeechTab
 {
     /// <summary>Returns the option fragment for speech delay, color, and overhead text options</summary>
-    internal static IOptionSource GetContent()
+    internal static OptionFragment GetContent()
     {
         Profile profile = ProfileManager.CurrentProfile;
 
@@ -28,16 +28,6 @@ internal static class SpeechTab
                     TazLang.Get("mog_chattab_speech_chatgradient"),
                     new Accessor<bool>(() => profile.HideChatGradient),
                     search: new SearchMetadata(TazLang.Get("mog_chattab_speech_chatgradient"))
-                ),
-                Option.Checkbox(
-                    TazLang.Get("mog_chattab_speech_hideguildchat"),
-                    new Accessor<bool>(() => profile.IgnoreGuildMessages),
-                    search: new SearchMetadata(TazLang.Get("mog_chattab_speech_hideguildchat"))
-                ),
-                Option.Checkbox(
-                    TazLang.Get("mog_chattab_speech_hidealliancechat"),
-                    new Accessor<bool>(() => profile.IgnoreAllianceMessages),
-                    search: new SearchMetadata(TazLang.Get("mog_chattab_speech_hidealliancechat"))
                 ),
                 Option.Checkbox(
                     TazLang.Get("mog_chattab_speech_disablesystemchat"),
@@ -126,10 +116,8 @@ internal static class SpeechTab
                 new SearchMetadata(TazLang.Get("mog_chattab_speech_yellcolor"))
             ),
             Option.HuePicker(TazLang.Get("mog_chattab_speech_partycolor"), new Accessor<ushort>(() => profile.PartyMessageHue), new SearchMetadata(TazLang.Get("mog_chattab_speech_partycolor"))),
-            Option.HuePicker(TazLang.Get("mog_chattab_speech_alliancecolor"), new Accessor<ushort>(() => profile.AllyMessageHue), new SearchMetadata(TazLang.Get("mog_chattab_speech_alliancecolor"))),
             Option.HuePicker(TazLang.Get("mog_chattab_speech_emotecolor"), new Accessor<ushort>(() => profile.EmoteHue), new SearchMetadata(TazLang.Get("mog_chattab_speech_emotecolor"))),
             Option.HuePicker(TazLang.Get("mog_chattab_speech_whispercolor"), new Accessor<ushort>(() => profile.WhisperHue), new SearchMetadata(TazLang.Get("mog_chattab_speech_whispercolor"))),
-            Option.HuePicker(TazLang.Get("mog_chattab_speech_guildcolor"), new Accessor<ushort>(() => profile.GuildMessageHue), new SearchMetadata(TazLang.Get("mog_chattab_speech_guildcolor"))),
             Option.HuePicker(TazLang.Get("mog_chattab_speech_charcolor"), new Accessor<ushort>(() => profile.ChatMessageHue), new SearchMetadata(TazLang.Get("mog_chattab_speech_charcolor")))
         );
     }
@@ -196,7 +184,10 @@ internal static class SpeechTab
     {
         Profile profile = ProfileManager.CurrentProfile;
 
-        MessageType[] messageTypes = Enum.GetValues<MessageType>();
+        // Guild and alliance chat are hidden, as in HiddenOptions.
+        MessageType[] messageTypes = Enum.GetValues<MessageType>()
+            .Where(type => type is not (MessageType.Guild or MessageType.Alliance))
+            .ToArray();
 
         var options = new List<OptionContent>(messageTypes.Length);
 

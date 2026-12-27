@@ -15,7 +15,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class InfoBarsTab
 {
     /// <summary>Returns the option fragment containing the info-bar editor widget</summary>
-    internal static IOptionSource GetContent() =>
+    internal static OptionFragment GetContent() =>
         OptionsUi.Vertical(
             Option.Custom(
                 GetContentWidget,

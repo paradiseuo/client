@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
 namespace ClassicUO.Configuration
@@ -15,7 +16,7 @@ namespace ClassicUO.Configuration
 
         protected override JsonTypeInfo<ServerSettingsSave> TypeInfo => ScopedSettingsJsonContext.DefaultToUse.ServerSettingsSave;
 
-        public ushort TurnDelay { get; set => SetProperty(ref field, value); } = 80;
+        [JsonIgnore] public ushort TurnDelay { get; set => SetProperty(ref field, value); } = 80;
         public bool EnableEnhancedPackets { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>When enabled, corpses that have already been opened are not auto-opened again.</summary>
@@ -26,6 +27,6 @@ namespace ClassicUO.Configuration
         /// (0xEC) instead of the queue-based pickup/drop sequence. Faster, but the server must
         /// support the packet. Per-server because support varies by shard.
         /// </summary>
-        public bool UseKrEquipSwap { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool UseKrEquipSwap { get; set => SetProperty(ref field, value); }
     }
 }

@@ -13,7 +13,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class SpellsTab
 {
     /// <summary>Returns the option fragment for spell-format and visual-range configuration</summary>
-    internal static IOptionSource GetContent() => GetSection();
+    internal static OptionFragment GetContent() => GetSection();
 
     private static OptionFragment GetSection()
     {

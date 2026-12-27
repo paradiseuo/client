@@ -22,7 +22,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class NameplatesTab
 {
     /// <summary>Returns the tab group containing general nameplate settings and profile sub-tabs</summary>
-    internal static IOptionSource GetContent() => GetNameplatesMenuTabs();
+    internal static OptionTabGroup GetContent() => GetNameplatesMenuTabs();
 
     private static OptionTabGroup GetNameplatesMenuTabs() =>
         new OptionTabGroup()
@@ -498,7 +498,6 @@ public static class NameplatesTab
         Profile profile = ProfileManager.CurrentProfile;
 
         string fixedWidthLabel = TazLang.Get("nameplate_fixedwidth", TazLang.Get("mog_tazuo_fixedwidth"));
-        string showWordOfDeathIconLabel = TazLang.Get("nameplate_showwordofdeathicon", TazLang.Get("mog_tazuo_showwordofdeathicon"));
 
         return OptionsUi.Vertical(
             OptionsUi.VisualContainer(
@@ -507,11 +506,6 @@ public static class NameplatesTab
                     fixedWidthLabel,
                     NameplateSetting<bool>(() => profile.NamePlateUseFixedWidth),
                     search: new SearchMetadata(fixedWidthLabel, Keywords: [TazLang.Get("mog_kw_fixed"), TazLang.Get("mog_kw_width")])
-                ),
-                Option.Checkbox(
-                    showWordOfDeathIconLabel,
-                    NameplateSetting<bool>(() => profile.NamePlateShowWordOfDeathIcon),
-                    search: new SearchMetadata(showWordOfDeathIconLabel, Keywords: [TazLang.Get("mog_kw_icon"), TazLang.Get("mog_kw_death")])
                 ),
                 Option.Checkbox(
                     TazLang.Get("mog_general_incomingmobiles"),

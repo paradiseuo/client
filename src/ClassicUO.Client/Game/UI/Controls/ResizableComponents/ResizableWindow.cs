@@ -408,9 +408,9 @@ public class ResizableWindow : Window, IDisposable
     /// <param name="e">An optional property changed event arguments, if the call was triggered by property changes</param>
     private void Configure(PropertyChangedEventArgs? e)
     {
-        if (e == null || e.PropertyName == nameof(Props.InitialSizeStore))
+        if (e == null || e.PropertyName is nameof(Props.InitialSizeStore) or nameof(Props.DefaultSize))
         {
-            Point? initialSize = Props.InitialSizeStore?.Get();
+            Point? initialSize = Props.InitialSizeStore?.Get() ?? Props.DefaultSize;
             if (initialSize.HasValue)
             {
                 Width = initialSize.Value.X;
@@ -510,14 +510,14 @@ public class ResizableWindow : Window, IDisposable
 
     /// <summary>
     ///     Event handler for the reset-window-size button click.
-    ///     Resets the window's width/height which causes the window to size itself to fit its current content.
+    ///     Returns the window to its default size, or to the size of its content when it has none.
     /// </summary>
     /// <param name="_">Unused event sender.</param>
     /// <param name="_1">Unused event arguments.</param>
     private void OnResetSizeButtonClick(object? _, EventArgs _1)
     {
-        Width = null;
-        Height = null;
+        Width = Props?.DefaultSize?.X;
+        Height = Props?.DefaultSize?.Y;
 
         // Reset stored size, if one is defined
         Props?.InitialSizeStore?.Set(null);

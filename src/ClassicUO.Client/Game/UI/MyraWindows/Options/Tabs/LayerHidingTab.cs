@@ -14,7 +14,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 public static class LayerHidingTab
 {
     /// <summary>Returns the option fragment for layer-hiding enable/disable and per-layer toggles</summary>
-    internal static IOptionSource GetContent() => GetSection();
+    internal static OptionFragment GetContent() => GetSection();
 
     private static OptionFragment GetSection()
     {

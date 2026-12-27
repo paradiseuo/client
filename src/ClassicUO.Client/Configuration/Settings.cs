@@ -104,7 +104,7 @@ namespace ClassicUO.Configuration
 
         [JsonPropertyName("fixed_time_step")] public bool FixedTimeStep { get; set; } = true;
 
-        [JsonPropertyName("run_mouse_in_separate_thread")]
+        [JsonIgnore]
         public bool RunMouseInASeparateThread { get; set; } = true;
 
         [JsonPropertyName("force_driver")] public byte ForceDriver { get; set; }

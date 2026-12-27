@@ -51,7 +51,7 @@ public static class VisualEffectsTab
 
     /// <summary>Returns the tab group: the system switches, the rules, and the profile library.</summary>
     /// <returns>The option source.</returns>
-    internal static IOptionSource GetContent()
+    internal static OptionTabGroup GetContent()
     {
         string general = TazLang.Get("visualeffects_general", "General");
         string rules = TazLang.Get("visualeffects_rules", "Rules");
