@@ -112,14 +112,14 @@ jobs:
           repository: paradiseuo/markers
           path: markers-src
 
-      # Only the top-level .map files, ZoomLevels.txt, and MapIcons ship; subfolders such as Disabled are left out.
+      # Only the top-level .map files, ZoomLevels.txt, Pages.txt, and MapIcons ship; subfolders such as Disabled are left out.
       # manifest.txt lists every bundled file so the client can delete ones a later release drops.
       - name: Bundle map markers
         shell: bash
         run: |
           dest="${{ env.CUO_OUTPUT_PATH }}/Data/Client/ParadiseMarkers"
           mkdir -p "$dest/MapIcons"
-          find markers-src -maxdepth 1 -type f \( -iname '*.map' -o -name 'ZoomLevels.txt' \) -exec cp {} "$dest/" \;
+          find markers-src -maxdepth 1 -type f \( -iname '*.map' -o -name 'ZoomLevels.txt' -o -name 'Pages.txt' \) -exec cp {} "$dest/" \;
           if [ -d markers-src/MapIcons ]; then
             find markers-src/MapIcons -maxdepth 1 -type f -exec cp {} "$dest/MapIcons/" \;
           fi
