@@ -25,6 +25,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** Options sections stay in one column instead of running off the right side, and the window is at least 640 wide. Health Bars and Names is now Bars and Names, and all of the page buttons are the same width
 * ***Change:*** Peace/War is at the top of the paperdoll's buttons
 * ***Change:*** Opening the world map only prints "World map loaded!"
+* ***Change:*** Saved passwords are encrypted with AES, using a random key kept in the player's user folder instead of the computer's name. Passwords saved before are still read, and re-encrypted. Logins no longer appear in the logs
+* ***New:*** `-launcher_account`, sent by the launcher, leaves saving the login to the launcher and hides Save Account and Autologin on the login screen
 * ***Change:*** Player guilds are called clans in everything the client shows, including the clanstone, the clan deed, their menus and messages, and clan chat. `ClanWording.cs` rewords the UO files' own text as it loads
 * ***New:*** Clan, a button on a player's own paperdoll, opens the window about their clan
 * ***Change:*** The container window's menus are sorted out. One button sorts, and what it sorts by is in the options menu, with Keep Sorted beside it. Highlights and bands have their own submenu, the bag icon holds everything about selecting and looting items, and options that repeated another one or only affected the original view are gone

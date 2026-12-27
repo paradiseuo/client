@@ -332,6 +332,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
             _checkboxSaveAccount.IsChecked = Settings.GlobalSettings.SaveAccount;
             _checkboxAutologin.IsChecked = Settings.GlobalSettings.AutoLogin;
+            _checkboxSaveAccount.IsVisible = !CUOEnviroment.IsLauncherAccount;
+            _checkboxAutologin.IsVisible = !CUOEnviroment.IsLauncherAccount;
 
             var loginmusic_checkbox = new Checkbox
             (
