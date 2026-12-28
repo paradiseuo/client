@@ -559,6 +559,8 @@ namespace ClassicUO.Configuration
         public int Grid_DefaultColumns { get; set => SetProperty(ref field, value); } = 5;
         public int Grid_DefaultRows { get; set => SetProperty(ref field, value); } = 5;
         public bool Grid_UseContainerHue { get; set => SetProperty(ref field, value); } = false;
+        /// <summary>The corner of every grid container that holds its resize handle, a <see cref="ClassicUO.Game.UI.Gumps.ResizeCorner"/>.</summary>
+        public int GridContainerResizeCorner { get; set => SetProperty(ref field, value); } = 0;
         public bool Grid_HideBorder { get; set => SetProperty(ref field, value); } = false;
         #endregion
 
@@ -733,6 +735,7 @@ namespace ClassicUO.Configuration
         public int HealthLineSizeMultiplier { get; set => SetProperty(ref field, value); } = 1;
 
         public bool OpenHealthBarForLastAttack { get; set => SetProperty(ref field, value); } = true;
+        /// <summary>Where the player last dragged the target's health bar to, or zero for its default spot.</summary>
         [JsonConverter(typeof(Point2Converter))]
         public Point LastTargetHealthBarPos { get; set => SetProperty(ref field, value); } = Point.Zero;
         public ushort ToolTipBGHue { get; set => SetProperty(ref field, value); } = 0;
@@ -1188,6 +1191,7 @@ namespace ClassicUO.Configuration
             PaperdollPosition = fresh.PaperdollPosition;
             JournalPosition = fresh.JournalPosition;
             StatusGumpPosition = fresh.StatusGumpPosition;
+            LastTargetHealthBarPos = fresh.LastTargetHealthBarPos;
             BackpackGridPosition = fresh.BackpackGridPosition;
             BackpackGridSize = fresh.BackpackGridSize;
             SkillProgressBarPosition = fresh.SkillProgressBarPosition;

@@ -357,6 +357,9 @@ public class GridContainerEntry
 
     [JsonPropertyName("vm")] public int ViewModeOverride { get; set; }
 
+    /// <summary>Whether the container's name shows while it's open. It always shows while it's minimized.</summary>
+    [JsonPropertyName("sn")] public bool ShowName { get; set; }
+
     [JsonPropertyName("m")] public bool IsMinimized { get; set; }
 
     [JsonPropertyName("ls")] public Dictionary<uint, GridContainerSlotEntry> Slots { get; set; } = new();

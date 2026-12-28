@@ -186,10 +186,13 @@ namespace ClassicUO.Game.Managers
                         }
                         else
                         {
-                            if (ProfileManager.CurrentProfile.CustomBarsToggled)
-                                UIManager.Add(BaseHealthBarGump.LastAttackBar = new HealthBarGumpCustom(_world, value) { Location = ProfileManager.CurrentProfile.LastTargetHealthBarPos, IsLastTarget = true });
-                            else
-                                UIManager.Add(BaseHealthBarGump.LastAttackBar = new HealthBarGump(_world, value) { Location = ProfileManager.CurrentProfile.LastTargetHealthBarPos, IsLastTarget = true });
+                            BaseHealthBarGump bar = ProfileManager.CurrentProfile.CustomBarsToggled
+                                ? new HealthBarGumpCustom(_world, value)
+                                : new HealthBarGump(_world, value);
+
+                            bar.Location = HealthBarSpots.GetTarget(ProfileManager.CurrentProfile.LastTargetHealthBarPos, bar.Width);
+                            bar.IsLastTarget = true;
+                            UIManager.Add(BaseHealthBarGump.LastAttackBar = bar);
                         }
                     }
                     else
@@ -199,18 +202,19 @@ namespace ClassicUO.Game.Managers
                             BaseHealthBarGump bar = ProfileManager.CurrentProfile.CustomBarsToggled
                                 ? new HealthBarGumpCustom(_world, value)
                                 : new HealthBarGump(_world, value);
+                            Point spot = HealthBarSpots.GetTarget(ProfileManager.CurrentProfile.LastTargetHealthBarPos, bar.Width);
 
                             if (ProfileManager.CurrentProfile.StackHealthBarsForLastAttack)
                             {
                                 bar.StackBelowExisting(
                                     UIManager.Gumps.OfType<BaseHealthBarGump>(),
-                                    ProfileManager.CurrentProfile.LastTargetHealthBarPos,
+                                    spot,
                                     ProfileManager.CurrentProfile.AnchorHealthBarsForLastAttack
                                 );
                             }
                             else
                             {
-                                bar.Location = ProfileManager.CurrentProfile.LastTargetHealthBarPos;
+                                bar.Location = spot;
                             }
 
                             bar.IsLastTarget = true;

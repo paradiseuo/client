@@ -18,6 +18,7 @@ using ClassicUO.Assets;
 using ClassicUO.Common;
 using ClassicUO.Common.Enums;
 using ClassicUO.Game.UI.Controls;
+using OptionsWindow = ClassicUO.Game.UI.MyraWindows.Options.OptionsWindow;
 
 namespace ClassicUO.Game.Scenes
 {
@@ -1402,7 +1403,14 @@ namespace ClassicUO.Game.Scenes
 
             if (key == SDL.SDL_Keycode.SDLK_ESCAPE && _world.TargetManager.IsTargeting)
             {
+                EscapePress.Use();
                 _world.TargetManager.CancelTarget();
+            }
+
+            // Typing in the options' search box shouldn't keep Escape from closing them.
+            if (key == SDL.SDL_Keycode.SDLK_ESCAPE && UIManager.KeyboardFocusControl is OptionsWindow)
+            {
+                UIManager.RestoreSystemChatFocus();
             }
 
             if (UIManager.KeyboardFocusControl != UIManager.SystemChat.TextBoxControl)
@@ -1416,6 +1424,7 @@ namespace ClassicUO.Game.Scenes
 
                     if (_world.Player.Pathfinder.AutoWalking)
                     {
+                        EscapePress.Use();
                         _world.Player.Pathfinder.StopAutoWalk();
                     }
 
@@ -1539,6 +1548,9 @@ namespace ClassicUO.Game.Scenes
                         }
                         else if (e.repeat && mac.Code == MacroType.ToggleGump)
                         { // A held key would open and close the window over and over
+                        }
+                        else if (key == SDL.SDL_Keycode.SDLK_ESCAPE && mac.Code == MacroType.ToggleGump && EscapePress.IsUsed)
+                        { // This press canceled something else
                         }
                         else if (mac.Code == MacroType.LookAtMouse)
                         {

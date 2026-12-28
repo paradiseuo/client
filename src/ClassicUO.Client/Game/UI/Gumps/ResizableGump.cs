@@ -21,12 +21,17 @@ namespace ClassicUO.Game.UI.Gumps
 
     public abstract class ResizableGump : AnchorableGump
     {
+        /// <summary>The larger blue gem, which is easier to grab than the usual resize handle.</summary>
+        protected const ushort GEM_HANDLE = 0x845;
+        protected const ushort GEM_HANDLE_PRESSED = 0x846;
+
+        /// <summary>How far the resize handle sticks out past the window's edges.</summary>
+        protected const int HANDLE_OVERHANG = 2;
+
         private readonly BorderControl _borderControl;
         private readonly Button _button;
         private bool _clicked;
         private Point _lastSize, _savedSize;
-        private readonly int _minH;
-        private readonly int _minW;
         protected bool _isLocked = false;
         protected bool? _prevCanMove = null, _prevCloseWithRightClick = null, _prevBorder = null;
 
@@ -34,6 +39,12 @@ namespace ClassicUO.Game.UI.Gumps
 
         /// <summary>The drag handle used to resize the gump, in its <see cref="HandleCorner"/>.</summary>
         protected Button ResizeButton => _button;
+
+        /// <summary>The smallest the gump can be made.</summary>
+        protected Point MinSize { get; set; }
+
+        /// <summary>Whether the player is dragging the handle.</summary>
+        protected bool IsResizing => _clicked;
 
         /// <summary>The corner the drag handle sits in. The opposite corner stays put while it's dragged.</summary>
         protected ResizeCorner HandleCorner { get; private set; } = ResizeCorner.BottomRight;
@@ -92,8 +103,7 @@ namespace ClassicUO.Game.UI.Gumps
             GroupMatrixWidth = Width;
             _savedSize = _lastSize;
 
-            _minW = minW;
-            _minH = minH;
+            MinSize = new Point(minW, minH);
 
             OnResize();
         }
@@ -107,14 +117,14 @@ namespace ClassicUO.Game.UI.Gumps
 
         public Point ResizeWindow(Point newSize)
         {
-            if (newSize.X < _minW)
+            if (newSize.X < MinSize.X)
             {
-                newSize.X = _minW;
+                newSize.X = MinSize.X;
             }
 
-            if (newSize.Y < _minH)
+            if (newSize.Y < MinSize.Y)
             {
-                newSize.Y = _minH;
+                newSize.Y = MinSize.Y;
             }
 
             //Resize();
@@ -145,14 +155,14 @@ namespace ClassicUO.Game.UI.Gumps
                 int w = _lastSize.X + (HandleOnLeft ? -offset.X : offset.X);
                 int h = _lastSize.Y + (HandleOnTop ? -offset.Y : offset.Y);
 
-                if (w < _minW)
+                if (w < MinSize.X)
                 {
-                    w = _minW;
+                    w = MinSize.X;
                 }
 
-                if (h < _minH)
+                if (h < MinSize.Y)
                 {
-                    h = _minH;
+                    h = MinSize.Y;
                 }
 
                 _lastSize = ConstrainSize(new Point(w, h));
@@ -185,10 +195,16 @@ namespace ClassicUO.Game.UI.Gumps
         {
             _borderControl.Width = Width;
             _borderControl.Height = Height;
-            _button.X = HandleOnLeft ? -2 : Width - _button.Width + 2;
-            _button.Y = HandleOnTop ? -2 : Height - _button.Height + 2;
+            PlaceHandle();
             GroupMatrixHeight = Height;
             GroupMatrixWidth = Width;
+        }
+
+        /// <summary>Puts the drag handle in its corner.</summary>
+        protected void PlaceHandle()
+        {
+            _button.X = HandleOnLeft ? -HANDLE_OVERHANG : Width - _button.Width + HANDLE_OVERHANG;
+            _button.Y = HandleOnTop ? -HANDLE_OVERHANG : Height - _button.Height + HANDLE_OVERHANG;
         }
 
         public override void Restore(XmlElement xml)
