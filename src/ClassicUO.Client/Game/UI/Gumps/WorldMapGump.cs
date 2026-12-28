@@ -69,6 +69,10 @@ public class WorldMapGump : ResizableGump
     private const int DEFAULT_ZOOM_STEP = 3;
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
     private const int FIRST_OPEN_MARGIN = 30;
+
+    /// <summary>The larger blue gem, which is easier to grab than other windows' resize handles.</summary>
+    private const ushort RESIZE_HANDLE = 0x845;
+    private const ushort RESIZE_HANDLE_PRESSED = 0x846;
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;
     private static string _mapPngFilePath;
@@ -201,7 +205,9 @@ public class WorldMapGump : ResizableGump
         MIN_WIDTH,
         MIN_WIDTH * 9 / 16,
         0,
-        0
+        0,
+        handle: RESIZE_HANDLE,
+        handlePressed: RESIZE_HANDLE_PRESSED
     )
     {
         _world = world;
@@ -297,6 +303,7 @@ public class WorldMapGump : ResizableGump
         _ttfFontSize = Math.Clamp(ProfileManager.CurrentProfile.WorldMapTtfFontSize, TTF_FONT_SIZE_MIN, TTF_FONT_SIZE_MAX);
 
         ResizeWindow(new Point(Width, Height));
+        SetHandleCorner((ResizeCorner)Math.Clamp(ProfileManager.CurrentProfile.WorldMapResizeCorner, 0, 3));
 
         _flipMap = ProfileManager.CurrentProfile.WorldMapFlipMap;
         _showPartyMembers = ProfileManager.CurrentProfile.WorldMapShowParty;
@@ -390,19 +397,27 @@ public class WorldMapGump : ResizableGump
         BuildContextMenu();
         _northIcon?.Dispose();
         _northIcon = new GumpPic(0, 0, 5021, 0) { Width = 22, Height = 25 };
+        PlaceNorthIcon();
+        Add(_northIcon);
+    }
+
+    private void PlaceNorthIcon()
+    {
+        if (_northIcon == null)
+            return;
+
         _northIcon.X = Width - _northIcon.Width - BorderControl.BorderSize;
         _northIcon.Y = !_flipMap ? Height - _northIcon.Height - BorderControl.BorderSize : BorderControl.BorderSize;
-        Add(_northIcon);
+
+        // Clear of the resize handle, when they share a corner
+        if (!HandleOnLeft && HandleOnTop == _flipMap)
+            _northIcon.X -= ResizeButton.Width;
     }
 
     public override void OnResize()
     {
         base.OnResize();
-        if (_northIcon != null)
-        {
-            _northIcon.X = Width - _northIcon.Width - BorderControl.BorderSize;
-            _northIcon.Y = !_flipMap ? Height - _northIcon.Height - BorderControl.BorderSize : BorderControl.BorderSize;
-        }
+        PlaceNorthIcon();
     }
 
     private void BuildOptionDictionary()
@@ -415,11 +430,7 @@ public class WorldMapGump : ResizableGump
         _options["flip_map"] = new ContextMenuItemEntry(TazLang.Get("map_tilt", "Tilt map"), () =>
         {
             _flipMap = !_flipMap; SaveSettings();
-            if (_northIcon != null)
-            {
-                _northIcon.X = Width - _northIcon.Width - BorderControl.BorderSize;
-                _northIcon.Y = !_flipMap ? Height - _northIcon.Height - BorderControl.BorderSize : BorderControl.BorderSize;
-            }
+            PlaceNorthIcon();
         }, true, _flipMap);
 
         _options["pathfind"] = new ContextMenuItemEntry
@@ -784,6 +795,7 @@ public class WorldMapGump : ResizableGump
         AddFollowMenu(menu);
         menu.Add(_options["flip_map"]);
         menu.Add(BuildMapSizeMenu());
+        menu.Add(BuildResizeCornerMenu());
         menu.Add(BuildTtfFontMenu());
         menu.Add(BuildZoneOptionsMenu());
         menu.Add(BuildWebMapMenu());
@@ -813,6 +825,34 @@ public class WorldMapGump : ResizableGump
             Point size = _mapSizes[i];
             menu.Add(new ContextMenuItemEntry(names[i], () => SetMapSize(size), true, size.X == current));
         }
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildResizeCornerMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_resize_handle", "Resize handle"));
+
+        void AddCorner(ResizeCorner corner, string name) => menu.Add
+        (
+            new ContextMenuItemEntry
+            (
+                name,
+                () =>
+                {
+                    SetHandleCorner(corner);
+                    ProfileManager.CurrentProfile.WorldMapResizeCorner = (int)corner;
+                    BuildContextMenu();
+                },
+                true,
+                HandleCorner == corner
+            )
+        );
+
+        AddCorner(ResizeCorner.TopLeft, TazLang.Get("map_corner_top_left", "Top left"));
+        AddCorner(ResizeCorner.TopRight, TazLang.Get("map_corner_top_right", "Top right"));
+        AddCorner(ResizeCorner.BottomLeft, TazLang.Get("map_corner_bottom_left", "Bottom left"));
+        AddCorner(ResizeCorner.BottomRight, TazLang.Get("map_corner_bottom_right", "Bottom right"));
 
         return menu;
     }
@@ -3425,11 +3465,14 @@ public class WorldMapGump : ResizableGump
             if (_showSextantCoordinates && Sextant.FormatString(new Point(World.Player.X, World.Player.Y), _map, out string sextantCoords))
                 text += "\n" + sextantCoords;
 
+            // Clear of the resize handle, when it's in this corner
+            int textX = gX + 5 + (HandleCorner == ResizeCorner.TopLeft ? ResizeButton.Width : 0);
+
             Vector3 hueVector = new(0f, 1f, 1f);
 
-            batcher.DrawString(Fonts.Bold, text, gX + 6, gY + 6, hueVector);
+            batcher.DrawString(Fonts.Bold, text, textX + 1, gY + 6, hueVector);
             hueVector = ShaderHueTranslator.GetHueVector(0);
-            batcher.DrawString(Fonts.Bold, text, gX + 5, gY + 5, hueVector);
+            batcher.DrawString(Fonts.Bold, text, textX, gY + 5, hueVector);
         }
 
         if (_showMouseCoordinates && _lastMousePosition != null

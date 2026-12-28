@@ -10,6 +10,15 @@ using System.Xml;
 
 namespace ClassicUO.Game.UI.Gumps
 {
+    /// <summary>The corner of a window that holds its resize handle. The numbers are saved in the profile.</summary>
+    public enum ResizeCorner
+    {
+        BottomRight = 0,
+        BottomLeft = 1,
+        TopLeft = 2,
+        TopRight = 3
+    }
+
     public abstract class ResizableGump : AnchorableGump
     {
         private readonly BorderControl _borderControl;
@@ -23,8 +32,20 @@ namespace ClassicUO.Game.UI.Gumps
 
         public BorderControl BorderControl => _borderControl;
 
-        /// <summary>The drag handle in the bottom-right corner used to resize the gump.</summary>
+        /// <summary>The drag handle used to resize the gump, in its <see cref="HandleCorner"/>.</summary>
         protected Button ResizeButton => _button;
+
+        /// <summary>The corner the drag handle sits in. The opposite corner stays put while it's dragged.</summary>
+        protected ResizeCorner HandleCorner { get; private set; } = ResizeCorner.BottomRight;
+
+        protected bool HandleOnLeft => HandleCorner is ResizeCorner.BottomLeft or ResizeCorner.TopLeft;
+        protected bool HandleOnTop => HandleCorner is ResizeCorner.TopLeft or ResizeCorner.TopRight;
+
+        protected void SetHandleCorner(ResizeCorner corner)
+        {
+            HandleCorner = corner;
+            OnResize();
+        }
 
         protected ResizableGump
         (
@@ -34,7 +55,9 @@ namespace ClassicUO.Game.UI.Gumps
             int minH,
             uint local,
             uint server,
-            ushort borderHue = 0
+            ushort borderHue = 0,
+            ushort handle = 0x837,
+            ushort handlePressed = 0x838
         ) : base(world, local, server)
         {
             _borderControl = new BorderControl
@@ -50,7 +73,7 @@ namespace ClassicUO.Game.UI.Gumps
             };
 
             Add(_borderControl);
-            _button = new Button(0, 0x837, 0x838, 0x838);
+            _button = new Button(0, handle, handlePressed, handlePressed);
             Add(_button);
 
             _button.MouseDown += (sender, e) => { _clicked = true; };
@@ -119,8 +142,8 @@ namespace ClassicUO.Game.UI.Gumps
 
             if (_clicked && offset != Point.Zero)
             {
-                int w = _lastSize.X + offset.X;
-                int h = _lastSize.Y + offset.Y;
+                int w = _lastSize.X + (HandleOnLeft ? -offset.X : offset.X);
+                int h = _lastSize.Y + (HandleOnTop ? -offset.Y : offset.Y);
 
                 if (w < _minW)
                 {
@@ -139,6 +162,16 @@ namespace ClassicUO.Game.UI.Gumps
 
             if (Width != _lastSize.X || Height != _lastSize.Y)
             {
+                if (_clicked)
+                {
+                    // The handle moves, and the corner across from it doesn't.
+                    if (HandleOnLeft)
+                        X += Width - _lastSize.X;
+
+                    if (HandleOnTop)
+                        Y += Height - _lastSize.Y;
+                }
+
                 Width = _lastSize.X;
                 Height = _lastSize.Y;
                 OnResize();
@@ -152,8 +185,8 @@ namespace ClassicUO.Game.UI.Gumps
         {
             _borderControl.Width = Width;
             _borderControl.Height = Height;
-            _button.X = Width - (_button.Width >> 0) + 2;
-            _button.Y = Height - (_button.Height >> 0) + 2;
+            _button.X = HandleOnLeft ? -2 : Width - _button.Width + 2;
+            _button.Y = HandleOnTop ? -2 : Height - _button.Height + 2;
             GroupMatrixHeight = Height;
             GroupMatrixWidth = Width;
         }
