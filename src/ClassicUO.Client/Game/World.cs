@@ -528,7 +528,7 @@ namespace ClassicUO.Game
                                 if (container.Graphic == 0x2006)
                                 {
                                     UIManager.GetGump<GridLootGump>(container)?.RequestUpdateContents();
-                                    UIManager.GetGump<NearbyLootGump>(container)?.RequestUpdateContents();
+                                    UIManager.GetGump<NearbyLootGump>()?.RequestUpdateContents();
                                 }
                             }
                         }
@@ -783,7 +783,7 @@ namespace ClassicUO.Game
                     UIManager.GetGump<GridContainer>(containerSerial)?.RequestUpdateContents();
                     #endregion
 
-                    UIManager.GetGump<NearbyLootGump>(containerSerial)?.RequestUpdateContents();
+                    UIManager.GetGump<NearbyLootGump>()?.RequestUpdateContents();
                 }
 
                 Entity container = Get(containerSerial);

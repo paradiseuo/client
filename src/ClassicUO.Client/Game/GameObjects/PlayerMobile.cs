@@ -372,6 +372,9 @@ namespace ClassicUO.Game.GameObjects
             // Early return if both auto-open settings are disabled
             if (!ProfileManager.CurrentProfile.AutoOpenCorpses && !ProfileManager.CurrentProfile.AutoOpenOwnCorpse) return;
 
+            // The Loot Helper opens every corpse in reach by itself, and asking twice would only slow it down.
+            if (UIManager.GetGump<NearbyLootGump>() != null) return;
+
             // Use the optimized corpse collection instead of iterating all items
             Item[] corpses = World.GetCorpseSnapshot();
 
