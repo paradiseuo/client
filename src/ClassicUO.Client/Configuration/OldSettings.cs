@@ -23,10 +23,12 @@ internal static class OldSettings
     private const string TOOLTIPS_FILE = "tooltip_overrides.json";
     private const string PROFILES = "Profiles";
 
+    // Left behind, since every character used to start with the same six macros and accounts start with none now.
+    private const string MACROS_FILE = "macros.xml";
+
     // Kept for each character before, and for the account now.
     private static readonly HashSet<string> _accountFiles = new(StringComparer.OrdinalIgnoreCase)
     {
-        "macros.xml",
         "hotkeys.json",
         "journal_filters.json",
         "infobar.xml",
@@ -112,7 +114,7 @@ internal static class OldSettings
         });
 
     /// <summary>
-    ///     Copies an account with all its characters. The account's options, macros, and hotkeys come from the
+    ///     Copies an account with all its characters. The account's options and hotkeys come from the
     ///     character played last, since each character had its own.
     /// </summary>
     /// <param name="data">The client's <c>Data</c> folder.</param>
@@ -166,6 +168,9 @@ internal static class OldSettings
         foreach (string file in FilesIn(old))
         {
             string name = Path.GetFileName(file);
+
+            if (name == MACROS_FILE)
+                continue;
 
             // The newest character comes first, and a file that's there is never replaced.
             if (_accountFiles.Contains(name))
