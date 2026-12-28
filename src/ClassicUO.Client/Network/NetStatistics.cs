@@ -120,6 +120,23 @@ namespace ClassicUO.Network
         }
 
         /// <summary>
+        ///     Sends a packet ping to keep an idle connection open outside the game, such as at character
+        ///     creation. The server only counts packets as activity, so this never falls back to ICMP the way
+        ///     <see cref="SendPing" /> does, whose fallback window expects a call every second.
+        /// </summary>
+        public void SendKeepAlive()
+        {
+            if (socket == null || !socket.IsConnected)
+            {
+                return;
+            }
+
+            _startTickValue = Time.Ticks;
+            socket.Send_Ping(_pingIdx);
+            _pingIdx = (byte)((_pingIdx + 1) % _pings.Length);
+        }
+
+        /// <summary>
         ///     Drives the ping source state machine and emits the current source's probe. Called
         ///     roughly once per second while in game (see <c>GameScene</c>).
         /// </summary>

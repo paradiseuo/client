@@ -463,6 +463,13 @@ namespace ClassicUO.Game.Scenes
 
         public void CreateCharacter(PlayerMobile character, int cityIndex, byte profession)
         {
+            if (!AsyncNetClient.Socket.IsConnected)
+            {
+                LoginHandshake.Instance.ReportLostConnection();
+
+                return;
+            }
+
             int i = 0;
 
             for (; i < Characters.Length; i++)

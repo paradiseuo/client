@@ -2,6 +2,10 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/28/26
+* ***Fix:*** The server no longer drops a player who takes more than two or three minutes at character creation. The keep-alive ping turned into an ICMP ping after the first one, which the server doesn't count
+* ***Fix:*** Finishing a character after the connection was lost says so, instead of waiting on "Creating character..." forever
+
 ## 12/27/26
 * ***Change:*** The world map's resize handle is a larger gem, and Resize handle, in the Options part of its right-click menu, moves it to any corner
 * ***Fix:*** The FPS and ping windows stay closed after a restart when they're turned off from the top bar

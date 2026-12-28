@@ -35,6 +35,9 @@ namespace ClassicUO.Network
         // out. This watchdog forces a fallback so the reconnect loop can retry.
         private const int HANDSHAKE_TIMEOUT_MS = 8000;
 
+        // The server hangs up on a connection it hasn't heard from in 90 seconds, so one lost ping is survivable.
+        private const uint KEEP_ALIVE_INTERVAL_MS = 30000;
+
         private ushort _retries;
         private int _reconnectTryCounter = 1;
         private long _reconnectTime;
@@ -330,20 +333,16 @@ namespace ClassicUO.Network
         {
             if ((CurrentLoginStep == LoginSteps.CharacterCreation || CurrentLoginStep == LoginSteps.CharacterSelection) && Time.Ticks > _pingTime)
             {
-                // Note that this will not be an ICMP ping, so it's better that this *not* be affected by -no_server_ping.
+                // A packet, never an ICMP ping, so it's better that this *not* be affected by -no_server_ping.
+                AsyncNetClient.Socket.Statistics.SendKeepAlive();
 
-                if (AsyncNetClient.Socket.IsConnected)
-                {
-                    AsyncNetClient.Socket.Statistics.SendPing();
-                }
-
-                _pingTime = Time.Ticks + 60000;
+                _pingTime = Time.Ticks + KEEP_ALIVE_INTERVAL_MS;
             }
         }
 
         internal void SetLoginStep(LoginSteps step)
         {
-            _pingTime = Time.Ticks + 60000;
+            _pingTime = Time.Ticks + KEEP_ALIVE_INTERVAL_MS;
 
             // Arm the handshake watchdog while we're waiting on the server during the initial
             // handshake, disarm it otherwise. Each step change re-arms the timer, so a stage only
@@ -428,6 +427,12 @@ namespace ClassicUO.Network
 
             HandleConnectionFailure(e);
         }
+
+        /// <summary>
+        /// Tells the player that the connection is gone. A disconnect during character creation is not shown when
+        /// it happens, so the last step of creation has to report it instead of waiting for a server that hung up.
+        /// </summary>
+        public void ReportLostConnection() => HandleConnectionFailure(SocketError.NotConnected);
 
         private void HandleConnectionFailure(SocketError e)
         {
