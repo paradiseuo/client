@@ -2444,7 +2444,7 @@ API.SetStatLock("str", "locked")
 
 ### Logout
 
-Logout of the game.
+Logs out and closes the client.
 
 **Example:**
 

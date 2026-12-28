@@ -1384,6 +1384,8 @@ internal static class GameActions
 
     internal static void Rename(uint serial, string name) => Socket.Send_RenameRequest(serial, name);
 
+    /// <summary>Leaves the game and closes the client, once the server agrees if it's one that has to be asked.</summary>
+    /// <param name="world">The world the character is in.</param>
     public static void Logout(World world)
     {
         if (world == null)
@@ -1424,10 +1426,7 @@ internal static class GameActions
         }
         else
         {
-            Client.Game.SetScene(new LoginScene(world));
-
-            Socket?.Disconnect();
-            Socket = new AsyncNetClient();
+            Client.Game.Exit();
         }
     }
 

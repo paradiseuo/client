@@ -15,9 +15,8 @@ using SDL3;
 namespace ClassicUO.Game.UI.Gumps.Login
 {
     /// <summary>
-    /// Shared base for the character selection screens. Holds the view-independent flow
-    /// (character enumeration, selection/login/delete, keyboard + controller handling, and
-    /// the live style toggle) so the classic list and the campfire arc can both derive from it.
+    /// The character selection screen's flow, apart from how it looks: character enumeration,
+    /// selection, login, delete, and keyboard and controller handling.
     /// </summary>
     public abstract class CharacterSelectionGumpBase : Gump
     {
@@ -38,10 +37,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
         protected enum Buttons
         {
             New,
-            Delete,
-            Next,
-            Prev,
-            ToggleStyle
+            Delete
         }
 
         protected struct CharSlot
@@ -201,13 +197,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
             }
         }
 
-        /// <summary>Flips the SQL-backed style setting and rebuilds the screen live.</summary>
-        protected void ToggleSelectionStyle()
-        {
-            Settings.GlobalSettings.UseCampfireCharacterSelect = !Settings.GlobalSettings.UseCampfireCharacterSelect;
-            Client.Game.GetScene<LoginScene>().RebuildCharacterSelection();
-        }
-
         protected override void OnControllerButtonUp(SDL.SDL_GamepadButton button)
         {
             base.OnControllerButtonUp(button);
@@ -261,18 +250,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
 
                 case Buttons.New when CanCreateChar(loginScene):
                     loginScene.StartCharCreation();
-                    break;
-
-                case Buttons.Next:
-                    LoginCharacter(_selectedCharacter);
-                    break;
-
-                case Buttons.Prev:
-                    loginScene.StepBack();
-                    break;
-
-                case Buttons.ToggleStyle:
-                    ToggleSelectionStyle();
                     break;
             }
 

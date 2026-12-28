@@ -24,7 +24,7 @@ internal static class Logout
             {
                 // client can disconnect
                 AsyncNetClient.Socket.Disconnect().Wait();
-                Client.Game.SetScene(new LoginScene(world));
+                Client.Game.Exit();
             }
             else
                 Log.Warn("0x1D - client asked to disconnect but server answered 'NO!'");

@@ -110,40 +110,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 1
             );
 
-            Add
-            (
-                new Button((int)Buttons.Prev, 0x15A1, 0x15A3, 0x15A2)
-                {
-                    X = 586,
-                    Y = 445,
-                    ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int)Buttons.Next, 0x15A4, 0x15A6, 0x15A5)
-                {
-                    X = 610,
-                    Y = 445,
-                    ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            // Live switch to the campfire-style selection screen.
-            Add
-            (
-                new NiceButton(10, 445, 120, 25, ButtonAction.Activate, TazLang.Get("modernview"))
-                {
-                    ButtonParameter = (int)Buttons.ToggleStyle,
-                    IsSelectable = false,
-                    DisplayBorder = true
-                },
-                1
-            );
-
             ChangePage(1);
         }
 

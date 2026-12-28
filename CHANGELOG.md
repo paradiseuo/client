@@ -3,6 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***Change:*** Logging out or quitting closes the client, instead of going back to the login screen. That screen only appears when a login fails or the connection is lost, or when the client is started without the launcher
+* ***Removed:*** The character list's Modern View, and its two arrows. Double-clicking a character or pressing Enter logs in
 * ***Fix:*** Leaving war mode, or opening the status bar, somewhere without music no longer plays the last place's track
 * ***Fix:*** The death tune plays even when Combat music is off, and the place's track comes back when it ends
 * ***Change:*** While the Loot Helper is open, no corpse opens its own window, whether auto loot, auto open, or a double-click opened it. Before, only the ones the Loot Helper asked for stayed closed. A human corpse opened by hand is listed in it even when Open human corpses is off, and its Hide containers option is gone
@@ -13,7 +15,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Removed:*** Macros from the settings copied over from older versions, since they brought back the six that every character used to start with. The old files stay where they were
 * ***Change:*** The nine pieces of armor built into Strength and Steel, in Britain, are hidden, so the shard can fill its case and walls with something else
 * ***New:*** Holding Shift walks with the movement keys, whether or not they're set to run
-* ***New:*** An account starts with four macros: Target Self on the spacebar, Attack Closest Target on the tilde key, Toggle Inventory on B, and Toggle Paperdoll on C
+* ***New:*** An account starts with four macros: Attack Closest Target on the spacebar, Target Self on the tilde key, Toggle Inventory on B, and Toggle Paperdoll on C
 * ***Change:*** Selecting the nearest or next hostile target skips the player's own followers, and a macro stops when its Select action finds nothing, instead of going on with the last target
 * ***Change:*** Action bars show items at their own size, or smaller if they don't fit, instead of stretching them to fill the cell
 * ***Change:*** An action bar's count is white, in the bottom left corner, like a stack's in a backpack. Its hotkeys are shown by default. One too wide for its cell is shortened, as `CSF1` for Ctrl + Shift + F1 or `12K+`, never resized, since the UO font only looks right at its own size

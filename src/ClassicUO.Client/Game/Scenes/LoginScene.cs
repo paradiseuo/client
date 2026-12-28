@@ -260,7 +260,7 @@ namespace ClassicUO.Game.Scenes
         {
             DisposeStaleGumpsOfType<LoginGump>(keep);
             DisposeStaleGumpsOfType<ServerSelectionGump>(keep);
-            DisposeStaleGumpsOfType<CharacterSelectionGumpBase>(keep);
+            DisposeStaleGumpsOfType<CharacterSelectionGump>(keep);
             DisposeStaleGumpsOfType<CharCreationGump>(keep);
         }
 
@@ -306,7 +306,7 @@ namespace ClassicUO.Game.Scenes
 
                     return GetLoadingScreen();
 
-                case LoginSteps.CharacterSelection: return CreateCharacterSelectionGump();
+                case LoginSteps.CharacterSelection: return new CharacterSelectionGump(_world);
 
                 case LoginSteps.ServerSelection:
                     return new ServerSelectionGump(_world);
@@ -540,26 +540,6 @@ namespace ClassicUO.Game.Scenes
 
         public CityInfo GetCity(int index) => LoginHandshake.Instance.GetCity(index);
 
-        private CharacterSelectionGumpBase CreateCharacterSelectionGump()
-        {
-            return Settings.GlobalSettings.UseCampfireCharacterSelect
-                ? new CampfireCharacterSelectionGump(_world)
-                : new CharacterSelectionGump(_world);
-        }
-
-        /// <summary>
-        /// Disposes the active character-selection screen and rebuilds it from the current
-        /// style setting. Used by the live style toggle so <see cref="_currentGump"/> stays consistent.
-        /// </summary>
-        public void RebuildCharacterSelection()
-        {
-            UIManager.GetGump<CharacterSelectionGumpBase>()?.Dispose();
-
-            _currentGump?.Dispose();
-
-            UIManager.Add(_currentGump = CreateCharacterSelectionGump());
-        }
-
         /// <summary>
         /// Disposes the active login screen and rebuilds it. Used by the live UI language
         /// switch so the freshly loaded strings show immediately and <see cref="_currentGump"/>
@@ -579,11 +559,11 @@ namespace ClassicUO.Game.Scenes
 
         private void UpdateCharacterList()
         {
-            UIManager.GetGump<CharacterSelectionGumpBase>()?.Dispose();
+            UIManager.GetGump<CharacterSelectionGump>()?.Dispose();
 
             _currentGump?.Dispose();
 
-            UIManager.Add(_currentGump = CreateCharacterSelectionGump());
+            UIManager.Add(_currentGump = new CharacterSelectionGump(_world));
             if (!string.IsNullOrWhiteSpace(PopupMessage))
             {
                 Gump g = null;
