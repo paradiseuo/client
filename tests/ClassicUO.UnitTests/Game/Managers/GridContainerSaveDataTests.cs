@@ -48,4 +48,25 @@ public class GridContainerSaveDataTests
 
         restored.HighlightsDisabled.Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("{\"s\":1073741825}")]
+    [InlineData("{\"s\":1073741825,\"as\":true}")]
+    public void ExistingSaveIsKeptSorted(string json)
+    {
+        GridContainerEntry restored = JsonSerializer.Deserialize(json, GridContainerSerializerContext.Default.GridContainerEntry);
+
+        restored.AutoSort.Should().BeTrue();
+    }
+
+    [Fact]
+    public void TurningSortingOffSurvivesSerializationRoundTrip()
+    {
+        var entry = new GridContainerEntry { Serial = 0x40000001, AutoSort = false };
+
+        string json = JsonSerializer.Serialize(entry, GridContainerSerializerContext.Default.GridContainerEntry);
+        GridContainerEntry restored = JsonSerializer.Deserialize(json, GridContainerSerializerContext.Default.GridContainerEntry);
+
+        restored.AutoSort.Should().BeFalse();
+    }
 }

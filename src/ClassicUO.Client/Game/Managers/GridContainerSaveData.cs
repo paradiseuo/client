@@ -336,7 +336,16 @@ public class GridContainerEntry
     /// </summary>
     [JsonPropertyName("og")] public bool? UseOriginalContainer { get; set; }
 
-    [JsonPropertyName("as")] public bool AutoSort { get; set; }
+    /// <summary>Whether the container is kept sorted, as every one is until the player turns it off.</summary>
+    [JsonIgnore]
+    public bool AutoSort
+    {
+        get => !IsUnsorted;
+        set => IsUnsorted = !value;
+    }
+
+    /// <summary>What's saved for <see cref="AutoSort"/>, since a value is only written when it isn't the default.</summary>
+    [JsonPropertyName("us")] public bool IsUnsorted { get; set; }
 
     /// <summary>Per-container override to disable band layout even when bands are enabled globally.</summary>
     [JsonPropertyName("bd")] public bool BandsDisabled { get; set; }

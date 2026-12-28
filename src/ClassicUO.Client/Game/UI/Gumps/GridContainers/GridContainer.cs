@@ -24,7 +24,6 @@ public partial class GridContainer : ResizableGump
         #region CONSTANTS
         public const int X_SPACING = 1, Y_SPACING = 1;
         private const int TOP_BAR_HEIGHT = 20;
-        private const int LABEL_HEIGHT = 20;
         #endregion
 
         #region private static vars
@@ -34,11 +33,6 @@ public partial class GridContainer : ResizableGump
         // Per-instance so containers can't stomp each other's border width; the static size
         // helpers derive the current width from the profile via GetCurrentBorderWidth().
         private int _borderWidth = DEFAULT_BORDER_WIDTH;
-
-        /// <summary>An arrow going around in a circle, from Noto Sans Symbols 2.</summary>
-        private const string SORT_GLYPH = "\u2B6E";
-        private const int SORT_BUTTON_SIZE = 20;
-        private const int SORT_GLYPH_SIZE = 20;
 
         private static readonly Dictionary<BorderStyle, (int graphic, int borderSize)> _borderStyleConfig = new()
         {
@@ -57,14 +51,10 @@ public partial class GridContainer : ResizableGump
         // and never reassigned; they are non-readonly only because they are assigned from helper
         // methods rather than inline in the constructor body.
         private AlphaBlendControl _background;
-        private AlphaBlendControl _searchBoxBackground;
         private Label _containerNameLabel;
-        private StbTextBox _searchBox;
         private GumpPic _openRegularGump;
-        private GlyphButton _sortContents;
-        private ResizableStaticPic _quickDropBackpack;
         private GumpPicTiled _backgroundTexture;
-        private NiceButton _setLootBag, _searchClearButton;
+        private NiceButton _setLootBag;
         private readonly bool _isCorpse;
         #endregion
 
@@ -102,21 +92,6 @@ public partial class GridContainer : ResizableGump
         private int _heightBeforeMinimize;
         #endregion
 
-        #region private tooltip vars
-        private static string QuickLootStatus => GetEnabledDisabledText(ProfileManager.CurrentProfile.CorpseSingleClickLoot);
-        private string QuickLootTooltip
-        {
-            get
-            {
-                if (_isCorpse)
-                    return TazLang.Get("gridcontainer_quickloot_corpse_tooltip_v2", new string[] { QuickLootStatus });
-                return TazLang.Get("gridcontainer_quickloot_container_tooltip_v2", new string[] { GetEnabledDisabledText(_quickLootThisContainer) });
-            }
-
-        }
-        private string SortButtonTooltip =>
-            TazLang.GetEx("gridcontainer_sort_tooltip", "Sort by {0}", [SortModeNames[(int)_sortMode]]);
-
         /// <summary>The sort modes' names, in the order of <see cref="GridSortMode"/>.</summary>
         private static string[] SortModeNames =>
         [
@@ -124,8 +99,6 @@ public partial class GridContainer : ResizableGump
             TazLang.Get("gridcontainer_sort_name", "Name"),
             TazLang.Get("gridcontainer_sort_slot", "Slot")
         ];
-
-        #endregion
 
         #region save data
         private readonly GridContainerEntry _gridContainerEntry;
@@ -169,11 +142,9 @@ public partial class GridContainer : ResizableGump
         /// <param name="visible">True to show controls, false to hide them</param>
         private void SetControlsVisibility(bool visible)
         {
-            if (_searchBox != null) _searchBox.IsVisible = visible;
-            if (_searchClearButton != null) _searchClearButton.IsVisible = visible;
+            // Only a minimized container needs its name, since there's nothing else to tell it by.
+            if (_containerNameLabel != null) _containerNameLabel.IsVisible = !visible;
             if (_openRegularGump != null) _openRegularGump.IsVisible = visible;
-            if (_quickDropBackpack != null) _quickDropBackpack.IsVisible = visible;
-            if (_sortContents != null) _sortContents.IsVisible = visible;
             if (_scrollArea != null) _scrollArea.IsVisible = visible;
             if (_setLootBag != null) _setLootBag.IsVisible = visible && _isCorpse;
 
@@ -221,11 +192,6 @@ public partial class GridContainer : ResizableGump
                 e.Result = true;
             }
         }
-
-        /// <summary>
-        /// Generates color-coded enabled/disabled status text for tooltips
-        /// </summary>
-        private static string GetEnabledDisabledText(bool isEnabled) => isEnabled ? "<basefont color=\"green\">Enabled" : "<basefont color=\"red\">Disabled";
 
         /// <summary>
         /// Updates both background and backgroundTexture dimensions
@@ -381,32 +347,11 @@ public partial class GridContainer : ResizableGump
                 X = _borderWidth,
                 Y = _borderWidth,
                 AcceptMouseInput = true,
-                CanMove = true
+                CanMove = true,
+                IsVisible = false
             };
             _containerNameLabel.MouseDoubleClick += OnMinimizeToggleDoubleClick;
             _containerNameLabel.MouseUp += OnBackgroundMouseUp;
-
-            _searchBox = new StbTextBox(0xFF, 20, 0, true, FontStyle.None, 0x0481)
-            {
-                X = _borderWidth,
-                Y = _borderWidth + LABEL_HEIGHT,
-                Multiline = false,
-                Width = _background.Width - 18,
-                Height = 20
-            };
-            _searchBox.PlaceHolderText = TazLang.Get("gridcontainer_search", "Search...");
-            _searchBox.TextChanged += (sender, e) => { UpdateItems(); };
-
-            _searchClearButton = new NiceButton(_borderWidth + _background.Width - 16, _borderWidth + LABEL_HEIGHT, 16, _searchBox.Height, ButtonAction.Default, TazLang.Get("gridcontainer_clearsearch", "X"));
-            _searchClearButton.MouseUp += (sender, e) =>
-            {
-                if (e.Button == MouseButtonType.Left)
-                {
-                    _searchBox.ClearText();
-                    UIManager.SystemChat?.SetFocus();
-                }
-            };
-            _searchClearButton.SetTooltip(TazLang.Get("gridcontainer_clearsearch_tooltip", "Clear search"));
 
             Texture2D regularGumpIcon = Client.Game.UO.Gumps.GetGump(5839).Texture;
             _openRegularGump = new GumpPic(_background.Width - 25 - _borderWidth, _borderWidth, regularGumpIcon == null ? (ushort)1209 : (ushort)5839, 0);
@@ -430,59 +375,15 @@ public partial class GridContainer : ResizableGump
                 "Alt + Click an item to select it for moving\n" +
                 "Alt + Double Click an item to select all like it\n" +
                 "Shift + Click an item to add it to your auto loot list"));
-            _quickDropBackpack = new ResizableStaticPic(World.Player?.Backpack?.DisplayedGraphic ?? 0, 20, 20)
-            {
-                X = Width - _openRegularGump.Width - 20 - _borderWidth,
-                Y = _borderWidth
-            };
-            _quickDropBackpack.MouseUp += (sender, e) =>
-            {
-                if (e.Button != MouseButtonType.Left || !_quickDropBackpack.MouseIsOver)
-                    return;
-
-                if (Client.Game.UO.GameCursor.ItemHold.Enabled)
-                {
-                    GameActions.DropItem(Client.Game.UO.GameCursor.ItemHold.Serial, 0xFFFF, 0xFFFF, 0, World.Player.Backpack);
-                }
-                else if (Keyboard.Ctrl)
-                {
-                    ToggleSingleClickLoot();
-                }
-                else if (Keyboard.Alt)
-                {
-                    SelectItemsForMultiMove(_ => true);
-                }
-                else
-                {
-                    // Rebuild on every open so the entry lists reflect the container's current contents.
-                    _quickDropBackpack.ContextMenu = GenQuickLootContextMenu();
-                    _quickDropBackpack.ContextMenu?.Show();
-                }
-            };
-            _quickDropBackpack.MouseEnter += (sender, e) => { _quickDropBackpack.Hue = 0x34; };
-            _quickDropBackpack.MouseExit += (sender, e) => { _quickDropBackpack.Hue = 0; };
-            _quickDropBackpack.SetTooltip(QuickLootTooltip);
-
-            _sortContents = new GlyphButton(SORT_GLYPH, SORT_BUTTON_SIZE, SORT_GLYPH_SIZE)
-            {
-                X = _quickDropBackpack.X - SORT_BUTTON_SIZE,
-                Y = _borderWidth
-            };
-            _sortContents.MouseUp += (sender, e) =>
-            {
-                if (e.Button == MouseButtonType.Left)
-                    UpdateItems(true);
-            };
-            _sortContents.SetTooltip(SortButtonTooltip);
         }
 
         private void BuildScrollArea()
         {
             _scrollArea = new GridScrollArea(
                 _background.X,
-                LABEL_HEIGHT + TOP_BAR_HEIGHT + _background.Y,
+                TOP_BAR_HEIGHT + _background.Y,
                 _background.Width,
-                _background.Height - LABEL_HEIGHT - TOP_BAR_HEIGHT
+                _background.Height - TOP_BAR_HEIGHT
                 );
 
             _scrollArea.MouseUp += ScrollArea_MouseUp;
@@ -517,18 +418,7 @@ public partial class GridContainer : ResizableGump
             Add(_background);
             Add(_backgroundTexture);
             Add(_containerNameLabel);
-            _searchBoxBackground = new AlphaBlendControl(0.5f)
-            {
-                Hue = 0x0481,
-                Width = _searchBox.Width,
-                Height = _searchBox.Height
-            };
-            _searchBox.Add(_searchBoxBackground);
-            Add(_searchBox);
-            Add(_searchClearButton);
             Add(_openRegularGump);
-            Add(_quickDropBackpack);
-            Add(_sortContents);
             Add(_scrollArea);
             Add(_setLootBag);
         }
@@ -573,7 +463,7 @@ public partial class GridContainer : ResizableGump
         public override GumpType GumpType => GumpType.GridContainer;
 
         /// <summary>Height of the container when minimized (just the label area plus borders).</summary>
-        private int MinimizedHeight => LABEL_HEIGHT + (_borderWidth * 2);
+        private int MinimizedHeight => TOP_BAR_HEIGHT + (_borderWidth * 2);
 
         /// <summary>
         /// Collapses the window to <see cref="MinimizedHeight"/> and shrinks the background to the
@@ -584,8 +474,8 @@ public partial class GridContainer : ResizableGump
             ResizeWindow(new Point(Width, MinimizedHeight));
             Height = MinimizedHeight;
 
-            if (_background != null) _background.Height = LABEL_HEIGHT;
-            if (_backgroundTexture != null) _backgroundTexture.Height = LABEL_HEIGHT;
+            if (_background != null) _background.Height = TOP_BAR_HEIGHT;
+            if (_backgroundTexture != null) _backgroundTexture.Height = TOP_BAR_HEIGHT;
 
             OnResize();
         }
@@ -664,6 +554,8 @@ public partial class GridContainer : ResizableGump
                 UpdateItems();
             }, true, _autoSortContainer));
 
+            AddMovingEntries(control);
+
             if (Container != World.Player?.Backpack)
             {
                 control.Add(new ContextMenuItemEntry(
@@ -728,7 +620,6 @@ public partial class GridContainer : ResizableGump
         private void SetSortMode(GridSortMode mode)
         {
             _sortMode = mode;
-            _sortContents.SetTooltip(SortButtonTooltip);
             UpdateItems(true);
             _gridContainerEntry.UpdateSaveDataEntry(this);
         }
@@ -749,10 +640,9 @@ public partial class GridContainer : ResizableGump
         }
     #nullable disable
 
-        /// <summary>The menu behind the bag icon, for choosing items to move.</summary>
-        private ContextMenuControl GenQuickLootContextMenu()
+        /// <summary>Adds the ways to choose items to move, and to loot them with one click.</summary>
+        private void AddMovingEntries(ContextMenuControl control)
         {
-            var control = new ContextMenuControl(this);
             control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectall", "Select All"), () => SelectItemsForMultiMove(_ => true)));
 
             var selectByName = new ContextMenuItemEntry(TazLang.Get("gridcontainer_multimove_selectbyname", "Select by Name"));
@@ -769,8 +659,6 @@ public partial class GridContainer : ResizableGump
                 bool isOn = _isCorpse ? ProfileManager.CurrentProfile.CorpseSingleClickLoot : _quickLootThisContainer;
                 control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_singleclickloot", "Loot with One Click"), ToggleSingleClickLoot, true, isOn));
             }
-
-            return control;
         }
 
         private void ToggleSingleClickLoot()
@@ -779,8 +667,6 @@ public partial class GridContainer : ResizableGump
                 ProfileManager.CurrentProfile.CorpseSingleClickLoot ^= true;
             else
                 _quickLootThisContainer ^= true;
-
-            _quickDropBackpack.SetTooltip(QuickLootTooltip);
         }
 
         /// <summary>
@@ -931,8 +817,7 @@ public partial class GridContainer : ResizableGump
                 rows = ProfileManager.CurrentProfile.Grid_DefaultRows;
 
             // Calculate the total height of the grid container
-            return LABEL_HEIGHT                 // Height of the container name label
-                   + TOP_BAR_HEIGHT             // Height of the top bar
+            return TOP_BAR_HEIGHT               // Height of the top bar
                    + (GetCurrentBorderWidth() * 2)  // Borders on the top and bottom
                    + ((GridItemSize + Y_SPACING) * rows); // Total height of grid items with spacing
         }
@@ -1050,11 +935,7 @@ public partial class GridContainer : ResizableGump
             if (_autoSortContainer)
                 overrideSort = true;
 
-            List<Item> sortedContents = (ProfileManager.CurrentProfile is null || ProfileManager.CurrentProfile.GridContainerSearchMode == 0) && !string.IsNullOrEmpty(_searchBox.Text)
-                ? SlotManager.SearchResults(_searchBox.Text)
-                : GridSlotManager.GetItemsInContainer(World, Container, _sortMode, overrideSort);
-
-            SlotManager.RebuildContainer(sortedContents, _searchBox.Text, overrideSort);
+            SlotManager.RebuildContainer(GridSlotManager.GetItemsInContainer(World, Container, _sortMode, overrideSort), overrideSort);
 
             // Update name AFTER slot manager rebuild, or we get stale data
             UpdateContainerNameLabel();
@@ -1113,7 +994,7 @@ public partial class GridContainer : ResizableGump
             if (_isMinimized)
             {
                 // When minimized, only accept mouse input within the minimized bounds
-                return x >= 0 && x < Width && y >= 0 && y < (LABEL_HEIGHT + (_borderWidth * 2));
+                return x >= 0 && x < Width && y >= 0 && y < (TOP_BAR_HEIGHT + (_borderWidth * 2));
             }
             return base.Contains(x, y);
         }
@@ -1219,8 +1100,8 @@ public partial class GridContainer : ResizableGump
             if (_isMinimized && Height != MinimizedHeight)
             {
                 Height = MinimizedHeight;
-                _background.Height = LABEL_HEIGHT;
-                _backgroundTexture.Height = LABEL_HEIGHT;
+                _background.Height = TOP_BAR_HEIGHT;
+                _backgroundTexture.Height = TOP_BAR_HEIGHT;
                 BorderControl.Width = Width;
                 BorderControl.Height = Height;
 
@@ -1271,8 +1152,8 @@ public partial class GridContainer : ResizableGump
 
             string countSuffix = SlotManager != null ? $" ({SlotManager.ContainerContents.Count})" : "";
 
-            // Available width = from left border to the sort button, minus a small padding
-            int availableWidth = _sortContents.X - _borderWidth - 2;
+            // The name only shows while the container is minimized, when it has the whole bar.
+            int availableWidth = Width - _borderWidth * 2;
 
             // Start with the standard 21-char truncation
             string displayName = rawName.Truncate(21);
@@ -1398,25 +1279,15 @@ public partial class GridContainer : ResizableGump
             UpdateBackgroundDimensions(adjustedWidth, adjustedHeight);
             UpdateBackgroundStyle(_background.Hue, _background.Alpha);
 
-            // Top-bar buttons (right-aligned, in from the right edge)
+            // Options button, on the right of the top bar
             _openRegularGump.X = Width - _openRegularGump.Width - _borderWidth;
-            _quickDropBackpack.X = _openRegularGump.X - _quickDropBackpack.Width;
-            _sortContents.X = _quickDropBackpack.X - _sortContents.Width;
-            _quickDropBackpack.Y = _sortContents.Y = _openRegularGump.Y = _borderWidth;
-
-            // Search box + clear button
-            _searchBox.X = _borderWidth;
-            _searchBox.Y = _borderWidth + LABEL_HEIGHT;
-            _searchBox.Width = adjustedWidth - 18;
-            _searchBoxBackground.Width = _searchBox.Width;
-            _searchClearButton.X = _borderWidth + adjustedWidth - 16;
-            _searchClearButton.Y = _borderWidth + LABEL_HEIGHT;
+            _openRegularGump.Y = _borderWidth;
 
             // Scroll area (below the top bar)
             _scrollArea.X = _background.X;
-            _scrollArea.Y = LABEL_HEIGHT + TOP_BAR_HEIGHT + _background.Y;
+            _scrollArea.Y = TOP_BAR_HEIGHT + _background.Y;
             _scrollArea.Width = adjustedWidth;
-            _scrollArea.Height = adjustedHeight - LABEL_HEIGHT - TOP_BAR_HEIGHT;
+            _scrollArea.Height = adjustedHeight - TOP_BAR_HEIGHT;
 
             // Set-loot-bag button (corpses only, pinned to the bottom)
             _setLootBag.Y = Height - 20;
