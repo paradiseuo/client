@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***Fix:*** Opening any container no longer crashes the client. Its options menu was built before its contents were ready
 * ***Change:*** Logging out or quitting closes the client, instead of going back to the login screen. That screen only appears when a login fails or the connection is lost, or when the client is started without the launcher
 * ***Removed:*** The character list's Modern View, and its two arrows. Double-clicking a character or pressing Enter logs in
 * ***Fix:*** Leaving war mode, or opening the status bar, somewhere without music no longer plays the last place's track

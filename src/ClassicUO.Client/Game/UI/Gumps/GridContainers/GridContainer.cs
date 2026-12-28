@@ -355,8 +355,8 @@ public partial class GridContainer : ResizableGump
 
             Texture2D regularGumpIcon = Client.Game.UO.Gumps.GetGump(5839).Texture;
             _openRegularGump = new GumpPic(_background.Width - 25 - _borderWidth, _borderWidth, regularGumpIcon == null ? (ushort)1209 : (ushort)5839, 0);
-            _openRegularGump.ContextMenu = GenContextMenu();
 
+            // The menu lists what's in the container, so it can't be built until there are slots to hold it.
             _openRegularGump.MouseUp += (sender, e) =>
             {
                 if (e.Button == MouseButtonType.Left)
