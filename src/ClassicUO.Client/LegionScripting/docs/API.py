@@ -3104,7 +3104,7 @@ def SetStatLock(stat: "str", up_down_locked: "str") -> None:
 
 def Logout() -> None:
     """
-    Logout of the game.
+    Logs out and closes the client.
     
     **Example:**
     

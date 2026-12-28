@@ -530,7 +530,7 @@ namespace ClassicUO.Game.Scenes
 
                 if (DisconnectionRequested)
                 {
-                    Client.Game.SetScene(new LoginScene(_world));
+                    Client.Game.Exit();
 
                     return;
                 }

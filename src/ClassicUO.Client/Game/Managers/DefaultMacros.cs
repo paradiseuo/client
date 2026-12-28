@@ -12,12 +12,12 @@ internal static class DefaultMacros
     /// <summary>Creates a fresh copy of each macro.</summary>
     public static List<Macro> Create() =>
     [
-        Build("Target Self", SDL.SDL_Keycode.SDLK_SPACE, new MacroObject(MacroType.TargetSelf, MacroSubType.MSC_NONE)),
+        Build("Target Self", SDL.SDL_Keycode.SDLK_GRAVE, new MacroObject(MacroType.TargetSelf, MacroSubType.MSC_NONE)),
 
         // Selecting also sets the last target. The Set Last Target action would ask for one with a cursor.
         Build(
             "Attack Closest Target",
-            SDL.SDL_Keycode.SDLK_GRAVE,
+            SDL.SDL_Keycode.SDLK_SPACE,
             new MacroObject(MacroType.SelectNearest, MacroSubType.Hostile),
             new MacroObject(MacroType.AttackLast, MacroSubType.MSC_NONE)
         ),

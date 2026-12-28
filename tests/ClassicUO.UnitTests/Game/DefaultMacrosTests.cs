@@ -12,8 +12,8 @@ namespace ClassicUO.UnitTests.Game;
 public class DefaultMacrosTests
 {
     [Theory]
-    [InlineData("Target Self", SDL.SDL_Keycode.SDLK_SPACE, MacroType.TargetSelf)]
-    [InlineData("Attack Closest Target", SDL.SDL_Keycode.SDLK_GRAVE, MacroType.SelectNearest, MacroType.AttackLast)]
+    [InlineData("Target Self", SDL.SDL_Keycode.SDLK_GRAVE, MacroType.TargetSelf)]
+    [InlineData("Attack Closest Target", SDL.SDL_Keycode.SDLK_SPACE, MacroType.SelectNearest, MacroType.AttackLast)]
     [InlineData("Toggle Inventory", SDL.SDL_Keycode.SDLK_B, MacroType.ToggleGump)]
     [InlineData("Toggle Paperdoll", SDL.SDL_Keycode.SDLK_C, MacroType.ToggleGump)]
     public void Create_BindsEachMacroToItsKeyAndActions(string name, SDL.SDL_Keycode key, params MacroType[] actions)

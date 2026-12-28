@@ -118,23 +118,6 @@ namespace ClassicUO.Configuration
         [JsonPropertyName("plugins")] public string[] Plugins { get; set; } = { "" };
 
         /// <summary>
-        /// Uses the campfire/Diablo-style character selection screen instead of the classic list.
-        /// Backed by <see cref="GlobalSettingsSave.UseCampfireCharacterSelect"/> (Global scope) rather than
-        /// this JSON file so it can be read/written at the character-selection screen before any profile
-        /// is loaded.
-        /// </summary>
-        [JsonIgnore]
-        public bool UseCampfireCharacterSelect
-        {
-            get => ProfileManager.GlobalSettings?.UseCampfireCharacterSelect ?? false;
-            set
-            {
-                if (ProfileManager.GlobalSettings != null)
-                    ProfileManager.GlobalSettings.UseCampfireCharacterSelect = value;
-            }
-        }
-
-        /// <summary>
         /// UI language code used for TazLang strings, backed by <see cref="GlobalSettingsSave.UILanguage"/>.
         /// Defaults to <c>"EN"</c> when no value is stored.
         /// </summary>
