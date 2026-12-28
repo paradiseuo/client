@@ -147,7 +147,7 @@ internal static class OpenContainer
 
             if (item != null)
             {
-                if (!NearbyLootGump.IsCorpseRequested(serial) && !QuietBackpack.Claim(serial))
+                if (!NearbyLootGump.Replaces(item) && !QuietBackpack.Claim(serial))
                 {
                     CorpseContainerStyle corpseStyle = ProfileManager.CurrentProfile.CorpseContainerStyle;
 
@@ -336,7 +336,7 @@ internal static class OpenContainer
 
             if (item != null)
             {
-                if (!NearbyLootGump.IsCorpseRequested(serial) && !QuietBackpack.Claim(serial))
+                if (!NearbyLootGump.Replaces(item) && !QuietBackpack.Claim(serial))
                 {
                     CorpseContainerStyle corpseStyle = ProfileManager.CurrentProfile.CorpseContainerStyle;
 
