@@ -409,9 +409,14 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 UIManager.Add(new DebugGump(World, 100, 100));
             }
+            else if (debugGump.IsVisible)
+            {
+                // Closed, not hidden: a hidden window is still saved as open, and comes back at the next login.
+                debugGump.Dispose();
+            }
             else
             {
-                debugGump.IsVisible = !debugGump.IsVisible;
+                debugGump.IsVisible = true;
                 debugGump.SetInScreen();
             }
         }
@@ -424,9 +429,14 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 UIManager.Add(new NetworkStatsGump(World, 100, 100));
             }
+            else if (netStatsGump.IsVisible)
+            {
+                // Closed, not hidden: a hidden window is still saved as open, and comes back at the next login.
+                netStatsGump.Dispose();
+            }
             else
             {
-                netStatsGump.IsVisible = !netStatsGump.IsVisible;
+                netStatsGump.IsVisible = true;
                 netStatsGump.SetInScreen();
             }
         }

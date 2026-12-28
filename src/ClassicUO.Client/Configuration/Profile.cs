@@ -473,6 +473,8 @@ namespace ClassicUO.Configuration
         public bool WorldMapShowMarkerIcons { get; set => SetProperty(ref field, value); } = true;
         /// <summary>Whether the world map outlines the places the town guards protect.</summary>
         public bool WorldMapShowGuardZones { get; set => SetProperty(ref field, value); } = true;
+        /// <summary>The corner of the world map that holds its resize handle, a <see cref="ClassicUO.Game.UI.Gumps.ResizeCorner"/>.</summary>
+        public int WorldMapResizeCorner { get; set => SetProperty(ref field, value); } = 0;
         public bool WorldMapShowMultis { get; set => SetProperty(ref field, value); } = true;
         public string WorldMapHiddenMarkerFiles { get; set => SetProperty(ref field, value); } = string.Empty;
         /// <summary>World map markers hidden one at a time, as opposed to whole marker files.</summary>

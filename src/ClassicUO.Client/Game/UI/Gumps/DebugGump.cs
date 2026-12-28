@@ -23,6 +23,7 @@ namespace ClassicUO.Game.UI.Gumps
         private const string DEBUG_STRING_SMALL = "FPS: {0}\nZoom: {1:0.00}";
         private const string DEBUG_STRING_SMALL_NO_ZOOM = "FPS: {0}";
         private static Point _last_position = new Point(-1, -1);
+        private static bool _lastMinimized;
 
         private uint _timeToUpdate;
         private readonly AlphaBlendControl _alphaBlendControl;
@@ -40,6 +41,7 @@ namespace ClassicUO.Game.UI.Gumps
             Height = 50;
             X = _last_position.X <= 0 ? x : _last_position.X;
             Y = _last_position.Y <= 0 ? y : _last_position.Y;
+            IsMinimized = _lastMinimized;
 
             Add
             (
@@ -206,6 +208,18 @@ namespace ClassicUO.Game.UI.Gumps
 
             bool.TryParse(xml.GetAttribute("minimized"), out bool b);
             IsMinimized = b;
+        }
+
+        public override void Dispose()
+        {
+            // Opened again, it comes back as it was left.
+            if (!IsDisposed)
+            {
+                _last_position = new Point(ScreenCoordinateX, ScreenCoordinateY);
+                _lastMinimized = IsMinimized;
+            }
+
+            base.Dispose();
         }
 
         protected override void OnDragEnd(int x, int y)

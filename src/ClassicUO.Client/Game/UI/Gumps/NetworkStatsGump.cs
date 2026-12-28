@@ -15,6 +15,7 @@ namespace ClassicUO.Game.UI.Gumps
     public class NetworkStatsGump : Gump
     {
         private static Point _last_position = new Point(-1, -1);
+        private static bool _lastMinimized;
 
         private uint _ping, _lastPing, _deltaBytesReceived, _deltaBytesSent, _totalPacketsReceived, _totalPacketsSent;
         private bool _pingDisabled;
@@ -35,6 +36,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             X = _last_position.X <= 0 ? x : _last_position.X;
             Y = _last_position.Y <= 0 ? y : _last_position.Y;
+            IsMinimized = _lastMinimized;
             Width = 100;
             Height = 30;
 
@@ -167,6 +169,18 @@ namespace ClassicUO.Game.UI.Gumps
 
             bool.TryParse(xml.GetAttribute("minimized"), out bool b);
             IsMinimized = b;
+        }
+
+        public override void Dispose()
+        {
+            // Opened again, it comes back as it was left.
+            if (!IsDisposed)
+            {
+                _last_position = new Point(ScreenCoordinateX, ScreenCoordinateY);
+                _lastMinimized = IsMinimized;
+            }
+
+            base.Dispose();
         }
 
         protected override void OnDragEnd(int x, int y)
