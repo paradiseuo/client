@@ -50,21 +50,21 @@ public static class TitleBarTabContent
 
         var rbText = new RadioButton
         {
-            Content = new MyraLabel("Text  (HP 85/100, MP 42/50, SP 95/100)", MyraLabel.TextStyle.P),
+            Content = new MyraLabel("Text  (HP 85/100, SP 95/100, MP 42/50)", MyraLabel.TextStyle.P),
             IsPressed = profile.TitleBarStatsMode == TitleBarStatsMode.Text
         };
         rbText.PressedChanged += (_, _) => { if (rbText.IsPressed) SetMode(TitleBarStatsMode.Text); };
 
         var rbPercent = new RadioButton
         {
-            Content = new MyraLabel("Percent  (HP 85%, MP 84%, SP 95%)", MyraLabel.TextStyle.P),
+            Content = new MyraLabel("Percent  (HP 85%, SP 95%, MP 84%)", MyraLabel.TextStyle.P),
             IsPressed = profile.TitleBarStatsMode == TitleBarStatsMode.Percent
         };
         rbPercent.PressedChanged += (_, _) => { if (rbPercent.IsPressed) SetMode(TitleBarStatsMode.Percent); };
 
         var rbBar = new RadioButton
         {
-            Content = new MyraLabel("Progress Bar  (HP [||||||    ] MP [||||||    ] SP [||||||    ])", MyraLabel.TextStyle.P),
+            Content = new MyraLabel("Progress Bar  (HP [||||||    ] SP [||||||    ] MP [||||||    ])", MyraLabel.TextStyle.P),
             IsPressed = profile.TitleBarStatsMode == TitleBarStatsMode.ProgressBar
         };
         rbBar.PressedChanged += (_, _) => { if (rbBar.IsPressed) SetMode(TitleBarStatsMode.ProgressBar); };

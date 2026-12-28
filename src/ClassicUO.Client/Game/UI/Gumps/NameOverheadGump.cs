@@ -1030,23 +1030,23 @@ namespace ClassicUO.Game.UI.Gumps
 
                     if (showAllResources)
                     {
-                        double mpPercent = GetResourcePercent(m.Mana, m.ManaMax);
+                        double spPercent = GetResourcePercent(m.Stamina, m.StaminaMax);
                         DrawResourceBar(
                             batcher,
                             GetResourceBarBounds(x, y, 1, barCount),
                             SolidColorTextureCache.GetTexture(Color.White),
-                            ShaderHueTranslator.GetHueVector(GetResourceThresholdHue(mpPercent, .6d, .2d), false, _alpha),
-                            mpPercent,
+                            ShaderHueTranslator.GetHueVector(GetResourceThresholdHue(spPercent, .8d, .5d), false, _alpha),
+                            spPercent,
                             _alpha
                         );
 
-                        double spPercent = GetResourcePercent(m.Stamina, m.StaminaMax);
+                        double mpPercent = GetResourcePercent(m.Mana, m.ManaMax);
                         DrawResourceBar(
                             batcher,
                             GetResourceBarBounds(x, y, 2, barCount),
                             SolidColorTextureCache.GetTexture(Color.White),
-                            ShaderHueTranslator.GetHueVector(GetResourceThresholdHue(spPercent, .8d, .5d), false, _alpha),
-                            spPercent,
+                            ShaderHueTranslator.GetHueVector(GetResourceThresholdHue(mpPercent, .6d, .2d), false, _alpha),
+                            mpPercent,
                             _alpha
                         );
 

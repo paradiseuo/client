@@ -36,22 +36,22 @@ namespace ClassicUO.Game.Managers
             switch (ProfileManager.CurrentProfile.TitleBarStatsMode)
             {
                 case TitleBarStatsMode.Text:
-                    return $"HP {World.Instance.Player.Hits}/{World.Instance.Player.HitsMax}, MP {World.Instance.Player.Mana}/{World.Instance.Player.ManaMax}, SP {World.Instance.Player.Stamina}/{World.Instance.Player.StaminaMax}";
+                    return $"HP {World.Instance.Player.Hits}/{World.Instance.Player.HitsMax}, SP {World.Instance.Player.Stamina}/{World.Instance.Player.StaminaMax}, MP {World.Instance.Player.Mana}/{World.Instance.Player.ManaMax}";
 
                 case TitleBarStatsMode.Percent:
                     int hpPercent = World.Instance.Player.HitsMax > 0 ? (World.Instance.Player.Hits * 100) / World.Instance.Player.HitsMax : 100;
                     int mpPercent = World.Instance.Player.ManaMax > 0 ? (World.Instance.Player.Mana * 100) / World.Instance.Player.ManaMax : 100;
                     int spPercent = World.Instance.Player.StaminaMax > 0 ? (World.Instance.Player.Stamina * 100) / World.Instance.Player.StaminaMax : 100;
-                    return $"HP {hpPercent}%, MP {mpPercent}%, SP {spPercent}%";
+                    return $"HP {hpPercent}%, SP {spPercent}%, MP {mpPercent}%";
 
                 case TitleBarStatsMode.ProgressBar:
                     string hpBar = GenerateProgressBar(World.Instance.Player.Hits, World.Instance.Player.HitsMax);
                     string mpBar = GenerateProgressBar(World.Instance.Player.Mana, World.Instance.Player.ManaMax);
                     string spBar = GenerateProgressBar(World.Instance.Player.Stamina, World.Instance.Player.StaminaMax);
-                    return $"HP [{hpBar}] MP [{mpBar}] SP [{spBar}]";
+                    return $"HP [{hpBar}] SP [{spBar}] MP [{mpBar}]";
 
                 default:
-                    return $"HP {World.Instance.Player.Hits}/{World.Instance.Player.HitsMax}, MP {World.Instance.Player.Mana}/{World.Instance.Player.ManaMax}, SP {World.Instance.Player.Stamina}/{World.Instance.Player.StaminaMax}"; // Fallback to text mode
+                    return $"HP {World.Instance.Player.Hits}/{World.Instance.Player.HitsMax}, SP {World.Instance.Player.Stamina}/{World.Instance.Player.StaminaMax}, MP {World.Instance.Player.Mana}/{World.Instance.Player.ManaMax}"; // Fallback to text mode
             }
         }
 
@@ -108,13 +108,13 @@ namespace ClassicUO.Game.Managers
                 switch (ProfileManager.CurrentProfile.TitleBarStatsMode)
                 {
                     case TitleBarStatsMode.Text:
-                        return "PlayerName - HP 85/100, MP 42/50, SP 95/100";
+                        return "PlayerName - HP 85/100, SP 95/100, MP 42/50";
                     case TitleBarStatsMode.Percent:
-                        return "PlayerName - HP 85%, MP 84%, SP 95%";
+                        return "PlayerName - HP 85%, SP 95%, MP 84%";
                     case TitleBarStatsMode.ProgressBar:
-                        return "PlayerName - HP ||||\\  MP ||||\\  SP ||||\\ ";
+                        return "PlayerName - HP ||||\\  SP ||||\\  MP ||||\\ ";
                     default:
-                        return "PlayerName - HP 85/100, MP 42/50, SP 95/100";
+                        return "PlayerName - HP 85/100, SP 95/100, MP 42/50";
                 }
             }
 
