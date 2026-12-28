@@ -3,6 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***Change:*** The starting towns' descriptions, at character creation, are the shard's own instead of the ones in the UO files, whose shops and lore didn't match
+* ***Change:*** A new character's action bar starts with only the dagger and bread, on 1 and 2
 * ***Change:*** Logging out or quitting closes the client, instead of going back to the login screen. That screen only appears when a login fails or the connection is lost, or when the client is started without the launcher
 * ***Removed:*** The character list's Modern View, and its two arrows. Double-clicking a character or pressing Enter logs in
 * ***Fix:*** Leaving war mode, or opening the status bar, somewhere without music no longer plays the last place's track

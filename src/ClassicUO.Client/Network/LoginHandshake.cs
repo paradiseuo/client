@@ -560,7 +560,7 @@ namespace ClassicUO.Network
                         cityIndex,
                         cityName,
                         cityBuilding,
-                        Client.Game.UO.FileManager.Clilocs.GetString((int)cityDescription),
+                        TownDescriptions.Get(cityName, Client.Game.UO.FileManager.Clilocs.GetString((int)cityDescription)),
                         cityX,
                         cityY,
                         cityZ,

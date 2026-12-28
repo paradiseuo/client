@@ -21,10 +21,10 @@ internal static class StarterGumps
     private const int ACTION_BAR_COLUMNS = 6;
 
     /// <summary>
-    /// The art of what the server gives a new character, in the bar's order: The Adventurer's Guide, bread, the lantern
-    /// while unlit, and the dagger. Gold is left out, since using it does nothing.
+    /// The art of what a new character can put to use, in the bar's order: the dagger and bread. The lantern, gold, and The
+    /// Adventurer's Guide are left out, since they do nothing from here or are only needed once.
     /// </summary>
-    private static readonly ushort[] _startingItems = [0x0FF1, 0x103B, 0x0A25, 0x0F52];
+    private static readonly ushort[] _startingItems = [0x0F52, 0x103B];
 
     /// <summary>Creates the starter windows that are not already open. Call after the saved gumps are restored.</summary>
     /// <param name="world">The world the windows belong to.</param>
