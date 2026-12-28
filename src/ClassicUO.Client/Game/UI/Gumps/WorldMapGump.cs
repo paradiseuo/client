@@ -68,7 +68,10 @@ public class WorldMapGump : ResizableGump
     /// <summary>The step the map starts at, and goes back to from another map's overview: level 4, where shops appear.</summary>
     private const int DEFAULT_ZOOM_STEP = 3;
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
-    private const int FIRST_OPEN_MARGIN = 30;
+
+    /// <summary>The space above the map, under the menu bar, and to its right until it's moved. The health bars' is the same.</summary>
+    private const int CORNER_TOP = 35;
+    private const int CORNER_GAP = 10;
 
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;
@@ -214,7 +217,7 @@ public class WorldMapGump : ResizableGump
 
         if (ProfileManager.CurrentProfile != null)
         {
-            _last_position = ProfileManager.CurrentProfile.WorldMapPosition;
+            _last_position = ProfileManager.CurrentProfile.WorldMapSpot;
         }
 
         X = _last_position.X;
@@ -236,6 +239,7 @@ public class WorldMapGump : ResizableGump
             ShowSpot(World.Player.X, World.Player.Y);
 
         BuildGump();
+        PlaceIfNeverMoved();
     }
 
     public override GumpType GumpType => GumpType.WorldMap;
@@ -277,14 +281,16 @@ public class WorldMapGump : ResizableGump
         BuildGump();
     }
 
-    /// <summary>Puts the map in the top right corner the first time a character opens it, clear of the top bar's row.</summary>
-    internal void PlaceIfNeverMoved()
+    private static bool WasMoved => ProfileManager.CurrentProfile.WorldMapSpot != Profile.DefaultWorldMapSpot;
+
+    /// <summary>Puts the map in the top right corner, whatever its size, until the player moves it.</summary>
+    private void PlaceIfNeverMoved()
     {
-        if (ProfileManager.CurrentProfile.WorldMapPosition != Profile.DefaultWorldMapPosition)
+        if (WasMoved)
             return;
 
-        X = ScaleHelper.LogicalWindowWidth - Width - FIRST_OPEN_MARGIN;
-        Y = FIRST_OPEN_MARGIN;
+        X = ScaleHelper.LogicalWindowWidth - Width - CORNER_GAP;
+        Y = CORNER_TOP;
         SetInScreen();
     }
 
@@ -300,7 +306,7 @@ public class WorldMapGump : ResizableGump
         _ttfFontSize = Math.Clamp(ProfileManager.CurrentProfile.WorldMapTtfFontSize, TTF_FONT_SIZE_MIN, TTF_FONT_SIZE_MAX);
 
         ResizeWindow(new Point(Width, Height));
-        SetHandleCorner((ResizeCorner)Math.Clamp(ProfileManager.CurrentProfile.WorldMapResizeCorner, 0, 3));
+        SetHandleCorner((ResizeCorner)Math.Clamp(ProfileManager.CurrentProfile.WorldMapHandleCorner, 0, 3));
 
         _flipMap = ProfileManager.CurrentProfile.WorldMapFlipMap;
         _showPartyMembers = ProfileManager.CurrentProfile.WorldMapShowParty;
@@ -383,7 +389,10 @@ public class WorldMapGump : ResizableGump
         ProfileManager.CurrentProfile.WorldMapTtfFontSize = _ttfFontSize;
 
         ProfileManager.CurrentProfile.WorldMapShowGridIfZoomed = _showGridIfZoomed;
-        ProfileManager.CurrentProfile.WorldMapPosition = _isFullscreen ? new Point(_preFullscreenBounds.X, _preFullscreenBounds.Y) : new Point(X, Y);
+
+        if (WasMoved)
+            ProfileManager.CurrentProfile.WorldMapSpot = _isFullscreen ? new Point(_preFullscreenBounds.X, _preFullscreenBounds.Y) : new Point(X, Y);
+
         ProfileManager.CurrentProfile.WorldMapAllowPositionalTarget = _allowPositionalTarget;
     }
 
@@ -828,7 +837,7 @@ public class WorldMapGump : ResizableGump
 
     private ContextMenuItemEntry BuildResizeCornerMenu()
     {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_resize_handle", "Resize handle"));
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_resize_handle", "Handle position"));
 
         void AddCorner(ResizeCorner corner, string name) => menu.Add
         (
@@ -838,7 +847,7 @@ public class WorldMapGump : ResizableGump
                 () =>
                 {
                     SetHandleCorner(corner);
-                    ProfileManager.CurrentProfile.WorldMapResizeCorner = (int)corner;
+                    ProfileManager.CurrentProfile.WorldMapHandleCorner = (int)corner;
                     BuildContextMenu();
                 },
                 true,
@@ -4955,6 +4964,7 @@ public class WorldMapGump : ResizableGump
             ToggleFullscreen();
 
         ApplySize(size.X, size.Y);
+        PlaceIfNeverMoved();
         SetInScreen();
         SaveSettings();
     }
@@ -5011,6 +5021,9 @@ public class WorldMapGump : ResizableGump
         base.OnMove(x, y);
         _last_position.X = ScreenCoordinateX;
         _last_position.Y = ScreenCoordinateY;
+
+        if (!_isFullscreen && ProfileManager.CurrentProfile != null)
+            ProfileManager.CurrentProfile.WorldMapSpot = new Point(X, Y);
     }
 
     #endregion

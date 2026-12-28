@@ -967,14 +967,14 @@ namespace ClassicUO.Game.UI.Gumps
                     int mana = CalculatePercents(mobile.ManaMax, mobile.Mana, HPB_BAR_WIDTH);
                     int stam = CalculatePercents(mobile.StaminaMax, mobile.Stamina, HPB_BAR_WIDTH);
 
-                    if (_bars.Length >= 2 && _bars[1] != null && mana != _bars[1].LineWidth)
+                    if (_bars.Length >= 2 && _bars[2] != null && mana != _bars[2].LineWidth)
                     {
-                        _bars[1].LineWidth = mana;
+                        _bars[2].LineWidth = mana;
                     }
 
-                    if (_bars.Length >= 2 && _bars[2] != null && stam != _bars[2].LineWidth)
+                    if (_bars.Length >= 2 && _bars[1] != null && stam != _bars[1].LineWidth)
                     {
-                        _bars[2].LineWidth = stam;
+                        _bars[1].LineWidth = stam;
                     }
                 }
 
@@ -1102,7 +1102,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 Add
                 (
-                    _manaLineRed = new LineCHB
+                    _stamLineRed = new LineCHB
                     (
                         HPB_BAR_SPACELEFT,
                         36,
@@ -1114,7 +1114,7 @@ namespace ClassicUO.Game.UI.Gumps
 
                 Add
                 (
-                    _stamLineRed = new LineCHB
+                    _manaLineRed = new LineCHB
                     (
                         HPB_BAR_SPACELEFT,
                         45,
@@ -1758,8 +1758,8 @@ namespace ClassicUO.Game.UI.Gumps
                 Add(_quickCureButton = new HealthBarQuickButton(_world, LocalSerial, HealthBarQuickButton.Slot.Cure, 0, 33));
 
                 Add(_hpLineRed = new GumpPic(18, 20, Settings.Line_Red_Party, 0));
-                Add(_manaLineRed = new GumpPic(18, 33, Settings.Line_Red_Party, 0));
-                Add(_stamLineRed = new GumpPic(18, 45, Settings.Line_Red_Party, 0));
+                Add(_stamLineRed = new GumpPic(18, 33, Settings.Line_Red_Party, 0));
+                Add(_manaLineRed = new GumpPic(18, 45, Settings.Line_Red_Party, 0));
 
                 Add
                 (
@@ -1780,7 +1780,7 @@ namespace ClassicUO.Game.UI.Gumps
                         18,
                         33,
                         Settings.Line_Blue_Party,
-                        Settings.Hue_Bar_Mana_Foreground_Normal,
+                        Settings.Hue_Bar_Stam_Foreground_Normal,
                         96
                     )
                 );
@@ -1792,7 +1792,7 @@ namespace ClassicUO.Game.UI.Gumps
                         18,
                         45,
                         Settings.Line_Blue_Party,
-                        Settings.Hue_Bar_Stam_Foreground_Normal,
+                        Settings.Hue_Bar_Mana_Foreground_Normal,
                         96
                     )
                 );
@@ -1803,7 +1803,7 @@ namespace ClassicUO.Game.UI.Gumps
                 {
                     _oldWarMode = World.Player.InWarMode;
 
-                    Add(_background = new GumpPic(0, 0, _oldWarMode ? Settings.Background_War : Settings.Background_Normal, 0) { ContainsByBounds = true });
+                    Add(_background = new PlayerBarBackground(_oldWarMode ? Settings.Background_War : Settings.Background_Normal) { ContainsByBounds = true });
 
                     Width = _background.Width;
                     Height = _background.Height;
@@ -1833,7 +1833,7 @@ namespace ClassicUO.Game.UI.Gumps
                             34,
                             25,
                             Settings.Line_Blue,
-                            Settings.Hue_Bar_Mana_Foreground_Normal,
+                            Settings.Hue_Bar_Stam_Foreground_Normal,
                             0
                         )
                     );
@@ -1845,7 +1845,7 @@ namespace ClassicUO.Game.UI.Gumps
                             34,
                             38,
                             Settings.Line_Blue,
-                            Settings.Hue_Bar_Stam_Foreground_Normal,
+                            Settings.Hue_Bar_Mana_Foreground_Normal,
                             0
                         )
                     );
@@ -2202,16 +2202,16 @@ namespace ClassicUO.Game.UI.Gumps
                     int mana = CalculatePercents(mobile.ManaMax, mobile.Mana, barW);
                     int stam = CalculatePercents(mobile.StaminaMax, mobile.Stamina, barW);
 
-                    if (mana != _oldMana && _bars.Length >= 2 && _bars[1] != null)
+                    if (mana != _oldMana && _bars.Length >= 2 && _bars[2] != null)
                     {
-                        _bars[1].Percent = mana;
+                        _bars[2].Percent = mana;
 
                         _oldMana = mana;
                     }
 
-                    if (stam != _oldStam && _bars.Length >= 2 && _bars[2] != null)
+                    if (stam != _oldStam && _bars.Length >= 2 && _bars[1] != null)
                     {
-                        _bars[2].Percent = stam;
+                        _bars[1].Percent = stam;
 
                         _oldStam = stam;
                     }

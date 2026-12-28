@@ -4,11 +4,14 @@ All notable changes to the ParadiseUO client are recorded here.
 ---
 ## 12/28/26
 * ***Change:*** Resizing a grid container snaps to whole columns and rows, so nothing is left over around the cells. The window is wider by the scroll bar while there is one, and keeps its columns and rows when the scale or border changes
-* ***New:*** A grid container's options can show its name while it's open, with Show Name, off by default, and move the resize handle to another corner of every container, with Resize Handle
+* ***New:*** A grid container's options can show its name while it's open, with Show Name, off by default, and move the resize handle to another corner of every container, with Handle Position
 * ***Change:*** The grid container's resize handle is the larger gem that the world map has
 * ***Fix:*** A backpack that's minimized at logout opens at its full height again next time
 * ***Change:*** The target's health bar first opens under the menu bar, to the right of the player's own, instead of in the corner behind the menu bar
 * ***New:*** A new character starts with its own health bar open, under the menu bar on the left
+* ***Change:*** The world map opens in the top right corner, at any size, until it's moved. Everyone's does once, wherever it was before
+* ***Change:*** The world map's resize handle is in the bottom left corner by default, for everyone once. Its option is called Handle position, and the grid container's is Handle Position
+* ***Change:*** Health bars list hit points, stamina, and mana in that order, as the status window does. Mana used to come before stamina
 * ***New:*** An account starts with a fifth macro, Toggle Options on Escape. It does nothing when the same press cancels something, such as a target cursor
 * ***Fix:*** Accounts made before Target Self and Attack Closest Target traded keys get the new ones at their next login, unless the player changed either. They get Toggle Options too, unless Escape is taken
 * ***Change:*** Return to default zoom after unpressing Ctrl is on by default

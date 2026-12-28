@@ -576,7 +576,7 @@ public partial class GridContainer : ResizableGump
             AddColoringEntries(coloring);
             control.Add(coloring);
 
-            var handle = new ContextMenuItemEntry(TazLang.Get("gridcontainer_resizehandle", "Resize Handle"));
+            var handle = new ContextMenuItemEntry(TazLang.Get("gridcontainer_resizehandle", "Handle Position"));
             AddHandleCornerEntries(handle);
             control.Add(handle);
 
