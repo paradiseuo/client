@@ -18,7 +18,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** Finishing a character after the connection was lost says so, instead of waiting on "Creating character..." forever
 * ***Removed:*** Macros from the settings copied over from older versions, since they brought back the six that every character used to start with. The old files stay where they were
 * ***Change:*** The nine pieces of armor built into Strength and Steel, in Britain, are hidden, so the shard can fill its case and walls with something else
-* ***Fix:*** The menu bar's buttons sit in the middle of it, a pixel lower, in line with its arrow
+* ***Fix:*** The menu bar's buttons sit in the middle of it, a pixel lower, in line with its arrow. Tools and Info come after the FPS and ping
 * ***Change:*** The standard status window spaces its icons and numbers evenly, and its columns are a little wider. Hit points, stamina, and mana are on one line, as `71/71`, and weight is a percent, with the stones in its tooltip
 * ***New:*** Holding Shift walks with the movement keys, whether or not they're set to run
 * ***New:*** An account starts with four macros: Attack Closest Target on the spacebar, Target Self on the tilde key, Toggle Inventory on B, and Toggle Paperdoll on C

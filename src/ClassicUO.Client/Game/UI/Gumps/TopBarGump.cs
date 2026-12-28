@@ -129,10 +129,10 @@ namespace ClassicUO.Game.UI.Gumps
 
             AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.ToggleQuestMenu(World));
             AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)));
-            AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
-            AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
             _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump);
             _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump);
+            AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
+            AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
             AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)));
             AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
 
