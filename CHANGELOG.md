@@ -9,6 +9,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** The world map's guard zone lines are fainter, and don't shimmer as the map moves. They're drawn from whole pixel to whole pixel
 * ***New:*** The server can show effects on anyone, not only the player. A gem appears in the corner of the health bar of anyone who has some, and clicking it opens a shelf of their icons above the bar, with the time left on each
 * ***Fix:*** The server no longer drops a player who takes more than two or three minutes at character creation. The keep-alive ping turned into an ICMP ping after the first one, which the server doesn't count
+* ***Fix:*** A player who runs out of stamina walks until it's back to 10, as the server has it, instead of starting to run again at 2
 * ***Fix:*** Finishing a character after the connection was lost says so, instead of waiting on "Creating character..." forever
 * ***Removed:*** Macros from the settings copied over from older versions, since they brought back the six that every character used to start with. The old files stay where they were
 * ***Change:*** The nine pieces of armor built into Strength and Steel, in Britain, are hidden, so the shard can fill its case and walls with something else
