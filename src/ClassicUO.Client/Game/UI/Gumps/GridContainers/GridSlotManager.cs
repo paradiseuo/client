@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
 using ClassicUO.Game.GameObjects;
@@ -26,9 +25,6 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
         private World _world;
         private GridContainer _gridContainer;
         private bool _bandsActive;
-        private string _regexSearchQuery;
-        private Regex _regexSearch;
-        private bool _regexSearchInvalid;
 
         public Dictionary<int, GridItem> GridSlots => _gridSlots;
         public List<Item> ContainerContents => _containerContents ??= new List<Item>();
@@ -116,10 +112,9 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
         /// <summary>
         /// Rebuilds the container's visual layout by placing items in grid slots.
         /// </summary>
-        /// <param name="filteredItems">List of items to display (may be filtered by search)</param>
-        /// <param name="searchText">Search query for filtering/highlighting items</param>
+        /// <param name="filteredItems">List of items to display</param>
         /// <param name="overrideSort">If true, only locked items maintain their positions</param>
-        public void RebuildContainer(List<Item> filteredItems, string searchText = "", bool overrideSort = false)
+        public void RebuildContainer(List<Item> filteredItems, bool overrideSort = false)
         {
             // Ensure we have enough grid slots for all items
             SetupGridItemControls();
@@ -148,28 +143,15 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
             // Rebuild the GridItems lookup dictionary for quick serial-to-GridItem access
             GridItems.Clear();
 
-            bool searchTextEmpty = string.IsNullOrEmpty(searchText);
-            // Handle search visibility and highlighting
             foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
             {
-                // In band mode only slots holding an item are shown (empty cells and inter-band
-                // spacing are handled by the positioning pass). Otherwise fall back to the standard
-                // rule, hiding everything by default in "hide" search mode.
-                slot.Value.IsVisible = _bandsActive
-                    ? slot.Value.SlotItem != null
-                    : (!_gridContainer.IsListView || slot.Value.SlotItem != null) && !(!searchTextEmpty && ProfileManager.CurrentProfile.GridContainerSearchMode == 0);
+                // Bands and the list show only slots holding an item. A plain grid's empty slots are shown or hidden as
+                // they're positioned.
+                slot.Value.IsVisible = slot.Value.SlotItem != null || (!_bandsActive && !_gridContainer.IsListView);
 
+                // Keep serial lookup populated for OPL/list-name refreshes.
                 if (slot.Value.SlotItem != null)
-                {
-                    // Keep serial lookup populated for OPL/list-name refreshes.
                     GridItems[slot.Value.SlotItem.Serial] = slot.Value;
-                    if (!searchTextEmpty && SearchItemNameAndProps(searchText, slot.Value.SlotItem))
-                    {
-                        // In "highlight" mode (1), highlight matching items. In "hide" mode (0), show them
-                        slot.Value.Highlight = ProfileManager.CurrentProfile.GridContainerSearchMode == 1;
-                        slot.Value.IsVisible = true;
-                    }
-                }
             }
 
             // Position all visible slots on screen based on grid layout
@@ -407,68 +389,92 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
         /// </summary>
         public void SetGridPositions()
         {
+            // The scroll bar only takes its room when the items don't fit without it.
+            if (PlaceSlots(_area.Width) > _area.Height)
+                PlaceSlots(_area.Width - GridScrollArea.SCROLLBAR_WIDTH);
+        }
+
+        /// <summary>Lays the slots out in the width given.</summary>
+        /// <returns>The height that the items take.</returns>
+        private int PlaceSlots(int usableWidth)
+        {
+            usableWidth = Math.Max(0, usableWidth);
+
             if (_gridContainer.IsListView)
-            {
-                int rowWidth = Math.Max(0, _area.Width - GridScrollArea.SCROLLBAR_WIDTH);
-                int columns = Math.Max(1, rowWidth / LIST_COLUMN_WIDTH);
-                int columnWidth = columns > 1 ? rowWidth / columns : rowWidth;
-                int itemWidth = Math.Max(0, columnWidth - (columns > 1 ? LIST_COLUMN_GAP : 0));
-                var rowSlots = new GridItem[columns];
-                int column = 0;
-                int rowY = 0;
-                int rowHeight = 0;
+                return PlaceList(usableWidth);
 
-                foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
-                {
-                    if (!slot.Value.IsVisible || slot.Value.SlotItem == null)
-                        continue;
+            return _bandsActive ? PlaceBands(usableWidth) : PlaceGrid(usableWidth);
+        }
 
-                    slot.Value.ResizeList(itemWidth);
-                    slot.Value.X = column * columnWidth;
-                    slot.Value.Y = rowY;
-                    rowSlots[column++] = slot.Value;
-                    rowHeight = Math.Max(rowHeight, slot.Value.Height);
+        private static int ColumnsIn(int usableWidth) => Math.Max(1, (usableWidth - X_SPACING) / (GridItemSize + X_SPACING));
 
-                    if (column == columns)
-                    {
-                        foreach (GridItem rowSlot in rowSlots)
-                            rowSlot.SetListRowHeight(rowHeight);
+        /// <summary>
+        /// Lays out a plain grid, centered. Empty slots fill the window and the rows that hold items, and no more, so they
+        /// never call for a scroll bar.
+        /// </summary>
+        private int PlaceGrid(int usableWidth)
+        {
+            int columns = ColumnsIn(usableWidth);
+            int left = Math.Max(X_SPACING, (usableWidth - (columns * (GridItemSize + X_SPACING) - X_SPACING)) / 2);
+            int rowHeight = GridItemSize + Y_SPACING;
+            int rowsWithItems = 0;
 
-                        rowY += rowHeight;
-                        rowHeight = 0;
-                        column = 0;
-                    }
-                }
-
-                for (int i = 0; i < column; i++)
-                    rowSlots[i].SetListRowHeight(rowHeight);
-
-                return;
-            }
-
-            if (_bandsActive)
-            {
-                SetBandGridPositions();
-                return;
-            }
-
-            int x = X_SPACING, y = 0;
             foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
             {
-                if (!slot.Value.IsVisible)
-                {
-                    continue;
-                }
-                if (x + GridItemSize >= _area.Width - GridScrollArea.SCROLLBAR_WIDTH)
-                {
-                    x = X_SPACING;
-                    y += GridItemSize + Y_SPACING;
-                }
-                slot.Value.X = x;
-                slot.Value.Y = y;
-                slot.Value.Resize();
-                x += GridItemSize + X_SPACING;
+                if (slot.Value.SlotItem != null)
+                    rowsWithItems = Math.Max(rowsWithItems, slot.Key / columns + 1);
             }
+
+            int rows = Math.Max(rowsWithItems, _area.Height / rowHeight);
+
+            foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
+            {
+                int row = slot.Key / columns;
+                slot.Value.IsVisible = row < rows;
+                slot.Value.X = left + slot.Key % columns * (GridItemSize + X_SPACING);
+                slot.Value.Y = row * rowHeight;
+                slot.Value.Resize();
+            }
+
+            return rowsWithItems * rowHeight;
+        }
+
+        private int PlaceList(int usableWidth)
+        {
+            int columns = Math.Max(1, usableWidth / LIST_COLUMN_WIDTH);
+            int columnWidth = columns > 1 ? usableWidth / columns : usableWidth;
+            int itemWidth = Math.Max(0, columnWidth - (columns > 1 ? LIST_COLUMN_GAP : 0));
+            var rowSlots = new GridItem[columns];
+            int column = 0;
+            int rowY = 0;
+            int rowHeight = 0;
+
+            foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
+            {
+                if (!slot.Value.IsVisible || slot.Value.SlotItem == null)
+                    continue;
+
+                slot.Value.ResizeList(itemWidth);
+                slot.Value.X = column * columnWidth;
+                slot.Value.Y = rowY;
+                rowSlots[column++] = slot.Value;
+                rowHeight = Math.Max(rowHeight, slot.Value.Height);
+
+                if (column == columns)
+                {
+                    foreach (GridItem rowSlot in rowSlots)
+                        rowSlot.SetListRowHeight(rowHeight);
+
+                    rowY += rowHeight;
+                    rowHeight = 0;
+                    column = 0;
+                }
+            }
+
+            for (int i = 0; i < column; i++)
+                rowSlots[i].SetListRowHeight(rowHeight);
+
+            return rowY + rowHeight;
         }
 
         /// <summary>
@@ -476,10 +482,9 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
         /// when a new band starts the layout drops to a fresh row and adds <see cref="BAND_SPACING"/>
         /// of vertical space, leaving the remainder of the previous band's last row empty.
         /// </summary>
-        private void SetBandGridPositions()
+        private int PlaceBands(int usableWidth)
         {
-            int usableWidth = Math.Max(0, _area.Width - GridScrollArea.SCROLLBAR_WIDTH);
-            int columns = Math.Max(1, (usableWidth - X_SPACING) / (GridItemSize + X_SPACING));
+            int columns = ColumnsIn(usableWidth);
             int bandPadding = Math.Max(0, GridContainerBandsConfig.Current.BandPadding);
 
             int x = X_SPACING, y = 0, col = 0;
@@ -523,73 +528,8 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
                 col++;
                 prevGroup = group;
             }
-        }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="search"></param>
-        /// <returns>List of items matching the search result, or all items if search is blank/profile does has hide search mode disabled</returns>
-        public List<Item> SearchResults(string search)
-        {
-            UpdateItems(); //Why is this here? Because the server sends the container before it sends the data with it so sometimes we get empty containers without reloading the contents
-            if (search != "")
-            {
-                if (ProfileManager.CurrentProfile.GridContainerSearchMode == 0) //Hide search mode
-                {
-                    var filteredContents = new List<Item>();
-                    foreach (Item i in _containerContents)
-                    {
-                        if (SearchItemNameAndProps(search, i))
-                            filteredContents.Add(i);
-                    }
-                    return filteredContents;
-                }
-            }
-            return _containerContents;
-        }
-
-        private bool SearchItemNameAndProps(string search, Item item)
-        {
-            if (item == null)
-                return false;
-
-            // A leading '$' switches the query to a regex (case-insensitive, matching the plain search)
-            if (search.StartsWith('$'))
-            {
-                // Rebuild the matcher only when the query changes; this is called once per item
-                if (!string.Equals(search, _regexSearchQuery, StringComparison.Ordinal))
-                {
-                    _regexSearchQuery = search;
-                    _regexSearch = null;
-                    _regexSearchInvalid = false;
-
-                    try
-                    {
-                        _regexSearch = RegexHelper.GetRegex(search.Substring(1), RegexOptions.Compiled | RegexOptions.IgnoreCase);
-                    }
-                    catch (ArgumentException)
-                    {
-                        // Invalid pattern: show no matches rather than falling back to a literal search
-                        _regexSearchInvalid = true;
-                    }
-                }
-
-                if (_regexSearchInvalid || _regexSearch is null)
-                    return false;
-
-                return _regexSearch.IsMatch(item.OPLName ?? string.Empty)
-                    || _regexSearch.IsMatch(item.OPLData ?? string.Empty)
-                    || _regexSearch.IsMatch(item.GetNormalizedName(false) ?? string.Empty);
-            }
-
-            if (item.OPLName.ContainsIgnoreCase(search) || item.OPLData.ContainsIgnoreCase(search))
-                return true;
-
-            if (item.GetNormalizedName(false).ContainsIgnoreCase(search))
-                return true;
-
-            return false;
+            return prevGroup == int.MinValue ? 0 : y + GridItemSize;
         }
 
         private void UpdateItems() => _containerContents = GetItemsInContainer(_world, _container, _gridContainer.SortMode, _gridContainer.AutoSortContainer);

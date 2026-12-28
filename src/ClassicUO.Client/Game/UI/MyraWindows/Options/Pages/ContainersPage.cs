@@ -113,12 +113,6 @@ internal static class ContainersPage
                 [TazLang.Get("gridcontainer_view_grid_short", "Grid"), TazLang.Get("gridcontainer_view_list_short", "List")],
                 search: new SearchMetadata(TazLang.Get("gridcontainer_defaultview", "Default container view"), Keywords: [TazLang.Get("mog_kw_view"), TazLang.Get("mog_kw_grid")])
             ),
-            Option.ComboBox(
-                TazLang.Get("mog_tazuo_searchstyle"),
-                new Accessor<int>(() => profile.GridContainerSearchMode),
-                [TazLang.Get("mog_tazuo_onlyshow"), TazLang.Get("mog_tazuo_highlight")],
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_searchstyle"), Keywords: [TazLang.Get("mog_kw_search"), TazLang.Get("mog_kw_style")])
-            ),
             Option.Checkbox(
                 TazLang.Get("mog_tazuo_enablecontainerpreview"),
                 new Accessor<bool>(() => profile.GridEnableContPreview),

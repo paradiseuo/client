@@ -6,7 +6,7 @@ namespace ClassicUO.Game.UI.Controls;
 
 public class GridScrollArea : Control
 {
-    /// <summary>Width reserved on the right edge for the scroll bar.</summary>
+    /// <summary>Width the scroll bar takes on the right edge, while there's more than fits.</summary>
     public const int SCROLLBAR_WIDTH = 14;
 
     // The scroll bar is always Children[0]; content controls start at index 1. The loops
@@ -45,7 +45,7 @@ public class GridScrollArea : Control
         AcceptMouseInput = true;
         WantUpdateSize = false;
         CanMove = true;
-        ScrollbarBehaviour = ScrollbarBehaviour.ShowAlways;
+        ScrollbarBehaviour = ScrollbarBehaviour.ShowWhenDataExceedFromView;
     }
 
 
@@ -93,9 +93,15 @@ public class GridScrollArea : Control
 
     public override bool Draw(UltimaBatcher2D batcher, int x, int y)
     {
-        _scrollBar.Draw(batcher, x + _scrollBar.X, y + _scrollBar.Y);
+        int contentWidth = Width;
 
-        if (batcher.ClipBegin(x, y, Width - SCROLLBAR_WIDTH, Height))
+        if (_scrollBar.IsVisible)
+        {
+            _scrollBar.Draw(batcher, x + _scrollBar.X, y + _scrollBar.Y);
+            contentWidth -= SCROLLBAR_WIDTH;
+        }
+
+        if (batcher.ClipBegin(x, y, contentWidth, Height))
         {
             for (int i = FIRST_CONTENT_CHILD; i < Children.Count; i++)
             {

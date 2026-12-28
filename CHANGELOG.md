@@ -25,6 +25,10 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Selecting the nearest or next hostile target skips the player's own followers, and a macro stops when its Select action finds nothing, instead of going on with the last target
 * ***Change:*** Action bars show items at their own size, or smaller if they don't fit, instead of stretching them to fill the cell
 * ***Change:*** An action bar's count is white, in the bottom left corner, like a stack's in a backpack. Its hotkeys are shown by default. One too wide for its cell is shortened, as `CSF1` for Ctrl + Shift + F1 or `12K+`, never resized, since the UO font only looks right at its own size
+* ***Change:*** The grid container's top bar holds only its options button. The bag button's choices are in the options, and a container's name only shows while it's minimized
+* ***Change:*** Every grid container is kept sorted until Keep Sorted is turned off in its options, ones opened before included
+* ***Change:*** The grid container has a scroll bar only when its items don't fit. Empty slots fill the window and no more
+* ***Removed:*** The grid container's search bar, with its option, and its sort button
 * ***Change:*** A new character's action bar is named "Action Bar - Right click to configure," and Hide label in its menu is Hide action bar name
 
 ## 12/27/26
