@@ -59,6 +59,8 @@ namespace ClassicUO.Game.GameObjects
 
         public uint LastGumpID { get; set; }
 
+        private readonly RunningBreath _breath = new();
+
         internal WalkerManager Walker { get; }
         public Pathfinder Pathfinder { get; }
 
@@ -741,6 +743,28 @@ namespace ClassicUO.Game.GameObjects
         public Direction FacingAfterSteps =>
             (Steps.Count == 0 ? Direction : (Direction)Steps.Back().Direction) & Direction.Mask;
 
+        /// <inheritdoc />
+        public override void Update()
+        {
+            base.Update();
+            _breath.Update(Stamina, StaminaMax);
+        }
+
+        /// <summary>Whether the player can run now, or has to walk.</summary>
+        private bool CanRun
+        {
+            get
+            {
+                if (SpeedMode >= CharacterSpeedType.CantRun)
+                    return false;
+
+                if (IsDead)
+                    return true;
+
+                return !_breath.IsSpent && !(IsHidden && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden);
+            }
+        }
+
         /// <summary>Asks the server for one step, or for a turn when the player faces another way.</summary>
         /// <param name="direction">Which way to go.</param>
         /// <param name="run">Whether to run.</param>
@@ -765,7 +789,7 @@ namespace ClassicUO.Game.GameObjects
 
                 run |= ProfileManager.CurrentProfile.AlwaysRun;
 
-                if (neverRun || SpeedMode >= CharacterSpeedType.CantRun || Stamina <= 1 && !IsDead || IsHidden && !IsDead && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden)
+                if (neverRun || !CanRun)
                 {
                     run = false;
                 }
@@ -996,7 +1020,7 @@ namespace ClassicUO.Game.GameObjects
 
             run |= ProfileManager.CurrentProfile.AlwaysRun;
 
-            if (neverRun || SpeedMode >= CharacterSpeedType.CantRun || Stamina <= 1 && !IsDead || IsHidden && !IsDead && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden)
+            if (neverRun || !CanRun)
             {
                 run = false;
             }
