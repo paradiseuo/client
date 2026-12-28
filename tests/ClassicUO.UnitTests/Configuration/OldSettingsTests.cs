@@ -90,7 +90,7 @@ public sealed class OldSettingsTests : IDisposable
         Options().Should().ContainKey("speech_delay").And.NotContainKey("grab_bag_serial");
         ((int)Options()["speech_delay"]!).Should().Be(70);
         Read(Account, "hotkeys.json").Should().Be("new hotkeys");
-        File.Exists(Path.Combine(Account, "macros.xml")).Should().BeFalse("accounts start with no macros");
+        File.Exists(Path.Combine(Account, "macros.xml")).Should().BeFalse("accounts start with the default macros");
         Read(Account, "account_settings.json").Should().Contain("bandage_agent_distance").And.NotContain("rosalind");
         Read(Account, "Ysolde", "gumps.xml").Should().Be("her windows");
         File.Exists(Path.Combine(Account, "Ysolde", "macros.xml")).Should().BeFalse();

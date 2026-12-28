@@ -53,7 +53,7 @@ namespace ClassicUO.Input
             { SDL.SDL_Keycode.SDLK_RIGHTBRACKET, "]" },
             { SDL.SDL_Keycode.SDLK_CARET, "-" },
             { SDL.SDL_Keycode.SDLK_UNDERSCORE, "_" },
-            { SDL.SDL_Keycode.SDLK_GRAVE, "BACKQUOTE" }, //  = 96, // 0x00000060
+            { SDL.SDL_Keycode.SDLK_GRAVE, "~" }, //  = 96, // 0x00000060
             { SDL.SDL_Keycode.SDLK_A, "A" },
             { SDL.SDL_Keycode.SDLK_B, "B" },
             { SDL.SDL_Keycode.SDLK_C, "C" },

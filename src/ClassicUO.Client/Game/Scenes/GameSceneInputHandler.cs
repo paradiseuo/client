@@ -1537,6 +1537,9 @@ namespace ClassicUO.Game.Scenes
                         if (HotKeys.GloballyDisabled && mac.Code != MacroType.ToggleHotkeys)
                         { //Disable hotkeys for all macros unless it's the toggle hotkey macro
                         }
+                        else if (e.repeat && mac.Code == MacroType.ToggleGump)
+                        { // A held key would open and close the window over and over
+                        }
                         else if (mac.Code == MacroType.LookAtMouse)
                         {
                             Client.Game.Scene.Camera.PeekingToMouse = true;

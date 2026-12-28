@@ -23,7 +23,7 @@ internal static class OldSettings
     private const string TOOLTIPS_FILE = "tooltip_overrides.json";
     private const string PROFILES = "Profiles";
 
-    // Left behind, since every character used to start with the same six macros and accounts start with none now.
+    // Left behind, since every character used to start with the same six macros. Accounts have their own defaults now.
     private const string MACROS_FILE = "macros.xml";
 
     // Kept for each character before, and for the account now.
