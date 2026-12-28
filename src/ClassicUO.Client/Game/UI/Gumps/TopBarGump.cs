@@ -40,6 +40,9 @@ namespace ClassicUO.Game.UI.Gumps
 
         private const int BAR_HEIGHT = 27;
 
+        /// <summary>Where buttons sit in the bar. Their picture is 21 pixels tall, below one empty row.</summary>
+        private const int BUTTON_Y = 2;
+
         /// <summary>How far the bar's stone is darkened, from 0 to 1.</summary>
         private const float BAR_SHADE = 0.7f;
 
@@ -158,7 +161,7 @@ namespace ClassicUO.Game.UI.Gumps
                     {
                         ButtonAction = ButtonAction.Activate,
                         X = startX,
-                        Y = 1,
+                        Y = BUTTON_Y,
                         FontCenter = true,
                         CaptionHeight = _labelHeight
                     },
@@ -198,7 +201,7 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 ButtonAction = ButtonAction.Activate,
                 X = startX,
-                Y = 1,
+                Y = BUTTON_Y,
                 Width = Client.Game.UO.FileManager.Fonts.GetWidthUnicode(LABEL_FONT, text) + LABEL_PADDING * 2,
                 FontCenter = true,
                 CaptionHeight = _labelHeight,
