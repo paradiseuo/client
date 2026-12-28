@@ -11,7 +11,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** A new character starts with its own health bar open, under the menu bar on the left
 * ***Change:*** The world map opens in the top right corner, at any size, until it's moved. Everyone's does once, wherever it was before
 * ***Change:*** The world map's resize handle is in the bottom left corner by default, for everyone once. Its option is called Handle position, and the grid container's is Handle Position
-* ***Change:*** Health bars list hit points, stamina, and mana in that order, as the status window does. Mana used to come before stamina
+* ***Change:*** Health bars, nameplates, and the window title's stats list hit points, stamina, and mana in that order, as the status window does. Mana used to come before stamina
 * ***New:*** An account starts with a fifth macro, Toggle Options on Escape. It does nothing when the same press cancels something, such as a target cursor
 * ***Fix:*** Accounts made before Target Self and Attack Closest Target traded keys get the new ones at their next login, unless the player changed either. They get Toggle Options too, unless Escape is taken
 * ***Change:*** Return to default zoom after unpressing Ctrl is on by default
