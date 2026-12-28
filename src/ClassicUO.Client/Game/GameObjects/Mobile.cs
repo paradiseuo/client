@@ -296,6 +296,9 @@ namespace ClassicUO.Game.GameObjects
         public bool AnimationFromServer;
         public bool IsFemale;
         public bool IsRenamable;
+
+        /// <summary>The buffs and debuffs shown on this mobile's health bar, or null if it never had any.</summary>
+        internal MobileEffects Effects;
         public bool IsRunning;
         public long LastStepSoundTime;
 

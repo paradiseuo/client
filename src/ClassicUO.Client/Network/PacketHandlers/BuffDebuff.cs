@@ -1,6 +1,7 @@
 using System;
 using ClassicUO.Game;
 using ClassicUO.Game.Data;
+using ClassicUO.Game.GameObjects;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.UI.Gumps;
 using ClassicUO.IO;
@@ -18,6 +19,12 @@ internal static class BuffDebuff
         const ushort BUFF_ICON_START_NEW = 0x466;
 
         uint serial = p.ReadUInt32BE();
+        Mobile other = serial == world.Player.Serial ? null : world.Mobiles.Get(serial);
+
+        // Someone out of sight. Their effects are sent again when they come back.
+        if (other == null && serial != world.Player.Serial)
+            return;
+
         var ic = (BuffIconType)p.ReadUInt16BE();
 
         ushort iconID =
@@ -30,7 +37,11 @@ internal static class BuffDebuff
             BuffGump gump = UIManager.GetGump<BuffGump>();
             ushort count = p.ReadUInt16BE();
 
-            if (count == 0)
+            if (count == 0 && other != null)
+            {
+                other.Effects?.Remove(ic);
+            }
+            else if (count == 0)
             {
                 world.Player.RemoveBuff(ic);
                 gump?.RequestUpdateContents();
@@ -94,6 +105,15 @@ internal static class BuffDebuff
                     }
 
                     string text = $"<left>{title}{description}{wtf}</left>";
+
+                    if (other != null)
+                    {
+                        other.Effects ??= new MobileEffects();
+                        other.Effects.Set(new BuffIcon(ic, BuffTable.Table[iconID], timer, text, title));
+
+                        continue;
+                    }
+
                     bool alreadyExists = world.Player.IsBuffIconExists(ic);
                     world.Player.AddBuff(ic, BuffTable.Table[iconID], timer, text, title);
 

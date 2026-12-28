@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***New:*** The server can show effects on anyone, not only the player. A gem appears in the corner of the health bar of anyone who has some, and clicking it opens a shelf of their icons above the bar, with the time left on each
 * ***Fix:*** The server no longer drops a player who takes more than two or three minutes at character creation. The keep-alive ping turned into an ICMP ping after the first one, which the server doesn't count
 * ***Fix:*** Finishing a character after the connection was lost says so, instead of waiting on "Creating character..." forever
 * ***Removed:*** Macros from the settings copied over from older versions, since they brought back the six that every character used to start with. The old files stay where they were
