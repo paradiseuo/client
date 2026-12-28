@@ -218,7 +218,7 @@ namespace ClassicUO.Configuration
         public int VendorGumpHeight { get; set => SetProperty(ref field, value); } = 350;   //original vendor gump size
         public float DefaultScale { get; set => SetProperty(ref field, value); } = 1.0f;
         public bool EnableMousewheelScaleZoom { get; set => SetProperty(ref field, value); } = true;
-        public bool RestoreScaleAfterUnpressCtrl { get; set => SetProperty(ref field, value); }
+        public bool RestoreScaleAfterUnpressCtrl { get; set => SetProperty(ref field, value); } = true;
         public bool BandageSelfOld { get; set => SetProperty(ref field, value); } = true;
 
         // Bandage Agent Settings
