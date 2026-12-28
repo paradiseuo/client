@@ -577,6 +577,7 @@ namespace ClassicUO.Game.UI.Gumps
                     break;
 
                 case SDL.SDL_Keycode.SDLK_ESCAPE when _gump.World.MessageManager.PromptData.Prompt != ConsolePrompt.None:
+                    EscapePress.Use();
 
                     if (_gump.World.MessageManager.PromptData.Prompt == ConsolePrompt.ASCII)
                     {

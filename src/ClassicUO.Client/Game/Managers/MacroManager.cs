@@ -69,6 +69,9 @@ namespace ClassicUO.Game.Managers
         private readonly Debounce _dismountDebouncer = new(() => ExecuteMountAction(MountAction.Dismount), 100, true, false);
         private readonly Debounce _toggleMountDebouncer = new(() => ExecuteMountAction(MountAction.Toggle), 100, true, false);
 
+        /// <summary>Where macros.xml keeps the <see cref="DefaultMacros.VERSION"/> it was saved with.</summary>
+        private const string DEFAULTS_ATTRIBUTE = "defaults";
+
         public MacroManager(World world)
         {
             _world = world;
@@ -148,6 +151,16 @@ namespace ClassicUO.Game.Managers
                     macro.Load(xml);
                     PushToBack(macro);
                 }
+
+                _ = int.TryParse(root.GetAttribute(DEFAULTS_ATTRIBUTE), out int version);
+
+                if (version < DefaultMacros.VERSION)
+                {
+                    foreach (Macro macro in DefaultMacros.Update(GetAllMacros(), version))
+                        PushToBack(macro);
+
+                    Save();
+                }
             }
         }
 
@@ -177,6 +190,7 @@ namespace ClassicUO.Game.Managers
                 {
                     xml.WriteStartDocument(true);
                     xml.WriteStartElement("macros");
+                    xml.WriteAttributeString(DEFAULTS_ATTRIBUTE, DefaultMacros.VERSION.ToString());
 
                     foreach (Macro macro in list)
                     {

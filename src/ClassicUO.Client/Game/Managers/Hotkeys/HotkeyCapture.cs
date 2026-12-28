@@ -85,6 +85,8 @@ namespace ClassicUO.Game.Managers.Hotkeys
                 if (!AutoStop)
                     return;
 
+                EscapePress.Use();
+
                 Action? cancel = _onCancelled;
                 Stop();
                 cancel?.Invoke();
