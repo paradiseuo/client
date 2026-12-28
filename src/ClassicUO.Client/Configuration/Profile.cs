@@ -474,7 +474,7 @@ namespace ClassicUO.Configuration
         /// <summary>Whether the world map outlines the places the town guards protect.</summary>
         public bool WorldMapShowGuardZones { get; set => SetProperty(ref field, value); } = true;
         /// <summary>The corner of the world map that holds its resize handle, a <see cref="ClassicUO.Game.UI.Gumps.ResizeCorner"/>.</summary>
-        public int WorldMapResizeCorner { get; set => SetProperty(ref field, value); } = 0;
+        public int WorldMapHandleCorner { get; set => SetProperty(ref field, value); } = 1; // ResizeCorner.BottomLeft
         public bool WorldMapShowMultis { get; set => SetProperty(ref field, value); } = true;
         public string WorldMapHiddenMarkerFiles { get; set => SetProperty(ref field, value); } = string.Empty;
         /// <summary>World map markers hidden one at a time, as opposed to whole marker files.</summary>
@@ -666,10 +666,10 @@ namespace ClassicUO.Configuration
 
         public bool EnableAlphaScrollingOnGumps { get; set => SetProperty(ref field, value); } = true;
 
-        [JsonConverter(typeof(Point2Converter))] public Point WorldMapPosition { get; set => SetProperty(ref field, value); } = DefaultWorldMapPosition;
+        [JsonConverter(typeof(Point2Converter))] public Point WorldMapSpot { get; set => SetProperty(ref field, value); } = DefaultWorldMapSpot;
 
-        /// <summary>Where <see cref="WorldMapPosition"/> stays until a character has had the map open.</summary>
-        internal static readonly Point DefaultWorldMapPosition = new(100, 100);
+        /// <summary>What <see cref="WorldMapSpot"/> stays at until the player moves the map, which opens in the top right corner until then.</summary>
+        internal static readonly Point DefaultWorldMapSpot = new(100, 100);
         [JsonConverter(typeof(Point2Converter))] public Point PaperdollPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
         [JsonConverter(typeof(Point2Converter))] public Point JournalPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
         [JsonConverter(typeof(Point2Converter))] public Point StatusGumpPosition { get; set => SetProperty(ref field, value); } = new(100, 100);
@@ -1187,7 +1187,7 @@ namespace ClassicUO.Configuration
 
             TopbarGumpPosition = fresh.TopbarGumpPosition;
             ModernPaperdollPosition = fresh.ModernPaperdollPosition;
-            WorldMapPosition = fresh.WorldMapPosition;
+            WorldMapSpot = fresh.WorldMapSpot;
             PaperdollPosition = fresh.PaperdollPosition;
             JournalPosition = fresh.JournalPosition;
             StatusGumpPosition = fresh.StatusGumpPosition;
