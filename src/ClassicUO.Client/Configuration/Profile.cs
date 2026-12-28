@@ -279,7 +279,7 @@ namespace ClassicUO.Configuration
         public bool AlwaysRunUnlessHidden { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>
-        /// When true, moving with the movement keys (WASD or the arrow keys) runs instead of walking. Mouse movement
+        /// When true, moving with the movement keys (WASD or the arrow keys) runs instead of walking, except while Shift is held. Mouse movement
         /// still walks or runs by cursor distance. <see cref="AlwaysRunUnlessHidden"/> and low stamina still force a walk.
         /// </summary>
         public bool RunWithMovementKeys { get; set => SetProperty(ref field, value); } = true;
