@@ -151,7 +151,7 @@ namespace ClassicUO.Game.Scenes
                 return;
             }
 
-            Client.Game.Audio?.StopMusic();
+            Client.Game.Audio?.StopPlaceMusic();
             Client.Game.Audio?.StopSounds();
 
             UIManager.GetGump<LoginBackground>()?.Dispose();

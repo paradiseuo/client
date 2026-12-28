@@ -435,7 +435,7 @@ namespace ClassicUO.Game.Scenes
             );
             ProfileManager.CurrentProfile?.DefaultScale = Camera.Zoom;
 
-            Client.Game.Audio?.StopMusic();
+            Client.Game.Audio?.StopPlaceMusic();
             Client.Game.Audio?.StopSounds();
 
             Client.Game.SetWindowTitle(string.Empty);

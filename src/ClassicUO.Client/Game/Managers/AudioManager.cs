@@ -21,7 +21,8 @@ namespace ClassicUO.Game.Managers
         private const uint AUDIO_RECOVERY_DELAY = 1000; // 1 second delay between recovery attempts
         private readonly LinkedList<UOSound> _currentSounds = new LinkedList<UOSound>();
         private readonly UOMusic[] _currentMusic = { null, null };
-        private readonly int[] _currentMusicIndices = { 0, 0 };
+        private const int NO_MUSIC = -1;
+        private readonly int[] _currentMusicIndices = { NO_MUSIC, NO_MUSIC };
         private readonly bool[] _currentMusicIsLogin = { false, false };
         private UOSound _currentAmbient;
         private int _currentAmbientIndex;
@@ -264,7 +265,8 @@ namespace ClassicUO.Game.Managers
                     volume = globalSettings.MusicVolume / SOUND_DELTA;
                 }
 
-                if (globalSettings != null && !globalSettings.EnableCombatMusic && iswarmode)
+                // Death plays over the place's track, as combat music does, but it isn't combat music.
+                if (globalSettings != null && !globalSettings.EnableCombatMusic && iswarmode && music != DeathMusicIndex)
                 {
                     return;
                 }
@@ -301,7 +303,7 @@ namespace ClassicUO.Game.Managers
                     Log.Warn($"Failed to play music {music}: {ex.Message}");
                     _audioDeviceDisconnected = true;
                     _currentMusic[idx] = null;
-                    _currentMusicIndices[idx] = 0;
+                    _currentMusicIndices[idx] = NO_MUSIC;
                 }
             }
         }
@@ -394,7 +396,24 @@ namespace ClassicUO.Game.Managers
             }
         }
 
-        public void StopWarMusic() => PlayMusic(_currentMusicIndices[0]);
+        /// <summary>Stops the music and forgets the place's track, so nothing brings it back until the server sends another.</summary>
+        public void StopPlaceMusic()
+        {
+            StopMusic();
+            _currentMusicIndices[0] = NO_MUSIC;
+        }
+
+        /// <summary>Stops combat or death music, and goes back to the place's track if it has one.</summary>
+        public void StopWarMusic()
+        {
+            _currentMusic[1]?.Stop();
+            _currentMusic[1]?.Dispose();
+            _currentMusic[1] = null;
+            _currentMusicIndices[1] = NO_MUSIC;
+
+            if (_currentMusicIndices[0] != NO_MUSIC)
+                PlayMusic(_currentMusicIndices[0]);
+        }
 
         public void PlayAmbientSound(int index, float volume, bool skipFilter = false)
         {
@@ -539,6 +558,10 @@ namespace ClassicUO.Game.Managers
                 CheckAudioDeviceHealth();
                 _nextAudioHealthCheck = Time.Ticks + 5000;
             }
+
+            // The place's track comes back once the death tune is over.
+            if (_currentMusic[1] is { HasEnded: true })
+                StopWarMusic();
 
             bool runninWarMusic = _currentMusic[1] != null;
             GlobalSettingsSave globalSettings = ProfileManager.GlobalSettings;

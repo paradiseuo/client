@@ -3,6 +3,10 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***Fix:*** Leaving war mode, or opening the status bar, somewhere without music no longer plays the last place's track
+* ***Fix:*** The death tune plays even when Combat music is off, and the place's track comes back when it ends
+* ***Change:*** While the Loot Helper is open, no corpse opens its own window, whether auto loot, auto open, or a double-click opened it. Before, only the ones the Loot Helper asked for stayed closed. A human corpse opened by hand is listed in it even when Open human corpses is off, and its Hide containers option is gone
+* ***Fix:*** The world map's guard zone lines are fainter, and don't shimmer as the map moves. They're drawn from whole pixel to whole pixel
 * ***New:*** The server can show effects on anyone, not only the player. A gem appears in the corner of the health bar of anyone who has some, and clicking it opens a shelf of their icons above the bar, with the time left on each
 * ***Fix:*** The server no longer drops a player who takes more than two or three minutes at character creation. The keep-alive ping turned into an ICMP ping after the first one, which the server doesn't count
 * ***Fix:*** Finishing a character after the connection was lost says so, instead of waiting on "Creating character..." forever
@@ -12,7 +16,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** An account starts with four macros: Target Self on the spacebar, Attack Closest Target on the tilde key, Toggle Inventory on B, and Toggle Paperdoll on C
 * ***Change:*** Selecting the nearest or next hostile target skips the player's own followers, and a macro stops when its Select action finds nothing, instead of going on with the last target
 * ***Change:*** Action bars show items at their own size, or smaller if they don't fit, instead of stretching them to fill the cell
-* ***Change:*** An action bar's count is white, in the bottom left corner, like a stack's in a backpack but slightly smaller. Its hotkeys are larger, and shown by default. Both shrink when they're too wide for their cell
+* ***Change:*** An action bar's count is white, in the bottom left corner, like a stack's in a backpack. Its hotkeys are shown by default. One too wide for its cell is shortened, as `CSF1` for Ctrl + Shift + F1 or `12K+`, never resized, since the UO font only looks right at its own size
 * ***Change:*** A new character's action bar is named "Action Bar - Right click to configure," and Hide label in its menu is Hide action bar name
 
 ## 12/27/26

@@ -44,7 +44,6 @@ namespace ClassicUO.Game.UI
         private bool _dragging = false;
         private int _dragStartH = 0;
 
-        private static readonly HashSet<uint> _corpsesRequested = new HashSet<uint>();
         private static readonly HashSet<uint> _openedCorpses = new HashSet<uint>();
         private static int _selectedIndex;
         private static Point _lastLocation;
@@ -162,11 +161,6 @@ namespace ClassicUO.Game.UI
                 RequestUpdateContents();
             }, true, ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses));
 
-            c.Add(new ContextMenuItemEntry("Hide containers when opening corpses?", () =>
-            {
-               ProfileManager.CurrentProfile.NearbyLootConcealsContainerOnOpen = !ProfileManager.CurrentProfile.NearbyLootConcealsContainerOnOpen;
-            }, true, ProfileManager.CurrentProfile.NearbyLootConcealsContainerOnOpen));
-
             return c;
         }
         private void UpdateNearbyLoot()
@@ -203,15 +197,16 @@ namespace ClassicUO.Game.UI
         }
         private void ProcessCorpse(Item corpse, ref List<Item> itemList)
         {
-            if (corpse == null || !corpse.IsCorpse || (corpse.IsHumanCorpse && !ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses))
+            if (corpse == null || !corpse.IsCorpse)
+                return;
+
+            // One the player opened by hand is listed anyway, since its own window stays closed.
+            if (corpse.IsHumanCorpse && !corpse.Opened && !ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses)
                 return;
 
             if (corpse.Items != null)
             {
                 corpse.Hue = 53;
-
-                if (_corpsesRequested.Contains(corpse))
-                    _corpsesRequested.Remove(corpse);
 
                 _openedCorpses.Add(corpse);
                 for (LinkedObject i = corpse.Items; i != null; i = i.Next)
@@ -243,8 +238,6 @@ namespace ClassicUO.Game.UI
             if (ProfileManager.ServerSettings is { DoNotReopenCorpses: true }
                 && CorpseManager.IsCorpseOpened(corpse.Serial))
                 return;
-            if(ProfileManager.CurrentProfile.NearbyLootConcealsContainerOnOpen)
-                _corpsesRequested.Add(corpse.Serial);
 
             GameActions.QueueOpenCorpse(corpse.Serial);
         }
@@ -256,21 +249,16 @@ namespace ClassicUO.Game.UI
                 ObjectActionQueue.Instance.Enqueue(ObjectActionQueueItem.QuickLoot(_dataBox.Children[SelectedIndex].LocalSerial), ActionPriority.MoveItem);
         }
 
-        public static bool IsCorpseRequested(uint serial, bool remove = true)
-        {
-            if (_corpsesRequested.Contains(serial))
-            {
-                if (remove) _corpsesRequested.Remove(serial);
-                return true;
-            }
-
-            return false;
-        }
+        /// <summary>
+        /// Whether a container's own window stays closed because the Loot Helper is open and lists what's inside. That's
+        /// true of every corpse, whatever opened it, since auto loot and auto open ask for corpses too.
+        /// </summary>
+        /// <param name="container">The container that was opened.</param>
+        public static bool Replaces(Item container) => container.IsCorpse && UIManager.GetGump<NearbyLootGump>() != null;
 
         public override void Dispose()
         {
             base.Dispose();
-            _corpsesRequested.Clear();
             EventSink.OnCorpseCreated -= EventSink_OnCorpseCreated;
             _resizeDrag.MouseUp -= ResizeDrag_MouseUp;
             _resizeDrag.MouseDown -= ResizeDrag_MouseDown;
@@ -341,7 +329,6 @@ namespace ClassicUO.Game.UI
             if (Time.Ticks > _nextClean)
             {
                 _openedCorpses.Clear();
-                _corpsesRequested.Clear();
                 _nextClean = Time.Ticks + 120000;
             }
         }

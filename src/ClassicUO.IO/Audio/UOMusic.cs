@@ -28,6 +28,9 @@ namespace ClassicUO.IO.Audio
 
         private string Path { get; }
 
+        /// <summary>Whether the track has stopped, as one that doesn't loop does at its end.</summary>
+        public bool HasEnded => !m_Playing;
+
         public void Update() =>
             // sanity - if the buffer empties, we will lose our sound effect. Thus we must continually check if it is dead.
             OnBufferNeeded(null, null);

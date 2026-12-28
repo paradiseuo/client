@@ -52,11 +52,6 @@ namespace ClassicUO.Game.UI.Gumps
         private const uint HOTKEY_FLASH_DURATION = 500;
         private const ushort SCRIPT_RUNNING_HUE = 0x0044;
         private const int SPELLS_PER_CIRCLE = 8;
-        private const double HOTKEY_TEXT_SCALE = 1.2;
-        private const double AMOUNT_TEXT_SCALE = 0.9;
-
-        /// <summary>The smallest that text shrinks to fit its cell. Any smaller can't be read.</summary>
-        private const double MIN_TEXT_SCALE = 0.7;
         private uint _endHighlight;
         private uint _hotkeyFlashEnd;
         private bool _highlight;
@@ -293,8 +288,8 @@ namespace ClassicUO.Game.UI.Gumps
 
             if (ProfileManager.CurrentProfile.CounterBarShowHotkeys && hasBinding)
             {
-                _hotkeyLabel.Text = binding.Describe();
-                FitText(_hotkeyLabel, HOTKEY_TEXT_SCALE, Width);
+                string hotkey = binding.Describe();
+                FitText(_hotkeyLabel, hotkey, ShortenHotkey(hotkey), Width);
                 _hotkeyLabel.X = Math.Max(0, (Width - _hotkeyLabel.Width) / 2);
                 _hotkeyLabel.Y = 1;
                 _hotkeyLabel.IsVisible = true;
@@ -305,15 +300,34 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
-        /// <summary>Scales a label to its usual size, or smaller when its text is wider than the space it has.</summary>
-        /// <param name="label">The label, with its text already set.</param>
-        /// <param name="usualScale">The scale to use when the text fits.</param>
+        /// <summary>
+        /// Shows a text in a label, or a shorter one when it's too wide. The size never changes, since the UO font is
+        /// made of whole pixels and any other size drops some of them or draws them twice.
+        /// </summary>
+        /// <param name="label">The label.</param>
+        /// <param name="text">The text to show when it fits.</param>
+        /// <param name="shortText">The text to show otherwise, cut at the end if it's still too wide.</param>
         /// <param name="space">The width the text has to fit in.</param>
-        private static void FitText(Label label, double usualScale, int space)
+        private static void FitText(Label label, string text, string shortText, int space)
         {
-            label.ApplyScale(1, scalePosition: false);
-            double scale = label.Width > 0 ? Math.Min(usualScale, (double)space / label.Width) : usualScale;
-            label.ApplyScale(Math.Max(MIN_TEXT_SCALE, scale), scalePosition: false);
+            label.Text = text;
+
+            if (label.Width <= space)
+                return;
+
+            label.Text = shortText;
+
+            while (label.Width > space && label.Text.Length > 1)
+                label.Text = label.Text[..^1];
+        }
+
+        /// <summary>Shortens a hotkey's modifiers to a letter each, so "Ctrl + Shift + F1" becomes "CSF1".</summary>
+        private static string ShortenHotkey(string hotkey)
+        {
+            string letters = hotkey.Replace("Ctrl", "C").Replace("Shift", "S").Replace("Alt", "A").Replace(" ", string.Empty);
+
+            // The last character may be the plus key itself.
+            return letters.Length > 1 ? letters[..^1].Replace("+", string.Empty) + letters[^1] : letters;
         }
 
         /// <summary>Triggers the cell from its hotkey: shows a brief warn-colored flash, then performs the action.</summary>
@@ -597,6 +611,9 @@ namespace ClassicUO.Game.UI.Gumps
 
             /// <summary>How many of the item the player has, drawn where a grid container draws a stack's size.</summary>
             private readonly Label _amount;
+
+            /// <summary>The count itself, which the label may show shortened.</summary>
+            private string _amountText = string.Empty;
             private ushort _graphic;
             private ushort _hue;
             private bool _partial;
@@ -629,7 +646,7 @@ namespace ClassicUO.Game.UI.Gumps
                 }
 
                 if (_isGumpGraphic)
-                    _amount.Text = string.Empty;
+                    SetAmount(string.Empty);
             }
 
             public override void Update()
@@ -712,16 +729,23 @@ namespace ClassicUO.Game.UI.Gumps
 
             public void SetAmount(string amount)
             {
-                if (_amount.Text == amount)
+                if (_amountText == amount)
                     return;
 
-                _amount.Text = amount;
+                _amountText = amount;
                 FitAmount();
             }
 
-            public string GetText() => _amount.Text ?? string.Empty;
+            public string GetText() => _amountText;
 
-            private void FitAmount() => FitText(_amount, AMOUNT_TEXT_SCALE, Width - AMOUNT_X);
+            private void FitAmount()
+            {
+                string shortText = int.TryParse(_amountText, out int amount)
+                    ? StringHelper.IntToAbbreviatedString(amount)
+                    : _amountText;
+
+                FitText(_amount, _amountText, shortText, Width - AMOUNT_X);
+            }
         }
     }
 }

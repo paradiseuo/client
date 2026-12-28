@@ -14,7 +14,7 @@ internal static class PlayMusic
 
             // Check for stop music packet (6D 1F FF)
             if (cmd == 0x1F && index == 0xFF)
-                Client.Game.Audio.StopMusic();
+                Client.Game.Audio.StopPlaceMusic();
             else
                 Client.Game.Audio.PlayMusic(index);
         }

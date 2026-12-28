@@ -21,12 +21,13 @@ internal static class DeathScreen
             }
             world.Weather.Reset();
 
-            Client.Game.Audio.PlayMusic(Client.Game.Audio.DeathMusicIndex, true);
-
             if (ProfileManager.CurrentProfile.EnableDeathScreen)
                 world.Player.DeathScreenTimer = Time.Ticks + Constants.DEATH_SCREEN_TIMER;
 
+            // Leaving war mode brings back the place's track, so the death tune has to come after it.
             GameActions.RequestWarMode(world.Player, false);
+            Client.Game.Audio.PlayMusic(Client.Game.Audio.DeathMusicIndex, true);
+
             world.WMapManager._corpse = new WMapEntity(world.Player.Serial)
             {
                 X = world.Player.X,

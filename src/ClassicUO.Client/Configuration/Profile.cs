@@ -847,7 +847,6 @@ namespace ClassicUO.Configuration
         /// </summary>
         public bool ScavengerSkipLockedDown { get; set => SetProperty(ref field, value); } = true;
         public bool CounterGumpLocked { get; set => SetProperty(ref field, value); }
-        public bool NearbyLootConcealsContainerOnOpen { get; set => SetProperty(ref field, value); } = true;
         public byte ForcedHouseTransparency { get; set => SetProperty(ref field, value); } = 40;
         public ushort ForcedTransparencyHouseTileHue { get; set => SetProperty(ref field, value); } = 0;
         public bool ForceHouseTransparency { get; set => SetProperty(ref field, value); }
