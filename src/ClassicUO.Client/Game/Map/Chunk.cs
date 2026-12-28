@@ -127,7 +127,7 @@ namespace ClassicUO.Game.Map
 
                     foreach (ref StaticsBlock sb in staticsSpan)
                     {
-                        if (sb.Color != 0 && sb.Color != 0xFFFF)
+                        if (sb.Color != 0 && sb.Color != 0xFFFF && !HiddenMapPieces.Contains(map.Index, bx + sb.X, by + sb.Y, sb.Color))
                         {
                             // This loop can run on the async chunk worker, so only queue the index here;
                             // Art.WarmQueued decodes and uploads it on the main thread.
