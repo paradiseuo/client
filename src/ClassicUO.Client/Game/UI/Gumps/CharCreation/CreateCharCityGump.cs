@@ -1,5 +1,6 @@
 ﻿// SPDX-License-Identifier: BSD-2-Clause
 
+using System;
 using System.Collections.Generic;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Scenes;
@@ -10,6 +11,7 @@ using ClassicUO.Renderer;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using ClassicUO.Configuration;
 using MathHelper = ClassicUO.Utility.MathHelper;
 
@@ -18,7 +20,11 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
     public class CreateCharSelectionCityGump : Gump
     {
         private const uint FELUCCA_MAP = 0;
-        private const uint TRAMMEL_MAP = 1;
+        private const string TOWN_MAP_PICTURE = "town-map.png";
+        private const string DEFAULT_TOWN = "Britain";
+        private const int MAP_X = 62;
+        private const int MAP_Y = 54;
+        private const int MAP_WIDTH = 383;
 
         private readonly List<CityControl> _cityControls = new List<CityControl>();
         private readonly HtmlControl _htmlControl;
@@ -79,10 +85,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             if (Client.Game.UO.Version >= ClientVersion.CV_70130)
             {
-                // Felucca's own picture shows a dead, gray land. Trammel's has the same shape, in green.
-                uint picture = map == FELUCCA_MAP ? TRAMMEL_MAP : map;
-
-                Add(new GumpPic(62, 54, (ushort) (0x15D9 + picture), 0));
+                AddMapPicture(map);
                 Add(new GumpPic(57, 49, 0x15DF, 0));
             }
             else
@@ -161,9 +164,40 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 _cityControls.Add(control);
             }
 
-            SetCity(city);
+            SelectDefaultTown(city);
         }
 
+        /// <summary>
+        /// Draws the map under the frame. Britannia is the shard's own picture, since the UO files only have gray ones
+        /// with the wrong land.
+        /// </summary>
+        /// <param name="map">The map the starting towns are on.</param>
+        private void AddMapPicture(uint map)
+        {
+            if (map == FELUCCA_MAP && ExternalImageLoader.Instance.TryGetEmbeddedTexture(TOWN_MAP_PICTURE, out Texture2D picture))
+            {
+                Add(new EmbeddedGumpPic(MAP_X, MAP_Y, picture) { AcceptMouseInput = false, CanMove = false });
+
+                return;
+            }
+
+            Add(new GumpPic(MAP_X, MAP_Y, (ushort) (0x15D9 + map), 0));
+        }
+
+        /// <summary>Selects Britain, or another town if the server doesn't offer it.</summary>
+        /// <param name="fallback">The town to select without Britain.</param>
+        private void SelectDefaultTown(CityInfo fallback)
+        {
+            CityControl control = _cityControls.Find(c => string.Equals(c.TownName, DEFAULT_TOWN, StringComparison.OrdinalIgnoreCase))
+                                  ?? _cityControls.Find(c => c.City == fallback);
+
+            SetCity(control?.City ?? fallback);
+
+            if (control != null)
+            {
+                control.IsSelected = true;
+            }
+        }
 
         private void SetCity(int index) => SetCity(_scene.GetCity(index));
 
@@ -231,6 +265,8 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
         private class CityControl : Control
         {
+            private const byte LABEL_FONT = 3;
+
             private readonly Button _button;
             private bool _isSelected;
             private readonly HoveredLabel _label;
@@ -238,7 +274,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             public CityControl(CityInfo c, int x, int y, int index)
             {
                 CanMove = false;
-
+                City = c;
 
                 Add
                 (
@@ -254,23 +290,19 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
                 _label = new HoveredLabel
                 (
-                    c.City,
+                    TownName,
                     false,
                     0x0058,
                     0x0099,
                     0x0481,
-                    font: 3
+                    font: LABEL_FONT
                 )
                 {
-                    X = x,
                     Y = y,
                     Tag = index
                 };
 
-                if (_label.X + _label.Width >= 383)
-                {
-                    _label.X -= 60;
-                }
+                _label.X = GetCenteredLabelX(x + _button.Width / 2);
 
                 _label.MouseUp += (sender, e) =>
                 {
@@ -282,6 +314,23 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 Add(_label);
             }
 
+
+            public CityInfo City { get; }
+
+            /// <summary>The town's name, without the zeros that the packet pads it with.</summary>
+            public string TownName => City.City.Trim('\0', ' ');
+
+            /// <summary>Centers the name over the gem, and keeps it on the map.</summary>
+            /// <param name="center">The middle of the gem.</param>
+            /// <returns>The label's X.</returns>
+            private int GetCenteredLabelX(int center)
+            {
+                // HoveredLabel starts its text with a space, which counts in its width.
+                int space = Client.Game.UO.FileManager.Fonts.GetWidthASCII(LABEL_FONT, " ");
+                int x = center - (_label.Width + space) / 2;
+
+                return Math.Max(MAP_X - space, Math.Min(x, MAP_X + MAP_WIDTH - _label.Width));
+            }
 
             public bool IsSelected
             {

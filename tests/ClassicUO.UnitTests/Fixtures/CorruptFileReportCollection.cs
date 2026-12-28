@@ -7,8 +7,12 @@ namespace ClassicUO.UnitTests.Fixtures;
 /// <see cref="ClassicUO.Configuration.CorruptFileManager.Files" />, which is a process-wide queue
 /// xUnit would otherwise let two test classes drain out from under each other. No fixture: the
 /// collection exists only for the ordering.
+/// <para>
+/// It never runs beside another collection, since some of its tests load settings that the whole client shares, and the
+/// screen effects tests read them.
+/// </para>
 /// </summary>
-[CollectionDefinition(Name)]
+[CollectionDefinition(Name, DisableParallelization = true)]
 public class CorruptFileReportCollection
 {
     public const string Name = "CorruptFileReport collection";

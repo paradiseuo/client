@@ -6,7 +6,9 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Return to default zoom after unpressing Ctrl is on by default
 * ***Change:*** The starting towns' descriptions, at character creation, are the shard's own instead of the ones in the UO files, whose shops and lore didn't match
 * ***Change:*** Those descriptions are only a few lines and the town's guild halls, so all of it shows at once, and the scroll bar is gone
-* ***Fix:*** The map there is green instead of gray and white. It was the UO files' picture of Felucca, and is now their picture of Trammel, which has the same land
+* ***Change:*** The map there is the shard's own, drawn as an old map on parchment. The UO files' pictures are gray and white, and Trammel's joins other land to the Isle of the Avatar
+* ***Change:*** The towns' names there are centered above their gems, and Britain is selected at first
+* ***Change:*** Speech in a color too dark to read, such as many shopkeepers have, shows in a lighter shade of it, overhead and in the journal. The player's own speech keeps its color
 * ***Change:*** A new character's action bar starts with only the dagger and bread, on 1 and 2
 * ***Fix:*** Opening any container no longer crashes the client. Its options menu was built before its contents were ready
 * ***Change:*** Logging out or quitting closes the client, instead of going back to the login screen. That screen only appears when a login fails or the connection is lost, or when the client is started without the launcher
