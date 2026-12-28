@@ -111,6 +111,11 @@ namespace ClassicUO.Game.Managers
                         lang
                     ));
 
+            if (IsSpeechOfOthers(parent, type, textType))
+            {
+                hue = ReadableHues.Get(hue);
+            }
+
             if (currentProfile != null && currentProfile.OverrideAllFonts)
             {
                 font = currentProfile.ChatFont;
@@ -315,6 +320,16 @@ namespace ClassicUO.Game.Managers
                     )
                 );
         }
+
+        /// <summary>
+        /// Whether a line is spoken by someone other than the player. The server doesn't say which characters are
+        /// townsfolk, so other players count too. Names, spells, and system text aren't speech.
+        /// </summary>
+        private bool IsSpeechOfOthers(Entity parent, MessageType type, TextType textType) =>
+            textType == TextType.OBJECT
+            && parent is Mobile
+            && parent != _world.Player
+            && type is (MessageType.Regular or MessageType.Emote or MessageType.Whisper or MessageType.Yell);
 
         public void OnLocalizedMessage(Entity entity, MessageEventArgs args) => LocalizedMessageReceived.Raise(args, entity);
 
