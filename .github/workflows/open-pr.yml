@@ -2,6 +2,7 @@ name: Open-PR
 
 # Opens a pull request into main for any newly pushed branch that does not have one yet.
 # The title comes from the branch's first commit and the description from all of its commit messages.
+# It's assigned to the person who merges it, so it shows in the Pull requests tab of the GitHub app.
 on:
   push:
     branches-ignore:
@@ -21,6 +22,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
+          ASSIGNEE: chloroken
         run: |
           open=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq 'length')
           if [ "$open" != "0" ]; then
@@ -37,4 +39,9 @@ jobs:
           # The first commit's subject line becomes the title, so the description starts after it.
           title=$(head -n 1 body.md)
           tail -n +2 body.md | sed '/./,$!d' > description.md
-          gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$title" --body-file description.md
+          url=$(gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$title" --body-file description.md)
+          echo "$url"
+
+          # The pull request is what matters, so a failed assignment only warns.
+          gh api --method POST "repos/$REPO/issues/${url##*/}/assignees" -f "assignees[]=$ASSIGNEE" --silent \
+            || echo "::warning::Couldn't assign $url to $ASSIGNEE."
