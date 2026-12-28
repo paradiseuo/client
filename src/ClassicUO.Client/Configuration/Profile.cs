@@ -735,17 +735,9 @@ namespace ClassicUO.Configuration
         public int HealthLineSizeMultiplier { get; set => SetProperty(ref field, value); } = 1;
 
         public bool OpenHealthBarForLastAttack { get; set => SetProperty(ref field, value); } = true;
+        /// <summary>Where the player last dragged the target's health bar to, or zero for its default spot.</summary>
         [JsonConverter(typeof(Point2Converter))]
-        public Point LastTargetHealthBarPos
-        {
-            get;
-            // Profiles from before the default was moved have it in the screen's corner, under the menu bar.
-            set => SetProperty(ref field, value == Point.Zero ? DefaultHealthBarPos : value);
-        } = DefaultHealthBarPos;
-
-        /// <summary>Where a health bar first opens, the target's and the player's own: clear of the menu bar and the screen's edge.</summary>
-        internal static Point DefaultHealthBarPos => new(36, 41);
-
+        public Point LastTargetHealthBarPos { get; set => SetProperty(ref field, value); } = Point.Zero;
         public ushort ToolTipBGHue { get; set => SetProperty(ref field, value); } = 0;
 
         public string LastVersionHistoryShown { get; set => SetProperty(ref field, value); }

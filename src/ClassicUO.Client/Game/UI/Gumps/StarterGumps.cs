@@ -33,14 +33,13 @@ internal static class StarterGumps
         if (ProfileManager.CurrentProfile.ShowInfoBar && UIManager.GetGump<InfoBarGump>() == null)
             UIManager.Add(new InfoBarGump(world) { X = 0, Y = INFO_BAR_Y });
 
-        // The target's bar opens in the same spot, on top of this one, until either is moved.
         if (UIManager.GetGump<BaseHealthBarGump>(world.Player) == null)
         {
             BaseHealthBarGump bar = ProfileManager.CurrentProfile.CustomBarsToggled
                 ? new HealthBarGumpCustom(world, world.Player)
                 : new HealthBarGump(world, world.Player);
 
-            bar.Location = Profile.DefaultHealthBarPos;
+            bar.Location = HealthBarSpots.Player;
             UIManager.Add(bar);
         }
 
