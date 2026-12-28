@@ -271,7 +271,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         {
             private const byte LABEL_FONT = 3;
 
-            private readonly Button _button;
+            private readonly Control _gem;
             private bool _isSelected;
             private readonly Control _name;
 
@@ -280,29 +280,23 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 CanMove = false;
                 City = c;
 
-                Add
-                (
-                    _button = new Button(2 + index, 0x04B9, 0x04BA, 0x04BA)
-                    {
-                        ButtonAction = ButtonAction.Activate,
-                        X = x,
-                        Y = y
-                    }
-                );
-
-                if (usesOwnMap && TownMapSpots.TryGet(TownName, out TownMapSpot spot, out Texture2D ink, out Texture2D lit))
+                if (usesOwnMap
+                    && TownMapSpots.TryGetGem(out Texture2D gem, out Texture2D litGem)
+                    && TownMapSpots.TryGet(TownName, out TownMapSpot spot, out Texture2D ink, out Texture2D litName))
                 {
-                    _button.X = spot.Gem.X - _button.Width / 2;
-                    _button.Y = spot.Gem.Y - _button.Height / 2;
-                    _name = new TownNamePicture(ink, lit) { X = spot.Name.X, Y = spot.Name.Y };
+                    _gem = new TownMapPicture(gem, litGem) { X = spot.Gem.X - gem.Width / 2, Y = spot.Gem.Y - gem.Height / 2 };
+                    _name = new TownMapPicture(ink, litName) { X = spot.Name.X, Y = spot.Name.Y };
+                    _gem.MouseUp += (sender, e) => OnButtonClick(index + 2);
                 }
                 else
                 {
-                    _name = CreateLabel(x + _button.Width / 2, y - 20);
+                    _gem = new Button(2 + index, 0x04B9, 0x04BA, 0x04BA) { ButtonAction = ButtonAction.Activate, X = x, Y = y };
+                    _name = CreateLabel(x + _gem.Width / 2, y - 20);
                 }
 
                 _name.MouseUp += (sender, e) => OnButtonClick(index + 2);
 
+                Add(_gem);
                 Add(_name);
             }
 
@@ -333,11 +327,9 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 get => _isSelected;
                 set
                 {
-                    if (_isSelected != value)
-                    {
-                        _isSelected = value;
-                        _button.IsClicked = value;
-                    }
+                    _isSelected = value;
+                    ShowLit(_gem, value);
+                    ShowLit(_name, value);
                 }
             }
 
@@ -346,23 +338,29 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             {
                 base.Update();
 
-                bool isHovered = _button.MouseIsOver || _name.MouseIsOver;
+                bool isLit = _isSelected || _gem.MouseIsOver || _name.MouseIsOver;
 
-                if (!_isSelected)
-                {
-                    _button.IsClicked = isHovered;
-                }
+                ShowLit(_gem, isLit);
+                ShowLit(_name, isLit);
+            }
 
-                switch (_name)
+            private void ShowLit(Control part, bool isLit)
+            {
+                switch (part)
                 {
-                    case TownNamePicture picture:
-                        picture.IsLit = _isSelected || isHovered;
+                    case TownMapPicture picture:
+                        picture.IsLit = isLit;
+
+                        break;
+
+                    case Button button:
+                        button.IsClicked = isLit;
 
                         break;
 
                     case HoveredLabel label:
                         label.IsSelected = _isSelected;
-                        label.ForceHover = isHovered;
+                        label.ForceHover = isLit;
 
                         break;
                 }
@@ -378,7 +376,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                     return true;
                 }
 
-                _button.HitTest(x, y, ref c);
+                _gem.HitTest(x, y, ref c);
 
                 return c != null;
             }

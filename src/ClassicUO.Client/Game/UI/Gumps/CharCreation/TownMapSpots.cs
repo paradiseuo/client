@@ -14,6 +14,9 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation;
 /// </summary>
 internal static class TownMapSpots
 {
+    /// <summary>The gem's key, which works like a town's.</summary>
+    internal const string GEM_KEY = "town_gem";
+
     private static readonly Dictionary<string, TownMapSpot> _spots = new()
     {
         ["town_britain"] = new(new Point(176, 208), new Point(144, 172)),
@@ -41,6 +44,18 @@ internal static class TownMapSpots
         return _spots.TryGetValue(key, out spot)
                && ExternalImageLoader.Instance.TryGetEmbeddedTexture(GetPicture(key, false), out ink)
                && ExternalImageLoader.Instance.TryGetEmbeddedTexture(GetPicture(key, true), out lit);
+    }
+
+    /// <summary>Finds the pictures of the gem that marks a town, since the UO files' own has stray pixels around it.</summary>
+    /// <param name="plain">The gem at rest.</param>
+    /// <param name="lit">The gem while its town is selected or under the mouse.</param>
+    /// <returns>Whether both were found.</returns>
+    public static bool TryGetGem(out Texture2D? plain, out Texture2D? lit)
+    {
+        lit = null;
+
+        return ExternalImageLoader.Instance.TryGetEmbeddedTexture(GetPicture(GEM_KEY, false), out plain)
+               && ExternalImageLoader.Instance.TryGetEmbeddedTexture(GetPicture(GEM_KEY, true), out lit);
     }
 
     /// <summary>The file that holds a town's name.</summary>

@@ -18,10 +18,14 @@ public class TownMapSpotsTests
     [InlineData("Trinsic")]
     [InlineData("Vesper")]
     [InlineData("Yew")]
-    public void EveryStartingTown_HasBothPicturesOfItsName(string town)
+    public void EveryStartingTown_HasBothPicturesOfItsName(string town) => ShouldHaveBothPictures(TownDescriptions.GetKey(town));
+
+    [Fact]
+    public void TheGem_HasBothPictures() => ShouldHaveBothPictures(TownMapSpots.GEM_KEY);
+
+    private static void ShouldHaveBothPictures(string key)
     {
         string[] pictures = typeof(ExternalImageLoader).Assembly.GetManifestResourceNames();
-        string key = TownDescriptions.GetKey(town);
 
         pictures.Count(name => name.EndsWith(".gumpartassets." + TownMapSpots.GetPicture(key, false))).Should().Be(1);
         pictures.Count(name => name.EndsWith(".gumpartassets." + TownMapSpots.GetPicture(key, true))).Should().Be(1);

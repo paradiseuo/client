@@ -8,6 +8,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Those descriptions are only a few lines and the town's guild halls, so all of it shows at once, and the scroll bar is gone
 * ***Change:*** The map there is the shard's own, drawn as an old map on parchment. The UO files' pictures are gray and white, and Trammel's joins other land to the Isle of the Avatar
 * ***Change:*** The towns' names there are larger, in dark ink, and white for the one that's selected or under the mouse. Each was placed by hand, clear of the coasts, and Britain is selected at first
+* ***Change:*** The gems that mark the towns there are the shard's own, since the UO files' have stray pixels around them
 * ***Change:*** Speech in a color too dark to read, such as many shopkeepers have, shows in a lighter shade of it, overhead and in the journal. The player's own speech keeps its color
 * ***Change:*** A new character's action bar starts with only the dagger and bread, on 1 and 2
 * ***Fix:*** Opening any container no longer crashes the client. Its options menu was built before its contents were ready
