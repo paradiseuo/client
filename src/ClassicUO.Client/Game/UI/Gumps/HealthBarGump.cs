@@ -132,6 +132,50 @@ namespace ClassicUO.Game.UI.Gumps
 
         protected abstract void BuildGump();
 
+        private HealthBarShelf _shelf;
+        private HealthBarShelfHandle _shelfHandle;
+
+        /// <summary>Whether the bar's effects are shown above it while there are any.</summary>
+        internal bool IsShelfOpen { get; set; }
+
+        /// <summary>The effects on whoever this bar belongs to, or null if there are none. The player has a buff bar instead.</summary>
+        internal MobileEffects GetEffects()
+        {
+            if (World?.Player == null || LocalSerial == World.Player.Serial)
+                return null;
+
+            MobileEffects effects = World.Mobiles.Get(LocalSerial)?.Effects;
+
+            return effects?.Icons.Count > 0 ? effects : null;
+        }
+
+        /// <inheritdoc/>
+        public override void Update()
+        {
+            base.Update();
+
+            if (!IsDisposed && HasBeenBuilt)
+                UpdateShelf();
+        }
+
+        /// <summary>Shows the handle while there's something to see. Rebuilding the bar disposes the handle, so it's made again.</summary>
+        private void UpdateShelf()
+        {
+            if (World?.Mobiles.Get(LocalSerial)?.Effects is { } effects)
+                effects.DropExpired(Time.Ticks);
+
+            bool hasEffects = GetEffects() != null;
+
+            if (hasEffects && (_shelfHandle == null || _shelfHandle.IsDisposed))
+                Add(_shelfHandle = new HealthBarShelfHandle(this));
+
+            if (_shelfHandle != null)
+                _shelfHandle.IsVisible = hasEffects;
+
+            if (hasEffects && IsShelfOpen && (_shelf == null || _shelf.IsDisposed))
+                UIManager.Add(_shelf = new HealthBarShelf(World, this));
+        }
+
         //public override void AfterDispose()
         //{
         //    base.AfterDispose();
