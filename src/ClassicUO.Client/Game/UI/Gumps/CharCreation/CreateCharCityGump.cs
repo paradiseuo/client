@@ -17,6 +17,9 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 {
     public class CreateCharSelectionCityGump : Gump
     {
+        private const uint FELUCCA_MAP = 0;
+        private const uint TRAMMEL_MAP = 1;
+
         private readonly List<CityControl> _cityControls = new List<CityControl>();
         private readonly HtmlControl _htmlControl;
         private readonly LoginScene _scene;
@@ -76,7 +79,10 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             if (Client.Game.UO.Version >= ClientVersion.CV_70130)
             {
-                Add(new GumpPic(62, 54, (ushort) (0x15D9 + map), 0));
+                // Felucca's own picture shows a dead, gray land. Trammel's has the same shape, in green.
+                uint picture = map == FELUCCA_MAP ? TRAMMEL_MAP : map;
+
+                Add(new GumpPic(62, 54, (ushort) (0x15D9 + picture), 0));
                 Add(new GumpPic(57, 49, 0x15DF, 0));
             }
             else
@@ -111,8 +117,8 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 60,
                 175,
                 367,
-                true,
-                true,
+                hasbackground: true,
+                hasscrollbar: false,
                 ishtml: true,
                 text: city.Description
             );
