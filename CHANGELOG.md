@@ -9,6 +9,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** A backpack that's minimized at logout opens at its full height again next time
 * ***Change:*** The target's health bar first opens under the menu bar, to the right of the player's own, instead of in the corner behind the menu bar
 * ***New:*** A new character starts with its own health bar open, under the menu bar on the left
+* ***Change:*** Health bars list hit points, stamina, and mana in that order, as the status window does. Mana used to come before stamina
 * ***New:*** An account starts with a fifth macro, Toggle Options on Escape. It does nothing when the same press cancels something, such as a target cursor
 * ***Fix:*** Accounts made before Target Self and Attack Closest Target traded keys get the new ones at their next login, unless the player changed either. They get Toggle Options too, unless Escape is taken
 * ***Change:*** Return to default zoom after unpressing Ctrl is on by default
