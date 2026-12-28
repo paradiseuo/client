@@ -4060,15 +4060,14 @@ public class WorldMapGump : ResizableGump
         }
     }
 
-    /// <summary>Draws a dashed white line around every place the town guards protect.</summary>
+    /// <summary>Draws a faint dashed white line around every place the town guards protect.</summary>
     /// <param name="batcher">The batcher to draw with.</param>
     /// <param name="view">The part of the screen the map covers.</param>
     private void DrawGuardZones(UltimaBatcher2D batcher, Rectangle view)
     {
-        const float DASH_LENGTH = 5f;
-        const float DASH_SPACING = 9f;
+        const float OPACITY = 0.55f;
 
-        Vector3 hue = ShaderHueTranslator.GetHueVector(0);
+        Vector3 hue = ShaderHueTranslator.GetHueVector(0, false, OPACITY);
         Texture2D texture = SolidColorTextureCache.GetTexture(Color.White);
         var middle = new Vector2(view.Center.X, view.Center.Y);
         float angle = _flipMap ? Microsoft.Xna.Framework.MathHelper.ToRadians(45) : 0f;
@@ -4084,42 +4083,47 @@ public class WorldMapGump : ResizableGump
             float tilesEast = offsetX + edge.X - edge.Inside.X - 0.5f;
             float tilesSouth = offsetY + edge.Y - edge.Inside.Y - 0.5f;
             Vector2 start = middle + (east * tilesEast + south * tilesSouth) * Zoom;
-            Vector2 direction = edge.Width > 0 ? east : south;
-            float length = Math.Max(edge.Width, edge.Height) * Zoom;
+            var line = new PixelLine(start, edge.Width > 0 ? east : south, Math.Max(edge.Width, edge.Height) * Zoom);
 
-            if (!TryFindVisiblePart(view, start, direction, length, out float from, out float to))
-                continue;
-
-            // Dashes are counted from the line's own start, so they don't crawl along it as the map moves.
-            for (float dash = MathF.Floor(from / DASH_SPACING) * DASH_SPACING; dash < to; dash += DASH_SPACING)
-            {
-                float end = Math.Min(dash + DASH_LENGTH, length);
-                batcher.DrawLine(texture, start + direction * dash, start + direction * end, hue, 1, 0f);
-            }
+            if (line.TryFindVisiblePart(view, out int from, out int to))
+                DrawDashes(batcher, texture, line, from, to, hue);
         }
     }
 
-    /// <summary>Finds the stretch of a line that crosses a rectangle, as distances from the line's start.</summary>
-    /// <returns>False when the line misses the rectangle.</returns>
-    private static bool TryFindVisiblePart(Rectangle view, Vector2 start, Vector2 direction, float length, out float from, out float to)
+    /// <summary>Draws part of a line as dashes, every pixel of it whole.</summary>
+    /// <param name="batcher">The batcher to draw with.</param>
+    /// <param name="texture">The color to draw with.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="from">The first step to draw.</param>
+    /// <param name="to">The step after the last one to draw.</param>
+    /// <param name="hue">The hue to draw with.</param>
+    private static void DrawDashes(UltimaBatcher2D batcher, Texture2D texture, PixelLine line, int from, int to, Vector3 hue)
     {
-        from = 0f;
-        to = length;
+        // A diagonal step covers more ground than a straight one, so fewer of them make a dash as long.
+        int dashLength = line.IsDiagonal ? 4 : 5;
+        int spacing = line.IsDiagonal ? 7 : 9;
 
-        return Narrow(start.X, direction.X, view.Left, view.Right, ref from, ref to)
-            && Narrow(start.Y, direction.Y, view.Top, view.Bottom, ref from, ref to);
-
-        static bool Narrow(float position, float step, float low, float high, ref float from, ref float to)
+        // Dashes are counted from the line's own start, so they don't crawl along it as the map moves.
+        for (int dash = from / spacing * spacing; dash < to; dash += spacing)
         {
-            if (Math.Abs(step) < 0.0001f)
-                return position >= low && position <= high;
+            int first = Math.Max(dash, from);
+            int end = Math.Min(dash + dashLength, to);
 
-            float first = (low - position) / step;
-            float second = (high - position) / step;
-            from = Math.Max(from, Math.Min(first, second));
-            to = Math.Min(to, Math.Max(first, second));
+            if (first >= end)
+                continue;
 
-            return from < to;
+            if (!line.IsDiagonal)
+            {
+                batcher.Draw(texture, line.StretchOf(first, end), hue);
+
+                continue;
+            }
+
+            for (int step = first; step < end; step++)
+            {
+                Point pixel = line.PixelAt(step);
+                batcher.Draw(texture, new Rectangle(pixel.X, pixel.Y, 1, 1), hue);
+            }
         }
     }
 
