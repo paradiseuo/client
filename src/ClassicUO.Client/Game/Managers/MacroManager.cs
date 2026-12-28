@@ -110,9 +110,13 @@ namespace ClassicUO.Game.Managers
 
             if (!File.Exists(path))
             {
-                Log.Trace("No macros.xml file. Starting with no macros.");
+                Log.Trace("No macros.xml file. Starting with the default macros.");
 
                 Clear();
+
+                foreach (Macro macro in DefaultMacros.Create())
+                    PushToBack(macro);
+
                 Save();
 
                 return;
@@ -1875,14 +1879,13 @@ namespace ClassicUO.Game.Managers
                     // 5 - Friend (only mobiles on your friends list)
                     var scantype = (ScanTypeObject)(macro.SubCode - MacroSubType.Hostile);
 
-                    if (scanRange == ScanModeObject.Nearest)
-                    {
-                        SetLastTarget(_world.FindNearest(scantype));
-                    }
-                    else
-                    {
-                        SetLastTarget(_world.FindNext(scantype, _world.TargetManager.SelectedTarget, scanRange == ScanModeObject.Previous));
-                    }
+                    uint found = scanRange == ScanModeObject.Nearest
+                        ? _world.FindNearest(scantype)
+                        : _world.FindNext(scantype, _world.TargetManager.SelectedTarget, scanRange == ScanModeObject.Previous);
+
+                    // Stop here, or the rest of the macro would act on an older target, such as by attacking it.
+                    if (!SetLastTarget(found))
+                        result = 2;
 
                     break;
 
@@ -2451,7 +2454,10 @@ namespace ClassicUO.Game.Managers
             return obj as Item ?? (obj as TextObject)?.Owner as Item;
         }
 
-        private void SetLastTarget(uint serial)
+        /// <summary>Makes an entity the selected and last target, or says that there isn't one.</summary>
+        /// <param name="serial">The entity's serial.</param>
+        /// <returns>Whether the entity was found.</returns>
+        private bool SetLastTarget(uint serial)
         {
             if (SerialHelper.IsValid(serial))
             {
@@ -2468,7 +2474,7 @@ namespace ClassicUO.Game.Managers
                         _world.TargetManager.SelectedTarget = serial;
                         _world.TargetManager.LastTargetInfo.SetEntity(serial);
 
-                        return;
+                        return true;
                     }
                 }
                 else
@@ -2480,12 +2486,14 @@ namespace ClassicUO.Game.Managers
                         _world.TargetManager.SelectedTarget = serial;
                         _world.TargetManager.LastTargetInfo.SetEntity(serial);
 
-                        return;
+                        return true;
                     }
                 }
             }
 
             GameActions.Print(_world, TazLang.Get("entity_not_found"));
+
+            return false;
         }
 
         private int ProcessLoopContainer(MacroLoopContainer container)

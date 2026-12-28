@@ -744,13 +744,14 @@ namespace ClassicUO.Game.GameObjects
         /// <param name="pauseAfterTurn">
         /// Whether a turn from a standstill pauses before the first step, so that a click can turn without stepping.
         /// </param>
+        /// <param name="neverRun">Whether to walk even when the profile is set to always run.</param>
         /// <returns>Whether anything was asked for.</returns>
-        public bool Walk(Direction direction, bool run, bool pauseAfterTurn = true)
+        public bool Walk(Direction direction, bool run, bool pauseAfterTurn = true, bool neverRun = false)
         {
             if (!ProfileManager.CurrentProfile.AutoAvoidObstacules
                 || Pathfinder.AutoWalking)
             {
-                return WalkNotAvoid(direction, run, pauseAfterTurn);
+                return WalkNotAvoid(direction, run, pauseAfterTurn, neverRun);
             }
             else
             {
@@ -761,7 +762,7 @@ namespace ClassicUO.Game.GameObjects
 
                 run |= ProfileManager.CurrentProfile.AlwaysRun;
 
-                if (SpeedMode >= CharacterSpeedType.CantRun || Stamina <= 1 && !IsDead || IsHidden && !IsDead && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden)
+                if (neverRun || SpeedMode >= CharacterSpeedType.CantRun || Stamina <= 1 && !IsDead || IsHidden && !IsDead && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden)
                 {
                     run = false;
                 }
@@ -983,7 +984,7 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        public bool WalkNotAvoid(Direction direction, bool run, bool pauseAfterTurn = true)
+        public bool WalkNotAvoid(Direction direction, bool run, bool pauseAfterTurn = true, bool neverRun = false)
         {
             if (Walker.WalkingFailed || Walker.LastStepRequestTime > Time.Ticks || Walker.StepsCount >= Constants.MAX_STEP_COUNT || Client.Game.UO.Version >= ClientVersion.CV_60142 && IsParalyzed || SpeedMode == CharacterSpeedType.CantWalkOrRun)
             {
@@ -992,7 +993,7 @@ namespace ClassicUO.Game.GameObjects
 
             run |= ProfileManager.CurrentProfile.AlwaysRun;
 
-            if (SpeedMode >= CharacterSpeedType.CantRun || Stamina <= 1 && !IsDead || IsHidden && !IsDead && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden)
+            if (neverRun || SpeedMode >= CharacterSpeedType.CantRun || Stamina <= 1 && !IsDead || IsHidden && !IsDead && ProfileManager.CurrentProfile.AlwaysRunUnlessHidden)
             {
                 run = false;
             }

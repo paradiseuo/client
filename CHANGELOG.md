@@ -2,6 +2,18 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/28/26
+* ***Fix:*** The server no longer drops a player who takes more than two or three minutes at character creation. The keep-alive ping turned into an ICMP ping after the first one, which the server doesn't count
+* ***Fix:*** Finishing a character after the connection was lost says so, instead of waiting on "Creating character..." forever
+* ***Removed:*** Macros from the settings copied over from older versions, since they brought back the six that every character used to start with. The old files stay where they were
+* ***Change:*** The nine pieces of armor built into Strength and Steel, in Britain, are hidden, so the shard can fill its case and walls with something else
+* ***New:*** Holding Shift walks with the movement keys, whether or not they're set to run
+* ***New:*** An account starts with four macros: Target Self on the spacebar, Attack Closest Target on the tilde key, Toggle Inventory on B, and Toggle Paperdoll on C
+* ***Change:*** Selecting the nearest or next hostile target skips the player's own followers, and a macro stops when its Select action finds nothing, instead of going on with the last target
+* ***Change:*** Action bars show items at their own size, or smaller if they don't fit, instead of stretching them to fill the cell
+* ***Change:*** An action bar's count is white, in the bottom left corner, like a stack's in a backpack but slightly smaller. Its hotkeys are larger, and shown by default. Both shrink when they're too wide for their cell
+* ***Change:*** A new character's action bar is named "Action Bar - Right click to configure," and Hide label in its menu is Hide action bar name
+
 ## 12/27/26
 * ***Change:*** The world map's resize handle is a larger gem, and Resize handle, in the Options part of its right-click menu, moves it to any corner
 * ***Fix:*** The FPS and ping windows stay closed after a restart when they're turned off from the top bar

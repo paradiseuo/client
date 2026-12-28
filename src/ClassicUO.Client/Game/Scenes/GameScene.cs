@@ -1205,7 +1205,7 @@ namespace ClassicUO.Game.Scenes
 
                     if (!_world.Player.Pathfinder.AutoWalking && (dir != facing || _movementKeys.CanStep))
                     {
-                        _world.Player.Walk(dir, currentProfile.RunWithMovementKeys, pauseAfterTurn: false);
+                        _world.Player.Walk(dir, currentProfile.RunWithMovementKeys, pauseAfterTurn: false, neverRun: Keyboard.Shift);
                     }
                 }
             }

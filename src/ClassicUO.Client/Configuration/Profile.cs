@@ -279,7 +279,7 @@ namespace ClassicUO.Configuration
         public bool AlwaysRunUnlessHidden { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>
-        /// When true, moving with the movement keys (WASD or the arrow keys) runs instead of walking. Mouse movement
+        /// When true, moving with the movement keys (WASD or the arrow keys) runs instead of walking, except while Shift is held. Mouse movement
         /// still walks or runs by cursor distance. <see cref="AlwaysRunUnlessHidden"/> and low stamina still force a walk.
         /// </summary>
         public bool RunWithMovementKeys { get; set => SetProperty(ref field, value); } = true;
@@ -902,8 +902,8 @@ namespace ClassicUO.Configuration
         public string BandageAgentJournalMessages { get; set; } = "You apply the bandages;You finish applying;You heal what little;You have been cured;You failed to cure;Your fingers slip";
         public bool BandageAgentUseJournalTrigger { get; set; }
         [JsonIgnore] public bool CounterBarDisableIconScaling { get; set; }
-        [JsonIgnore] public bool CounterBarDisableItemScaling { get; set; }
-        public bool CounterBarShowHotkeys { get; set; }
+        [JsonIgnore] public bool CounterBarDisableItemScaling { get; set; } = true;
+        public bool CounterBarShowHotkeys { get; set; } = true;
         public bool QueueManualItemMoves { get; set; }
         public bool AutoOpenDoorsIfHidden { get; set; } = true;
         public bool QueueManualItemUses { get; set; }

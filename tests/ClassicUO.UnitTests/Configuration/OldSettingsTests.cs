@@ -79,6 +79,8 @@ public sealed class OldSettingsTests : IDisposable
         string recent = Character("Oswin", """{"speech_delay":70,"grab_bag_serial":2}""", DateTime.UtcNow);
         Write("old macros", old, "macros.xml");
         Write("new macros", recent, "macros.xml");
+        Write("old hotkeys", old, "hotkeys.json");
+        Write("new hotkeys", recent, "hotkeys.json");
         Write("her windows", old, "gumps.xml");
         Write("""{"bandage_agent_distance":5,"last_equipment_data":{"rosalind":"1"}}""", Data, SERVER, "Rosalind", "account_settings.json");
 
@@ -87,7 +89,8 @@ public sealed class OldSettingsTests : IDisposable
 
         Options().Should().ContainKey("speech_delay").And.NotContainKey("grab_bag_serial");
         ((int)Options()["speech_delay"]!).Should().Be(70);
-        Read(Account, "macros.xml").Should().Be("new macros");
+        Read(Account, "hotkeys.json").Should().Be("new hotkeys");
+        File.Exists(Path.Combine(Account, "macros.xml")).Should().BeFalse("accounts start with the default macros");
         Read(Account, "account_settings.json").Should().Contain("bandage_agent_distance").And.NotContain("rosalind");
         Read(Account, "Ysolde", "gumps.xml").Should().Be("her windows");
         File.Exists(Path.Combine(Account, "Ysolde", "macros.xml")).Should().BeFalse();

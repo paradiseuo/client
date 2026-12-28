@@ -954,7 +954,7 @@ namespace ClassicUO.Game
                             }
                             break;
                         case ScanTypeObject.Hostile:
-                            if (mobile.NotorietyFlag == NotorietyFlag.Ally || mobile.NotorietyFlag == NotorietyFlag.Innocent || mobile.NotorietyFlag == NotorietyFlag.Invulnerable)
+                            if (mobile.NotorietyFlag == NotorietyFlag.Ally || mobile.NotorietyFlag == NotorietyFlag.Innocent || mobile.NotorietyFlag == NotorietyFlag.Invulnerable || mobile.IsRenamable)
                             {
                                 continue;
                             }
@@ -1038,7 +1038,7 @@ namespace ClassicUO.Game
                             }
                             break;
                         case ScanTypeObject.Hostile:
-                            if (mobile.NotorietyFlag == NotorietyFlag.Ally || mobile.NotorietyFlag == NotorietyFlag.Innocent || mobile.NotorietyFlag == NotorietyFlag.Invulnerable)
+                            if (mobile.NotorietyFlag == NotorietyFlag.Ally || mobile.NotorietyFlag == NotorietyFlag.Innocent || mobile.NotorietyFlag == NotorietyFlag.Invulnerable || mobile.IsRenamable)
                             {
                                 continue;
                             }

@@ -446,7 +446,7 @@ namespace ClassicUO.Game.UI.Gumps
             return
             [
                 new ContextMenuItemEntry(TazLang.Get("actionbar_rename", "Rename bar"), Rename),
-                new ContextMenuItemEntry(_showLabel ? TazLang.Get("actionbar_hidelabel", "Hide label") : TazLang.Get("actionbar_showlabel", "Show label"), ToggleLabel),
+                new ContextMenuItemEntry(_showLabel ? TazLang.Get("actionbar_hidelabel", "Hide action bar name") : TazLang.Get("actionbar_showlabel", "Show action bar name"), ToggleLabel),
                 size,
                 new ContextMenuItemEntry(TazLang.Get("actionbar_centered", "Keep at bottom center"), () => IsCentered = !IsCentered, true, IsCentered),
                 showHotkeys,

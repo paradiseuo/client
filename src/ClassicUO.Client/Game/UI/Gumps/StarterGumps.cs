@@ -17,7 +17,7 @@ internal static class StarterGumps
     /// <summary>Puts the info bar just below the top bar.</summary>
     private const int INFO_BAR_Y = 30;
 
-    /// <summary>One more than a normal new bar. Each cell gets a number key, which the bar's name tells the player.</summary>
+    /// <summary>One more than a normal new bar. Each cell gets a number key, which it shows.</summary>
     private const int ACTION_BAR_COLUMNS = 6;
 
     /// <summary>
@@ -37,7 +37,7 @@ internal static class StarterGumps
         {
             ActionBarGump bar = ActionBarGump.Create(
                 world,
-                TazLang.Get("actionbar_startername", "Action Bar - Hotkeys are 1-6"),
+                TazLang.Get("actionbar_startername", "Action Bar - Right click to configure"),
                 ACTION_BAR_COLUMNS
             );
 

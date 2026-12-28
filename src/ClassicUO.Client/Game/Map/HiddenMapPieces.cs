@@ -16,6 +16,17 @@ namespace ClassicUO.Game.Map
         private static readonly (int Map, int X, int Y, string Name)[] _pieces =
         {
             (Felucca, 5172, 1589, "moongate"), // the Star Room's gate, in Terathan Keep Underground
+
+            // The armor in Strength and Steel, in Britain: three pieces on the walls, then six in the case
+            (Felucca, 1480, 1581, "chainmail tunic"),
+            (Felucca, 1482, 1580, "leather tunic"),
+            (Felucca, 1484, 1580, "ringmail armor"),
+            (Felucca, 1482, 1581, "platemail"),
+            (Felucca, 1483, 1581, "ringmail tunic"),
+            (Felucca, 1484, 1581, "leather gloves"),
+            (Felucca, 1482, 1582, "plate helm"),
+            (Felucca, 1483, 1582, "chainmail leggings"),
+            (Felucca, 1484, 1582, "studded tunic"),
         };
 
         public static bool Contains(int map, int x, int y, ushort graphic)
