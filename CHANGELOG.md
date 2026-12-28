@@ -7,6 +7,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** A grid container's options can show its name while it's open, with Show Name, off by default, and move the resize handle to another corner of every container, with Resize Handle
 * ***Change:*** The grid container's resize handle is the larger gem that the world map has
 * ***Fix:*** A backpack that's minimized at logout opens at its full height again next time
+* ***Change:*** The target's health bar first opens clear of the menu bar and the screen's edge, instead of in the corner under the menu bar. One that's still in the corner moves there too
+* ***New:*** A new character starts with its own health bar open, in the same spot
 * ***New:*** An account starts with a fifth macro, Toggle Options on Escape. It does nothing when the same press cancels something, such as a target cursor
 * ***Fix:*** Accounts made before Target Self and Attack Closest Target traded keys get the new ones at their next login, unless the player changed either. They get Toggle Options too, unless Escape is taken
 * ***Change:*** Return to default zoom after unpressing Ctrl is on by default

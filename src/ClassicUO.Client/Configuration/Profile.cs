@@ -736,7 +736,16 @@ namespace ClassicUO.Configuration
 
         public bool OpenHealthBarForLastAttack { get; set => SetProperty(ref field, value); } = true;
         [JsonConverter(typeof(Point2Converter))]
-        public Point LastTargetHealthBarPos { get; set => SetProperty(ref field, value); } = Point.Zero;
+        public Point LastTargetHealthBarPos
+        {
+            get;
+            // Profiles from before the default was moved have it in the screen's corner, under the menu bar.
+            set => SetProperty(ref field, value == Point.Zero ? DefaultHealthBarPos : value);
+        } = DefaultHealthBarPos;
+
+        /// <summary>Where a health bar first opens, the target's and the player's own: clear of the menu bar and the screen's edge.</summary>
+        internal static Point DefaultHealthBarPos => new(36, 41);
+
         public ushort ToolTipBGHue { get; set => SetProperty(ref field, value); } = 0;
 
         public string LastVersionHistoryShown { get; set => SetProperty(ref field, value); }
@@ -1190,6 +1199,7 @@ namespace ClassicUO.Configuration
             PaperdollPosition = fresh.PaperdollPosition;
             JournalPosition = fresh.JournalPosition;
             StatusGumpPosition = fresh.StatusGumpPosition;
+            LastTargetHealthBarPos = fresh.LastTargetHealthBarPos;
             BackpackGridPosition = fresh.BackpackGridPosition;
             BackpackGridSize = fresh.BackpackGridSize;
             SkillProgressBarPosition = fresh.SkillProgressBarPosition;

@@ -8,9 +8,9 @@ using SDL3;
 namespace ClassicUO.Game.UI.Gumps;
 
 /// <summary>
-/// Opens the windows a character starts with on its first login: an action bar holding what they carry, on the number keys,
-/// and the info bar if the profile shows it. Both are then saved with the character's window layout, so a player who
-/// closes one keeps it closed.
+/// Opens the windows a character starts with on its first login: its own health bar, an action bar holding what they carry,
+/// on the number keys, and the info bar if the profile shows it. All are then saved with the character's window layout, so
+/// a player who closes one keeps it closed.
 /// </summary>
 internal static class StarterGumps
 {
@@ -32,6 +32,17 @@ internal static class StarterGumps
     {
         if (ProfileManager.CurrentProfile.ShowInfoBar && UIManager.GetGump<InfoBarGump>() == null)
             UIManager.Add(new InfoBarGump(world) { X = 0, Y = INFO_BAR_Y });
+
+        // The target's bar opens in the same spot, on top of this one, until either is moved.
+        if (UIManager.GetGump<BaseHealthBarGump>(world.Player) == null)
+        {
+            BaseHealthBarGump bar = ProfileManager.CurrentProfile.CustomBarsToggled
+                ? new HealthBarGumpCustom(world, world.Player)
+                : new HealthBarGump(world, world.Player);
+
+            bar.Location = Profile.DefaultHealthBarPos;
+            UIManager.Add(bar);
+        }
 
         if (UIManager.GetGump<ActionBarGump>() == null)
         {
