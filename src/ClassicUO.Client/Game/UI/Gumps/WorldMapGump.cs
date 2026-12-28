@@ -70,9 +70,6 @@ public class WorldMapGump : ResizableGump
     private static readonly Color _semiTransparentWhiteForGrid = new Color(255, 255, 255, 56);
     private const int FIRST_OPEN_MARGIN = 30;
 
-    /// <summary>The larger blue gem, which is easier to grab than other windows' resize handles.</summary>
-    private const ushort RESIZE_HANDLE = 0x845;
-    private const ushort RESIZE_HANDLE_PRESSED = 0x846;
     private static Point _last_position = new Point(100, 100);
     private static Texture2D _mapTexture;
     private static string _mapPngFilePath;
@@ -206,8 +203,8 @@ public class WorldMapGump : ResizableGump
         MIN_WIDTH * 9 / 16,
         0,
         0,
-        handle: RESIZE_HANDLE,
-        handlePressed: RESIZE_HANDLE_PRESSED
+        handle: GEM_HANDLE,
+        handlePressed: GEM_HANDLE_PRESSED
     )
     {
         _world = world;

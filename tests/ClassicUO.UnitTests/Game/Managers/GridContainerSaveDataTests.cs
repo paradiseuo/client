@@ -69,4 +69,16 @@ public class GridContainerSaveDataTests
 
         restored.AutoSort.Should().BeFalse();
     }
+
+    [Fact]
+    public void ShowingTheNameIsOffUntilTurnedOnAndSurvivesSerializationRoundTrip()
+    {
+        var entry = new GridContainerEntry { Serial = 0x40000001 };
+        entry.ShowName.Should().BeFalse();
+        entry.ShowName = true;
+
+        string json = JsonSerializer.Serialize(entry, GridContainerSerializerContext.Default.GridContainerEntry);
+
+        JsonSerializer.Deserialize(json, GridContainerSerializerContext.Default.GridContainerEntry).ShowName.Should().BeTrue();
+    }
 }

@@ -23,7 +23,7 @@ public partial class GridContainer : ResizableGump
     {
         #region CONSTANTS
         public const int X_SPACING = 1, Y_SPACING = 1;
-        private const int TOP_BAR_HEIGHT = 20;
+        internal const int TOP_BAR_HEIGHT = 20;
         #endregion
 
         #region private static vars
@@ -76,7 +76,7 @@ public partial class GridContainer : ResizableGump
         #region private vars
         private Item Container => World.Items.Get(LocalSerial);
         private int _lastGridItemSize = GridItemSize;
-        private int _lastWidth = GetWidth(), _lastHeight = GetHeight();
+        private int _lastWidth, _lastHeight;
         private bool _quickLootThisContainer;
         public bool? UseOldContainerStyle;
         private bool _autoSortContainer;
@@ -90,6 +90,9 @@ public partial class GridContainer : ResizableGump
         private GridScrollArea _scrollArea;
         private bool _isMinimized;
         private int _heightBeforeMinimize;
+
+        // The window keeps to these as its contents, the scale, and the border change its size in pixels.
+        private GridCells _cells = GridCells.Smallest;
         #endregion
 
         /// <summary>The sort modes' names, in the order of <see cref="GridSortMode"/>.</summary>
@@ -133,6 +136,9 @@ public partial class GridContainer : ResizableGump
         }
 
         public int HeightBeforeMinimize => _heightBeforeMinimize;
+
+        /// <summary>How many cells the window shows at once.</summary>
+        public int CellCount => _cells.Count;
         #endregion
 
         #region Helper Methods
@@ -142,26 +148,13 @@ public partial class GridContainer : ResizableGump
         /// <param name="visible">True to show controls, false to hide them</param>
         private void SetControlsVisibility(bool visible)
         {
-            // Only a minimized container needs its name, since there's nothing else to tell it by.
-            if (_containerNameLabel != null) _containerNameLabel.IsVisible = !visible;
+            // A minimized container always shows its name, since there's nothing else to tell it by.
+            if (_containerNameLabel != null) UpdateContainerNameLabel();
             if (_openRegularGump != null) _openRegularGump.IsVisible = visible;
             if (_scrollArea != null) _scrollArea.IsVisible = visible;
             if (_setLootBag != null) _setLootBag.IsVisible = visible && _isCorpse;
 
             if (ResizeButton != null) ResizeButton.IsVisible = visible;
-        }
-
-        /// <summary>
-        /// Repositions the resize handle into the bottom-right corner. Used when we bypass
-        /// <see cref="ResizableGump.ResizeWindow"/> (e.g. maintaining the minimized height).
-        /// </summary>
-        private void RepositionResizeButton()
-        {
-            Button btn = ResizeButton;
-            if (btn == null) return;
-
-            btn.X = Width - btn.Width + 2;
-            btn.Y = Height - btn.Height + 2;
         }
 
         /// <summary>
@@ -212,7 +205,7 @@ public partial class GridContainer : ResizableGump
         }
         #endregion
 
-        public GridContainer(World world, uint local, ushort originalContainerGraphic, bool? useGridStyle = null) : base(world, GetWidth(), GetHeight(), GetWidth(2), GetHeight(1), local, 0)
+        public GridContainer(World world, uint local, ushort originalContainerGraphic, bool? useGridStyle = null) : base(world, DefaultSize.X, DefaultSize.Y, SmallestSize.X, SmallestSize.Y, local, 0, handle: GEM_HANDLE, handlePressed: GEM_HANDLE_PRESSED)
         {
             if (Container == null || world == null || world.Player == null)
             {
@@ -247,9 +240,10 @@ public partial class GridContainer : ResizableGump
             Point savedSize = IsPlayerBackpack ? ProfileManager.CurrentProfile.BackpackGridSize : _gridContainerEntry.GetSize();
             if (savedSize == Point.Zero)
             {
-                savedSize.X = GetWidth();
-                savedSize.Y = GetHeight();
+                savedSize = DefaultSize;
             }
+
+            _cells = CurrentFrame.Within(savedSize);
 
             IsLocked = IsPlayerBackpack && ProfileManager.CurrentProfile.BackPackLocked;
 
@@ -297,6 +291,7 @@ public partial class GridContainer : ResizableGump
                 return;
             }
 
+            ApplyHandleCorner();
             BuildBorder();
             ResizeWindow(savedSize);
 
@@ -421,6 +416,9 @@ public partial class GridContainer : ResizableGump
             Add(_openRegularGump);
             Add(_scrollArea);
             Add(_setLootBag);
+
+            // Over the rest, which reach into its corner when the border is thin.
+            Add(ResizeButton);
         }
         #endregion
 
@@ -497,7 +495,7 @@ public partial class GridContainer : ResizableGump
                 SetControlsVisibility(true);
 
                 // Restore original height (fallback to a reasonable default if not set)
-                int restoredHeight = _heightBeforeMinimize > 0 ? _heightBeforeMinimize : GetHeight();
+                int restoredHeight = _heightBeforeMinimize > 0 ? _heightBeforeMinimize : DefaultSize.Y;
 
                 ResizeWindow(new Point(Width, restoredHeight));
                 Height = restoredHeight;
@@ -506,6 +504,7 @@ public partial class GridContainer : ResizableGump
                 if (_backgroundTexture != null) _backgroundTexture.Height = Height - (_borderWidth * 2);
 
                 OnResize();
+                FitToCells();
             }
 
             WantUpdateSize = true;
@@ -564,11 +563,22 @@ public partial class GridContainer : ResizableGump
                 ));
             }
 
+            control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_showname", "Show Name"), () =>
+            {
+                _gridContainerEntry.ShowName = !_gridContainerEntry.ShowName;
+                _gridContainerEntry.UpdateSaveDataEntry(this);
+                UpdateContainerNameLabel();
+            }, true, _gridContainerEntry.ShowName));
+
             control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_renamecontainer", "Rename"), ShowRenamePrompt));
 
             var coloring = new ContextMenuItemEntry(TazLang.Get("gridcontainer_coloring", "Highlights and Bands"));
             AddColoringEntries(coloring);
             control.Add(coloring);
+
+            var handle = new ContextMenuItemEntry(TazLang.Get("gridcontainer_resizehandle", "Resize Handle"));
+            AddHandleCornerEntries(handle);
+            control.Add(handle);
 
             control.Add(new ContextMenuItemEntry(TazLang.Get("gridcontainer_openoriginal", "Open Original View"), () =>
             {
@@ -578,6 +588,24 @@ public partial class GridContainer : ResizableGump
 
             return control;
         }
+
+        /// <summary>Adds the corners that the resize handle can sit in. Every container uses the same one.</summary>
+        private void AddHandleCornerEntries(ContextMenuItemEntry parent)
+        {
+            void AddCorner(ResizeCorner corner, string name) => parent.Add(new ContextMenuItemEntry(name, () =>
+            {
+                ProfileManager.CurrentProfile.GridContainerResizeCorner = (int)corner;
+                UpdateAllGridContainers();
+            }, true, HandleCorner == corner));
+
+            AddCorner(ResizeCorner.TopLeft, TazLang.Get("gridcontainer_corner_topleft", "Top Left"));
+            AddCorner(ResizeCorner.TopRight, TazLang.Get("gridcontainer_corner_topright", "Top Right"));
+            AddCorner(ResizeCorner.BottomLeft, TazLang.Get("gridcontainer_corner_bottomleft", "Bottom Left"));
+            AddCorner(ResizeCorner.BottomRight, TazLang.Get("gridcontainer_corner_bottomright", "Bottom Right"));
+        }
+
+        private void ApplyHandleCorner() =>
+            SetHandleCorner((ResizeCorner)Math.Clamp(ProfileManager.CurrentProfile.GridContainerResizeCorner, 0, 3));
 
         private void AddColoringEntries(ContextMenuItemEntry parent)
         {
@@ -793,33 +821,50 @@ public partial class GridContainer : ResizableGump
             return DEFAULT_BORDER_WIDTH;
         }
 
-        private static int GetWidth(int columns = -1)
-        {
-            // Use default columns if none are specified
-            if (columns < 0)
-                columns = ProfileManager.CurrentProfile.Grid_DefaultColumns;
+        /// <summary>The frame that the profile's scale and border give a container, before an instance exists.</summary>
+        private static GridFrame CurrentFrame => new(GridItemSize, GetCurrentBorderWidth());
 
-            // Calculate the total width of the grid container.
-            // The layout (see GridSlotManager.SetGridPositions) starts each row at x = X_SPACING
-            // and advances by GridItemSize + X_SPACING per column, so N columns need a leading
-            // gap plus one trailing gap per column: X_SPACING * (columns + 1). Budgeting only
-            // X_SPACING * columns leaves the last column landing exactly on the wrap boundary,
-            // pushing it to the next row (e.g. asking for 5 columns only fits 4).
-            return (GetCurrentBorderWidth() * 2)          // Borders on the left and right
-                    + GridScrollArea.SCROLLBAR_WIDTH      // Width of the scroll bar
-                    + (GridItemSize * columns)            // Total width of grid items
-                    + (X_SPACING * (columns + 1));        // Leading gap + spacing after each column
+        private static Point SmallestSize => CurrentFrame.SizeOf(GridCells.Smallest, false);
+
+        private static Point DefaultSize => CurrentFrame.SizeOf
+        (
+            new GridCells(ProfileManager.CurrentProfile.Grid_DefaultColumns, ProfileManager.CurrentProfile.Grid_DefaultRows),
+            false
+        );
+
+        /// <summary>Snaps the window to whole cells while it's dragged. A list fills any width, so it's left alone.</summary>
+        protected override Point ConstrainSize(Point size)
+        {
+            if (IsListView)
+                return size;
+
+            GridCells cells = CurrentFrame.Nearest(size, SlotManager.NeedsScrollBar);
+
+            return CurrentFrame.SizeOf(cells, SlotManager.NeedsScrollBar(cells));
         }
-        private static int GetHeight(int rows = -1)
-        {
-            // Use default rows if none are specified
-            if (rows < 0)
-                rows = ProfileManager.CurrentProfile.Grid_DefaultRows;
 
-            // Calculate the total height of the grid container
-            return TOP_BAR_HEIGHT               // Height of the top bar
-                   + (GetCurrentBorderWidth() * 2)  // Borders on the top and bottom
-                   + ((GridItemSize + Y_SPACING) * rows); // Total height of grid items with spacing
+        /// <summary>
+        /// Sizes the window to its cells, and to the scroll bar while there is one, so nothing is left over when its
+        /// contents, the scale, or the border change.
+        /// </summary>
+        private void FitToCells()
+        {
+            MinSize = SmallestSize;
+
+            if (_isMinimized || IsResizing || IsListView)
+                return;
+
+            Point size = CurrentFrame.SizeOf(_cells, SlotManager.NeedsScrollBar(_cells));
+
+            if (size.X == Width && size.Y == Height)
+                return;
+
+            ResizeWindow(size);
+            Width = size.X;
+            Height = size.Y;
+            OnResize();
+            LayoutControls();
+            SlotManager.SetGridPositions();
         }
 
         public override void Save(XmlTextWriter writer)
@@ -834,7 +879,7 @@ public partial class GridContainer : ResizableGump
             if (IsPlayerBackpack && ProfileManager.CurrentProfile != null)
             {
                 ProfileManager.CurrentProfile.BackpackGridPosition = Home;
-                ProfileManager.CurrentProfile.BackpackGridSize = new Point(Width, Height);
+                ProfileManager.CurrentProfile.BackpackGridSize = new Point(Width, _isMinimized ? _heightBeforeMinimize : Height);
             }
             else if (_isCorpse && ProfileManager.CurrentProfile != null)
             {
@@ -936,6 +981,8 @@ public partial class GridContainer : ResizableGump
                 overrideSort = true;
 
             SlotManager.RebuildContainer(GridSlotManager.GetItemsInContainer(World, Container, _sortMode, overrideSort), overrideSort);
+
+            FitToCells();
 
             // Update name AFTER slot manager rebuild, or we get stale data
             UpdateContainerNameLabel();
@@ -1106,13 +1153,16 @@ public partial class GridContainer : ResizableGump
                 BorderControl.Height = Height;
 
                 // Manually reposition the resize button since we're bypassing ResizeWindow's min height
-                RepositionResizeButton();
+                PlaceHandle();
 
                 WantUpdateSize = true;
             }
 
             if (!_isMinimized && (_lastWidth != Width || _lastHeight != Height || _lastGridItemSize != GridItemSize))
             {
+                if (IsResizing)
+                    _cells = CurrentFrame.Within(new Point(Width, Height));
+
                 _lastGridItemSize = GridItemSize;
                 LayoutControls();
                 _lastHeight = Height;
@@ -1148,12 +1198,16 @@ public partial class GridContainer : ResizableGump
 
         private void UpdateContainerNameLabel()
         {
+            _containerNameLabel.IsVisible = _isMinimized || _gridContainerEntry.ShowName;
+            _containerNameLabel.X = _borderWidth + (_isMinimized ? 0 : GetHandleRoom(ResizeCorner.TopLeft));
+            _containerNameLabel.Y = _borderWidth;
+
             string rawName = ResolveRawName();
 
             string countSuffix = SlotManager != null ? $" ({SlotManager.ContainerContents.Count})" : "";
 
-            // The name only shows while the container is minimized, when it has the whole bar.
-            int availableWidth = Width - _borderWidth * 2;
+            // The name has the whole bar while the container is minimized, and stops at the options button otherwise.
+            int availableWidth = (_isMinimized ? Width - _borderWidth : _openRegularGump.X) - _containerNameLabel.X;
 
             // Start with the standard 21-char truncation
             string displayName = rawName.Truncate(21);
@@ -1204,6 +1258,7 @@ public partial class GridContainer : ResizableGump
                 ? ANCHOR_TYPE.NONE
                 : ANCHOR_TYPE.DISABLED;
 
+            ApplyHandleCorner();
             BuildBorder();
             RequestUpdateContents();
         }
@@ -1280,7 +1335,7 @@ public partial class GridContainer : ResizableGump
             UpdateBackgroundStyle(_background.Hue, _background.Alpha);
 
             // Options button, on the right of the top bar
-            _openRegularGump.X = Width - _openRegularGump.Width - _borderWidth;
+            _openRegularGump.X = Width - _openRegularGump.Width - _borderWidth - GetHandleRoom(ResizeCorner.TopRight);
             _openRegularGump.Y = _borderWidth;
 
             // Scroll area (below the top bar)
@@ -1290,8 +1345,13 @@ public partial class GridContainer : ResizableGump
             _scrollArea.Height = adjustedHeight - TOP_BAR_HEIGHT;
 
             // Set-loot-bag button (corpses only, pinned to the bottom)
+            _setLootBag.X = HandleCorner == ResizeCorner.BottomLeft ? ResizeButton.Width : 0;
             _setLootBag.Y = Height - 20;
         }
+
+        /// <summary>How far in from the border something has to start to be clear of the resize handle, if it's in this corner.</summary>
+        private int GetHandleRoom(ResizeCorner corner) =>
+            HandleCorner == corner ? Math.Max(0, ResizeButton.Width - HANDLE_OVERHANG - _borderWidth) : 0;
 
         public override bool Draw(UltimaBatcher2D batcher, int x, int y)
         {

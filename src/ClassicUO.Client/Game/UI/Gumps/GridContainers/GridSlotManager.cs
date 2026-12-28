@@ -406,32 +406,43 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
             return _bandsActive ? PlaceBands(usableWidth) : PlaceGrid(usableWidth);
         }
 
-        private static int ColumnsIn(int usableWidth) => Math.Max(1, (usableWidth - X_SPACING) / (GridItemSize + X_SPACING));
+        /// <summary>Whether the items take more rows than a window of these cells shows.</summary>
+        internal bool NeedsScrollBar(GridCells cells) =>
+            (_bandsActive ? GetBandsHeight(cells.Columns) : GetRowsWithItems(cells.Columns) * (GridItemSize + Y_SPACING))
+            > cells.Rows * (GridItemSize + Y_SPACING);
 
-        /// <summary>
-        /// Lays out a plain grid, centered. Empty slots fill the window and the rows that hold items, and no more, so they
-        /// never call for a scroll bar.
-        /// </summary>
-        private int PlaceGrid(int usableWidth)
+        /// <summary>The rows of a plain grid down to its last item.</summary>
+        private int GetRowsWithItems(int columns)
         {
-            int columns = ColumnsIn(usableWidth);
-            int left = Math.Max(X_SPACING, (usableWidth - (columns * (GridItemSize + X_SPACING) - X_SPACING)) / 2);
-            int rowHeight = GridItemSize + Y_SPACING;
-            int rowsWithItems = 0;
+            int rows = 0;
 
             foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
             {
                 if (slot.Value.SlotItem != null)
-                    rowsWithItems = Math.Max(rowsWithItems, slot.Key / columns + 1);
+                    rows = Math.Max(rows, slot.Key / columns + 1);
             }
 
+            return rows;
+        }
+
+        private static int ColumnsIn(int usableWidth) => Math.Max(1, (usableWidth - X_SPACING) / (GridItemSize + X_SPACING));
+
+        /// <summary>
+        /// Lays out a plain grid. Empty slots fill the window and the rows that hold items, and no more, so they never call
+        /// for a scroll bar.
+        /// </summary>
+        private int PlaceGrid(int usableWidth)
+        {
+            int columns = ColumnsIn(usableWidth);
+            int rowHeight = GridItemSize + Y_SPACING;
+            int rowsWithItems = GetRowsWithItems(columns);
             int rows = Math.Max(rowsWithItems, _area.Height / rowHeight);
 
             foreach (KeyValuePair<int, GridItem> slot in _gridSlots)
             {
                 int row = slot.Key / columns;
                 slot.Value.IsVisible = row < rows;
-                slot.Value.X = left + slot.Key % columns * (GridItemSize + X_SPACING);
+                slot.Value.X = X_SPACING + slot.Key % columns * (GridItemSize + X_SPACING);
                 slot.Value.Y = row * rowHeight;
                 slot.Value.Resize();
             }
@@ -475,6 +486,23 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
                 rowSlots[i].SetListRowHeight(rowHeight);
 
             return rowY + rowHeight;
+        }
+
+        /// <summary>The height that <see cref="PlaceBands"/> takes with this many columns.</summary>
+        private int GetBandsHeight(int columns)
+        {
+            int bandPadding = Math.Max(0, GridContainerBandsConfig.Current.BandPadding);
+            int height = 0;
+
+            foreach (IGrouping<int, GridItem> band in _gridSlots.Values.Where(slot => slot.SlotItem != null).GroupBy(slot => slot.BandGroup))
+            {
+                if (height > 0)
+                    height += bandPadding;
+
+                height += (band.Count() + columns - 1) / columns * (GridItemSize + Y_SPACING);
+            }
+
+            return Math.Max(0, height - Y_SPACING);
         }
 
         /// <summary>
@@ -582,8 +610,7 @@ namespace ClassicUO.Game.UI.Gumps.GridContainers;
         private void SetupGridItemControls()
         {
             UpdateItems();
-            if (_containerContents.Count > 125)
-                _amount = _containerContents.Count;
+            _amount = Math.Max(_amount, Math.Max(_containerContents.Count, _gridContainer.CellCount));
 
             for (int i = 0; i < _amount; i++)
             {

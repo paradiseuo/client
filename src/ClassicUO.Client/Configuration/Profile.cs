@@ -559,6 +559,8 @@ namespace ClassicUO.Configuration
         public int Grid_DefaultColumns { get; set => SetProperty(ref field, value); } = 5;
         public int Grid_DefaultRows { get; set => SetProperty(ref field, value); } = 5;
         public bool Grid_UseContainerHue { get; set => SetProperty(ref field, value); } = false;
+        /// <summary>The corner of every grid container that holds its resize handle, a <see cref="ClassicUO.Game.UI.Gumps.ResizeCorner"/>.</summary>
+        public int GridContainerResizeCorner { get; set => SetProperty(ref field, value); } = 0;
         public bool Grid_HideBorder { get; set => SetProperty(ref field, value); } = false;
         #endregion
 
