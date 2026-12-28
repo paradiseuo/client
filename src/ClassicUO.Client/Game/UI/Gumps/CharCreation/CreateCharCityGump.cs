@@ -30,6 +30,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         private readonly HtmlControl _htmlControl;
         private readonly LoginScene _scene;
         private CityInfo _selectedCity;
+        private readonly bool _usesOwnMap;
 
         private readonly Point[] _townButtonsText =
         {
@@ -85,7 +86,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
             if (Client.Game.UO.Version >= ClientVersion.CV_70130)
             {
-                AddMapPicture(map);
+                _usesOwnMap = AddMapPicture(map);
                 Add(new GumpPic(57, 49, 0x15DF, 0));
             }
             else
@@ -159,7 +160,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                     y = _townButtonsText[i].Y;
                 }
 
-                var control = new CityControl(c, x, y, i);
+                var control = new CityControl(c, x, y, i, _usesOwnMap);
                 Add(control);
                 _cityControls.Add(control);
             }
@@ -172,16 +173,19 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         /// with the wrong land.
         /// </summary>
         /// <param name="map">The map the starting towns are on.</param>
-        private void AddMapPicture(uint map)
+        /// <returns>Whether it's the shard's own picture.</returns>
+        private bool AddMapPicture(uint map)
         {
             if (map == FELUCCA_MAP && ExternalImageLoader.Instance.TryGetEmbeddedTexture(TOWN_MAP_PICTURE, out Texture2D picture))
             {
                 Add(new EmbeddedGumpPic(MAP_X, MAP_Y, picture) { AcceptMouseInput = false, CanMove = false });
 
-                return;
+                return true;
             }
 
             Add(new GumpPic(MAP_X, MAP_Y, (ushort) (0x15D9 + map), 0));
+
+            return false;
         }
 
         /// <summary>Selects Britain, or another town if the server doesn't offer it.</summary>
@@ -267,69 +271,55 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         {
             private const byte LABEL_FONT = 3;
 
-            private readonly Button _button;
+            private readonly Control _gem;
             private bool _isSelected;
-            private readonly HoveredLabel _label;
+            private readonly Control _name;
 
-            public CityControl(CityInfo c, int x, int y, int index)
+            public CityControl(CityInfo c, int x, int y, int index, bool usesOwnMap)
             {
                 CanMove = false;
                 City = c;
 
-                Add
-                (
-                    _button = new Button(2 + index, 0x04B9, 0x04BA, 0x04BA)
-                    {
-                        ButtonAction = ButtonAction.Activate,
-                        X = x,
-                        Y = y
-                    }
-                );
-
-                y -= 20;
-
-                _label = new HoveredLabel
-                (
-                    TownName,
-                    false,
-                    0x0058,
-                    0x0099,
-                    0x0481,
-                    font: LABEL_FONT
-                )
+                if (usesOwnMap
+                    && TownMapSpots.TryGetGem(out Texture2D gem, out Texture2D litGem)
+                    && TownMapSpots.TryGet(TownName, out TownMapSpot spot, out Texture2D ink, out Texture2D litName))
                 {
-                    Y = y,
-                    Tag = index
-                };
-
-                _label.X = GetCenteredLabelX(x + _button.Width / 2);
-
-                _label.MouseUp += (sender, e) =>
+                    _gem = new TownMapPicture(gem, litGem) { X = spot.Gem.X - gem.Width / 2, Y = spot.Gem.Y - gem.Height / 2 };
+                    _name = new TownMapPicture(ink, litName) { X = spot.Name.X, Y = spot.Name.Y };
+                    _gem.MouseUp += (sender, e) => OnButtonClick(index + 2);
+                }
+                else
                 {
-                    _label.IsSelected = true;
-                    int idx = (int) _label.Tag;
-                    OnButtonClick(idx + 2);
-                };
+                    _gem = new Button(2 + index, 0x04B9, 0x04BA, 0x04BA) { ButtonAction = ButtonAction.Activate, X = x, Y = y };
+                    _name = CreateLabel(x + _gem.Width / 2, y - 20);
+                }
 
-                Add(_label);
+                _name.MouseUp += (sender, e) => OnButtonClick(index + 2);
+
+                Add(_gem);
+                Add(_name);
             }
-
 
             public CityInfo City { get; }
 
             /// <summary>The town's name, without the zeros that the packet pads it with.</summary>
             public string TownName => City.City.Trim('\0', ' ');
 
-            /// <summary>Centers the name over the gem, and keeps it on the map.</summary>
+            /// <summary>Writes the name in UO's font, centered over the gem, for a town or map without a picture of it.</summary>
             /// <param name="center">The middle of the gem.</param>
-            /// <returns>The label's X.</returns>
-            private int GetCenteredLabelX(int center)
+            /// <param name="y">The label's Y.</param>
+            /// <returns>The label.</returns>
+            private HoveredLabel CreateLabel(int center, int y)
             {
+                var label = new HoveredLabel(TownName, false, 0x0058, 0x0099, 0x0481, font: LABEL_FONT) { Y = y };
+
                 // HoveredLabel starts its text with a space, which counts in its width.
                 int space = Client.Game.UO.FileManager.Fonts.GetWidthASCII(LABEL_FONT, " ");
-                int x = center - (_label.Width + space) / 2;
+                int x = center - (label.Width + space) / 2;
 
-                return Math.Max(MAP_X - space, Math.Min(x, MAP_X + MAP_WIDTH - _label.Width));
+                label.X = Math.Max(MAP_X - space, Math.Min(x, MAP_X + MAP_WIDTH - label.Width));
+
+                return label;
             }
 
             public bool IsSelected
@@ -337,12 +327,9 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 get => _isSelected;
                 set
                 {
-                    if (_isSelected != value)
-                    {
-                        _isSelected = value;
-                        _label.IsSelected = value;
-                        _button.IsClicked = value;
-                    }
+                    _isSelected = value;
+                    ShowLit(_gem, value);
+                    ShowLit(_name, value);
                 }
             }
 
@@ -351,24 +338,45 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             {
                 base.Update();
 
-                if (!_isSelected)
+                bool isLit = _isSelected || _gem.MouseIsOver || _name.MouseIsOver;
+
+                ShowLit(_gem, isLit);
+                ShowLit(_name, isLit);
+            }
+
+            private void ShowLit(Control part, bool isLit)
+            {
+                switch (part)
                 {
-                    _button.IsClicked = _button.MouseIsOver || _label.MouseIsOver;
-                    _label.ForceHover = _button.MouseIsOver;
+                    case TownMapPicture picture:
+                        picture.IsLit = isLit;
+
+                        break;
+
+                    case Button button:
+                        button.IsClicked = isLit;
+
+                        break;
+
+                    case HoveredLabel label:
+                        label.IsSelected = _isSelected;
+                        label.ForceHover = isLit;
+
+                        break;
                 }
             }
 
             public override bool Contains(int x, int y)
             {
                 IGui c = null;
-                _label.HitTest(x, y, ref c);
+                _name.HitTest(x, y, ref c);
 
                 if (c != null)
                 {
                     return true;
                 }
 
-                _button.HitTest(x, y, ref c);
+                _gem.HitTest(x, y, ref c);
 
                 return c != null;
             }
