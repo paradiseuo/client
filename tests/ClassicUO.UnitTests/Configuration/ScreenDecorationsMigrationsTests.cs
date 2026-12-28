@@ -12,6 +12,7 @@ namespace ClassicUO.UnitTests.Configuration;
 
 /// <summary>Exercises <see cref="MultiValueTriggerSelectorsMigration" />, which carries a pre-
 /// multi-select rule forward onto the list-valued fields.</summary>
+[Collection(ClassicUO.UnitTests.Fixtures.CorruptFileReportCollection.Name)]
 public class ScreenDecorationsMigrationsTests
 {
     [Fact]
