@@ -52,6 +52,11 @@ namespace ClassicUO.Game.UI.Gumps
         private const uint HOTKEY_FLASH_DURATION = 500;
         private const ushort SCRIPT_RUNNING_HUE = 0x0044;
         private const int SPELLS_PER_CIRCLE = 8;
+        private const double HOTKEY_TEXT_SCALE = 1.2;
+        private const double AMOUNT_TEXT_SCALE = 0.9;
+
+        /// <summary>The smallest that text shrinks to fit its cell. Any smaller can't be read.</summary>
+        private const double MIN_TEXT_SCALE = 0.7;
         private uint _endHighlight;
         private uint _hotkeyFlashEnd;
         private bool _highlight;
@@ -212,7 +217,7 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 // Icon-less actions (and graphic-less macros) fall back to a short text label.
                 _image.ChangeGraphic(0, 0, true);
-                _image.SetAmount(StringHelper.AbbreviateToInitials(_slot.SlotLabel));
+                _image.SetCaption(StringHelper.AbbreviateToInitials(_slot.SlotLabel));
             }
 
             if (_slot.TryGetTooltip(_gump.World, out string tip) && !string.IsNullOrEmpty(tip))
@@ -224,7 +229,7 @@ namespace ClassicUO.Game.UI.Gumps
         public void RemoveItem()
         {
             _image?.ChangeGraphic(0, 0);
-            _image?.SetAmount(string.Empty); // clear any lingering script/skill text label
+            _image?.SetAmount(string.Empty);
             _amount = 0;
             Graphic = 0;
             Hue = 0;
@@ -289,6 +294,7 @@ namespace ClassicUO.Game.UI.Gumps
             if (ProfileManager.CurrentProfile.CounterBarShowHotkeys && hasBinding)
             {
                 _hotkeyLabel.Text = binding.Describe();
+                FitText(_hotkeyLabel, HOTKEY_TEXT_SCALE, Width);
                 _hotkeyLabel.X = Math.Max(0, (Width - _hotkeyLabel.Width) / 2);
                 _hotkeyLabel.Y = 1;
                 _hotkeyLabel.IsVisible = true;
@@ -297,6 +303,17 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 _hotkeyLabel.IsVisible = false;
             }
+        }
+
+        /// <summary>Scales a label to its usual size, or smaller when its text is wider than the space it has.</summary>
+        /// <param name="label">The label, with its text already set.</param>
+        /// <param name="usualScale">The scale to use when the text fits.</param>
+        /// <param name="space">The width the text has to fit in.</param>
+        private static void FitText(Label label, double usualScale, int space)
+        {
+            label.ApplyScale(1, scalePosition: false);
+            double scale = label.Width > 0 ? Math.Min(usualScale, (double)space / label.Width) : usualScale;
+            label.ApplyScale(Math.Max(MIN_TEXT_SCALE, scale), scalePosition: false);
         }
 
         /// <summary>Triggers the cell from its hotkey: shows a brief warn-colored flash, then performs the action.</summary>
@@ -572,7 +589,14 @@ namespace ClassicUO.Game.UI.Gumps
 
         private class ImageWithText : Control
         {
-            private readonly Label _label;
+            private const ushort AMOUNT_HUE = 0x0481;
+            private const int AMOUNT_X = 1;
+
+            /// <summary>Names an action that has no icon.</summary>
+            private readonly Label _caption;
+
+            /// <summary>How many of the item the player has, drawn where a grid container draws a stack's size.</summary>
+            private readonly Label _amount;
             private ushort _graphic;
             private ushort _hue;
             private bool _partial;
@@ -584,26 +608,20 @@ namespace ClassicUO.Game.UI.Gumps
                 WantUpdateSize = true;
                 AcceptMouseInput = false;
 
-                _label = new Label("", true, 0x35, 0, 1, FontStyle.BlackBorder)
-                {
-                    X = 2,
-                    Y = Height - 15,
-                    AcceptMouseInput = false
-                };
-
-                Add(_label);
+                Add(_caption = new Label(string.Empty, true, 0x35, 0, 1, FontStyle.BlackBorder));
+                Add(_amount = new Label(string.Empty, true, AMOUNT_HUE) { X = AMOUNT_X });
             }
 
             public void ChangeGraphic(ushort graphic, ushort hue, bool isGumpGraphic = false)
             {
                 _isGumpGraphic = isGumpGraphic;
+                _caption.Text = string.Empty;
 
                 if (graphic != 0)
                 {
                     _graphic = graphic;
                     _hue = hue;
                     _partial = isGumpGraphic ? false : Client.Game.UO.FileManager.TileData.StaticData[graphic].IsPartialHue;
-                    _label.Y = Parent.Height - 15;
                 }
                 else
                 {
@@ -611,7 +629,7 @@ namespace ClassicUO.Game.UI.Gumps
                 }
 
                 if (_isGumpGraphic)
-                    _label.Text = string.Empty;
+                    _amount.Text = string.Empty;
             }
 
             public override void Update()
@@ -620,14 +638,16 @@ namespace ClassicUO.Game.UI.Gumps
 
                 if (Parent != null)
                 {
+                    bool resized = Width != Parent.Width;
                     Width = Parent.Width;
                     Height = Parent.Height;
 
-                    if (_label != null)
-                    {
-                        _label.X = Math.Max(0, (Width - _label.Width) / 2);
-                        _label.Y = Height - 15;
-                    }
+                    if (resized)
+                        FitAmount();
+
+                    _caption.X = Math.Max(0, (Width - _caption.Width) / 2);
+                    _caption.Y = Height - 15;
+                    _amount.Y = Height - _amount.Height;
                 }
             }
 
@@ -647,7 +667,7 @@ namespace ClassicUO.Game.UI.Gumps
                     Vector3 hueVector = ShaderHueTranslator.GetHueVector(_hue, _partial, 1f, _isGumpGraphic);
 
                     // Scale the icon to fill the cell while preserving its aspect ratio, then center it.
-                    // Scaling can be disabled per graphic kind (spell/ability icons vs item counters).
+                    // With scaling disabled for its kind (spell/ability icons vs item counters), it only ever shrinks.
                     var originalSize = new Point(Width, Height);
                     var point = new Point();
 
@@ -657,18 +677,13 @@ namespace ClassicUO.Game.UI.Gumps
 
                     if (rect.Width > 0 && rect.Height > 0)
                     {
-                        if (disableScaling)
-                        {
-                            originalSize.X = rect.Width;
-                            originalSize.Y = rect.Height;
-                        }
-                        else
-                        {
-                            float scale = Math.Min((float)Width / rect.Width, (float)Height / rect.Height);
+                        float scale = Math.Min((float)Width / rect.Width, (float)Height / rect.Height);
 
-                            originalSize.X = Math.Max(1, (int)(rect.Width * scale));
-                            originalSize.Y = Math.Max(1, (int)(rect.Height * scale));
-                        }
+                        if (disableScaling)
+                            scale = Math.Min(scale, 1f);
+
+                        originalSize.X = Math.Max(1, (int)(rect.Width * scale));
+                        originalSize.Y = Math.Max(1, (int)(rect.Height * scale));
 
                         point.X = (Width - originalSize.X) >> 1;
                         point.Y = (Height - originalSize.Y) >> 1;
@@ -693,9 +708,20 @@ namespace ClassicUO.Game.UI.Gumps
                 return base.Draw(batcher, x, y);
             }
 
-            public void SetAmount(string amount) => _label.Text = amount;
+            public void SetCaption(string caption) => _caption.Text = caption;
 
-            public string GetText() => _label?.Text ?? "";
+            public void SetAmount(string amount)
+            {
+                if (_amount.Text == amount)
+                    return;
+
+                _amount.Text = amount;
+                FitAmount();
+            }
+
+            public string GetText() => _amount.Text ?? string.Empty;
+
+            private void FitAmount() => FitText(_amount, AMOUNT_TEXT_SCALE, Width - AMOUNT_X);
         }
     }
 }
