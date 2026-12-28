@@ -3,6 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***Fix:*** Leaving war mode, or opening the status bar, somewhere without music no longer plays the last place's track
+* ***Fix:*** The death tune plays even when Combat music is off, and the place's track comes back when it ends
 * ***Change:*** While the Loot Helper is open, no corpse opens its own window, whether auto loot, auto open, or a double-click opened it. Before, only the ones the Loot Helper asked for stayed closed. A human corpse opened by hand is listed in it even when Open human corpses is off, and its Hide containers option is gone
 * ***Fix:*** The world map's guard zone lines are fainter, and don't shimmer as the map moves. They're drawn from whole pixel to whole pixel
 * ***New:*** The server can show effects on anyone, not only the player. A gem appears in the corner of the health bar of anyone who has some, and clicking it opens a shelf of their icons above the bar, with the time left on each
