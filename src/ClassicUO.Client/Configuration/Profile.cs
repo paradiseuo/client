@@ -870,7 +870,6 @@ namespace ClassicUO.Configuration
         public bool UseWASDInsteadArrowKeys { get; set => SetProperty(ref field, value); }
         public int NearbyLootGumpHeight { get; set => SetProperty(ref field, value); } = 550;
         public bool ForceTooltipsOnOldClients { get; set => SetProperty(ref field, value); } = false;
-        public bool NearbyLootOpensHumanCorpses { get; set => SetProperty(ref field, value); }
         [Obsolete("Remove after 10/12/26")]
         public ushort TurnDelay { get; set => SetProperty(ref field, value); } = 80;
         public bool SellAgentEnabled { get; set => SetProperty(ref field, value); }

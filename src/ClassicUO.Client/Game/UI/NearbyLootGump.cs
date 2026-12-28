@@ -20,8 +20,8 @@ namespace ClassicUO.Game.UI
     {
         public const int WIDTH = 250;
         private const int BUTTON_HEIGHT = 20;
-        private const int OPTIONS_WIDTH = 20;
-        private const int LOOT_BUTTON_WIDTH = (WIDTH - OPTIONS_WIDTH) / 2;
+        private const int LOOT_BUTTON_WIDTH = WIDTH / 2;
+        private const ushort LISTED_CORPSE_HUE = 53;
 
         public static int SelectedIndex
         {
@@ -44,16 +44,16 @@ namespace ClassicUO.Game.UI
         private bool _dragging = false;
         private int _dragStartH = 0;
 
-        private static readonly HashSet<uint> _openedCorpses = new HashSet<uint>();
+        private readonly NearbyCorpses _corpses;
         private static int _selectedIndex;
         private static Point _lastLocation;
         private World world;
-        private long _nextClean = 0;
 
         public NearbyLootGump(World world) : base(world, 0, 0)
         {
             UIManager.GetGump<NearbyLootGump>()?.Dispose();
             this.world = world;
+            _corpses = new NearbyCorpses(world);
             CanMove = true;
             AcceptMouseInput = true;
             AcceptKeyboardInput = true;
@@ -96,15 +96,6 @@ namespace ClassicUO.Game.UI
             };
             Add(bagButton);
 
-            var optionsButton = new NiceButton(WIDTH - OPTIONS_WIDTH, 0, OPTIONS_WIDTH, BUTTON_HEIGHT, ButtonAction.Default, "+");
-            optionsButton.SetTooltip("Options");
-            optionsButton.MouseUp += (s, e) =>
-            {
-                if (e.Button == MouseButtonType.Left)
-                    GenOptionsContext().Show();
-            };
-            Add(optionsButton);
-
             Add(_scrollArea = new ModernScrollArea(0, _lootButton.Y + _lootButton.Height, Width, Height - _lootButton.Y - _lootButton.Height)
             {
                 ScrollbarBehaviour = ScrollbarBehaviour.ShowAlways
@@ -117,8 +108,6 @@ namespace ClassicUO.Game.UI
             _resizeDrag.MouseDown += ResizeDrag_MouseDown;
             _resizeDrag.MouseUp += ResizeDrag_MouseUp;
 
-            EventSink.OnCorpseCreated += EventSink_OnCorpseCreated;
-            EventSink.OnPositionChanged += EventSink_OnPositionChanged;
             EventSink.OPLOnReceive += EventSink_OPLOnReceive;
             RequestUpdateContents();
         }
@@ -129,11 +118,9 @@ namespace ClassicUO.Game.UI
         {
             Item i = World.Items.Get(e.Serial);
 
-            if (i != null && _openedCorpses.Contains(i.RootContainer))
+            if (i != null && _corpses.Contains(i.RootContainer))
                 RequestUpdateContents();
         }
-
-        private void EventSink_OnPositionChanged(object sender, PositionChangedArgs e) => RequestUpdateContents();
 
         private void ResizeDrag_MouseUp(object sender, MouseEventArgs e) => _dragging = false;
 
@@ -143,42 +130,16 @@ namespace ClassicUO.Game.UI
             _dragging = true;
         }
 
-        private void EventSink_OnCorpseCreated(object sender, System.EventArgs e)
-        {
-            var item = (Item)sender;
-            if (!item.IsDestroyed && item.IsCorpse && item.Distance <= ProfileManager.CurrentProfile.AutoOpenCorpseRange)
-            {
-                TryRequestOpenCorpse(item);
-            }
-        }
-
-        private ContextMenuControl GenOptionsContext()
-        {
-            var c = new ContextMenuControl(this);
-            c.Add(new ContextMenuItemEntry("Open human corpses?", () =>
-            {
-                ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses = !ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses;
-                RequestUpdateContents();
-            }, true, ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses));
-
-            return c;
-        }
         private void UpdateNearbyLoot()
         {
             _itemCount = 0;
 
             _dataBox.Clear();
-            _openedCorpses.Clear();
 
             var finalItemList = new List<Item>();
 
-            foreach (Item item in World.Items.Values)
-            {
-                if (!item.IsDestroyed && item.IsCorpse && item.Distance <= ProfileManager.CurrentProfile.AutoOpenCorpseRange)
-                {
-                    ProcessCorpse(item, ref finalItemList);
-                }
-            }
+            foreach (Item corpse in _corpses.InReach)
+                AddLoot(corpse, finalItemList);
 
             finalItemList = finalItemList
                 .OrderBy(item => !item.IsCoin) // Items that are coins come first
@@ -195,51 +156,26 @@ namespace ClassicUO.Game.UI
             if (SelectedIndex >= _itemCount)
                 SelectedIndex = _itemCount - 1;
         }
-        private void ProcessCorpse(Item corpse, ref List<Item> itemList)
+        /// <summary>Lists what's in a corpse, and colors the corpse to show that it's covered.</summary>
+        private void AddLoot(Item corpse, List<Item> itemList)
         {
-            if (corpse == null || !corpse.IsCorpse)
+            if (corpse.IsDestroyed || corpse.Items == null)
                 return;
 
-            // One the player opened by hand is listed anyway, since its own window stays closed.
-            if (corpse.IsHumanCorpse && !corpse.Opened && !ProfileManager.CurrentProfile.NearbyLootOpensHumanCorpses)
-                return;
+            // Auto loot marks the corpses it has been through with a color of its own.
+            if (corpse.Hue != AutoLootManager.LootedCorpseHue)
+                corpse.Hue = LISTED_CORPSE_HUE;
 
-            if (corpse.Items != null)
+            for (LinkedObject i = corpse.Items; i != null; i = i.Next)
             {
-                corpse.Hue = 53;
+                var item = (Item)i;
 
-                _openedCorpses.Add(corpse);
-                for (LinkedObject i = corpse.Items; i != null; i = i.Next)
-                {
-                    var item = (Item)i;
+                if (item.Graphic == 0 || !item.IsLootable)
+                    continue;
 
-                    if (item.IsCorpse)
-                        ProcessCorpse(item, ref itemList);
-
-                    if (item.Graphic == 0 || !item.IsLootable)
-                        continue;
-
-                    itemList.Add(item);
-                    GridHighlightData.ProcessItemOpl(world, item);
-                }
-
+                itemList.Add(item);
+                GridHighlightData.ProcessItemOpl(world, item);
             }
-            else
-            {
-                TryRequestOpenCorpse(corpse);
-            }
-        }
-        private void TryRequestOpenCorpse(Item corpse)
-        {
-            if (_openedCorpses.Contains(corpse))
-                return;
-            if (corpse.Distance > ProfileManager.CurrentProfile.AutoOpenCorpseRange)
-                return;
-            if (ProfileManager.ServerSettings is { DoNotReopenCorpses: true }
-                && CorpseManager.IsCorpseOpened(corpse.Serial))
-                return;
-
-            GameActions.QueueOpenCorpse(corpse.Serial);
         }
         private void LootSelectedIndex()
         {
@@ -259,7 +195,7 @@ namespace ClassicUO.Game.UI
         public override void Dispose()
         {
             base.Dispose();
-            EventSink.OnCorpseCreated -= EventSink_OnCorpseCreated;
+            _corpses.Stop();
             _resizeDrag.MouseUp -= ResizeDrag_MouseUp;
             _resizeDrag.MouseDown -= ResizeDrag_MouseDown;
             EventSink.OPLOnReceive -= EventSink_OPLOnReceive;
@@ -326,11 +262,8 @@ namespace ClassicUO.Game.UI
                 }
             }
 
-            if (Time.Ticks > _nextClean)
-            {
-                _openedCorpses.Clear();
-                _nextClean = Time.Ticks + 120000;
-            }
+            if (_corpses.Update())
+                RequestUpdateContents();
         }
         protected override void UpdateContents()
         {
