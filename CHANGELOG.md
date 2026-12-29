@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/28/26
+* ***Change:*** A shared script that isn't named after a skill is listed in the category that shares its folder's name, so Kindling is with the gathering skills
 * ***Change:*** Resizing a grid container snaps to whole columns and rows, so nothing is left over around the cells. The window is wider by the scroll bar while there is one, and keeps its columns and rows when the scale or border changes
 * ***New:*** A grid container's options can show its name while it's open, with Show Name, off by default, and move the resize handle to another corner of every container, with Handle Position
 * ***Change:*** The grid container's resize handle is the larger gem that the world map has
