@@ -35,7 +35,7 @@ public class LibraryCategoriesTests
             .ToList();
         LibraryEntry[] entries = _trainingScripts.Select(name => Entry("Training", name)).ToArray();
 
-        List<(string Name, List<LibraryEntry> Entries)> categories = LibraryCategories.Sort(entries, groups);
+        List<(string Name, List<LibraryEntry> Entries)> categories = LibraryCategories.Sort(entries, groups).Skills;
 
         categories.Select(category => category.Name).Should().Equal(groups.Select(group => group.Name));
         categories.Sum(category => category.Entries.Count).Should().Be(entries.Length);
@@ -44,7 +44,7 @@ public class LibraryCategoriesTests
     [Fact]
     public void OtherScriptsKeepTheirFolder()
     {
-        LibraryCategories.Sort([Entry("Utility", "Auto Bandage"), Entry("Utility", "7")], [("Magic", [7])])
+        LibraryCategories.Sort([Entry("Utility", "Auto Bandage"), Entry("Utility", "7")], [("Magic", [7])]).Others
             .Select(category => $"{category.Name}: {category.Entries.Count}")
             .Should()
             .Equal("Utility: 2");
@@ -53,7 +53,7 @@ public class LibraryCategoriesTests
     [Fact]
     public void AFolderNamedAfterACategoryJoinsIt()
     {
-        LibraryCategories.Sort([Entry("Gathering", "Kindling"), Entry("Training", "Mining")], [("Gathering", [45])])
+        LibraryCategories.Sort([Entry("Gathering", "Kindling"), Entry("Training", "Mining")], [("Gathering", [45])]).Skills
             .Select(category => $"{category.Name}: {category.Entries.Count}")
             .Should()
             .Equal("Gathering: 2");
