@@ -78,7 +78,7 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Where each cell's icon is in the original picture, by column and row.</summary>
         private static readonly Rectangle[,] _icons =
         {
-            { new(44, 71, 23, 20), new(43, 98, 30, 23), new(45, 128, 23, 20) },
+            { new(44, 71, 23, 20), new(44, 98, 29, 23), new(45, 128, 23, 20) },
             { new(126, 71, 15, 21), new(126, 101, 22, 20), new(125, 126, 17, 23) },
             // Armor is luck's cell in the original, and its shield is two columns over.
             { new(207, 71, 30, 18), new(454, 70, 20, 20), new(210, 126, 21, 22) },
