@@ -2,6 +2,13 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/29/26
+* ***Change:*** The options have small tabs in place of nine long pages, in groups: Playing, Windows, Screen, Sound and Chat, and Other. Hotkeys, filters, friends, graphic replacements, and the item database have tabs there, and most labels are plainer
+* ***Change:*** Settings that few would change are gone from the options, and everyone has the same value for them. Some of those values are new: items in original containers scale with the window, opened corpses don't open again, health bars are saved at logout, nameplates avoid each other, enemies aren't grayed, party members have their own aura color, and doors aren't closed behind the player
+* ***Change:*** The menu bar has Looter, Scripts, Macros, and Agents. Tools, Info, and the Assistant are gone, and what else they had is in the options: Wiki, Help, and Object Lookup under Help, New Action Bar under Other Windows, and the switches for nameplates and the buff bar on their own tabs
+* ***New:*** Agents is its own window, with auto loot, scavenging, dressing, buying, selling, bandaging, healing, organizing, and stat locks
+* ***Change:*** Screen effects are three switches, without the rules and looks behind them
+
 ## 12/28/26
 * ***Change:*** A shared script that isn't named after a skill is listed in the category that shares its folder's name, so Kindling is with the gathering skills
 * ***Change:*** Resizing a grid container snaps to whole columns and rows, so nothing is left over around the cells. The window is wider by the scroll bar while there is one, and keeps its columns and rows when the scale or border changes

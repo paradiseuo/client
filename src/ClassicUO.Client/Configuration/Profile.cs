@@ -32,14 +32,14 @@ using ClassicUO.Game.UI.MyraWindows.Widgets.Search;
 
 namespace ClassicUO.Configuration
 {
-    public enum NamePlateBackgroundMode
+    [JsonIgnore] public enum NamePlateBackgroundMode
     {
         FixedColor,
         NotorietyColor,
         EntityNotorietyColor
     }
 
-    public enum NamePlateHealthBarMode
+    [JsonIgnore] public enum NamePlateHealthBarMode
     {
         StatusColor,
         Green,
@@ -141,7 +141,7 @@ namespace ClassicUO.Configuration
         // fonts and speech
         public byte ChatFont { get; set => SetProperty(ref field, value); } = 1;
         public int SpeechDelay { get; set => SetProperty(ref field, value); } = 100;
-        public bool ScaleSpeechDelay { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ScaleSpeechDelay { get; set => SetProperty(ref field, value); } = true;
         public bool SaveJournalToFile { get; set => SetProperty(ref field, value); } = false;
         public bool ForceUnicodeJournal { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public bool IgnoreAllianceMessages { get; set => SetProperty(ref field, value); }
@@ -155,31 +155,31 @@ namespace ClassicUO.Configuration
         public ushort PartyMessageHue { get; set => SetProperty(ref field, value); } = 0x0044;
         [JsonIgnore] public ushort GuildMessageHue { get; set => SetProperty(ref field, value); } = 0x0044;
         [JsonIgnore] public ushort AllyMessageHue { get; set => SetProperty(ref field, value); } = 0x0057;
-        public ushort ChatMessageHue { get; set => SetProperty(ref field, value); } = 0x0256;
-        public ushort InnocentHue { get; set => SetProperty(ref field, value); } = 0x005A;
-        public ushort PartyAuraHue { get; set => SetProperty(ref field, value); } = 0x0044;
-        public ushort FriendHue { get; set => SetProperty(ref field, value); } = 0x0044;
-        public ushort CriminalHue { get; set => SetProperty(ref field, value); } = 0x03B2;
-        public ushort CanAttackHue { get; set => SetProperty(ref field, value); } = 0x03B2;
-        public ushort EnemyHue { get; set => SetProperty(ref field, value); } = 0x0031;
-        public ushort MurdererHue { get; set => SetProperty(ref field, value); } = 0x0023;
-        public ushort BeneficHue { get; set => SetProperty(ref field, value); } = 0x0059;
-        public ushort HarmfulHue { get; set => SetProperty(ref field, value); } = 0x0020;
-        public ushort NeutralHue { get; set => SetProperty(ref field, value); } = 0x03B1;
+        [JsonIgnore] public ushort ChatMessageHue { get; set => SetProperty(ref field, value); } = 0x0256;
+        [JsonIgnore] public ushort InnocentHue { get; set => SetProperty(ref field, value); } = 0x005A;
+        [JsonIgnore] public ushort PartyAuraHue { get; set => SetProperty(ref field, value); } = 0x0044;
+        [JsonIgnore] public ushort FriendHue { get; set => SetProperty(ref field, value); } = 0x0044;
+        [JsonIgnore] public ushort CriminalHue { get; set => SetProperty(ref field, value); } = 0x03B2;
+        [JsonIgnore] public ushort CanAttackHue { get; set => SetProperty(ref field, value); } = 0x03B2;
+        [JsonIgnore] public ushort EnemyHue { get; set => SetProperty(ref field, value); } = 0x0031;
+        [JsonIgnore] public ushort MurdererHue { get; set => SetProperty(ref field, value); } = 0x0023;
+        [JsonIgnore] public ushort BeneficHue { get; set => SetProperty(ref field, value); } = 0x0059;
+        [JsonIgnore] public ushort HarmfulHue { get; set => SetProperty(ref field, value); } = 0x0020;
+        [JsonIgnore] public ushort NeutralHue { get; set => SetProperty(ref field, value); } = 0x03B1;
         public bool EnabledSpellHue { get; set => SetProperty(ref field, value); }
-        public bool EnabledSpellFormat { get; set => SetProperty(ref field, value); } = true;
-        public string SpellDisplayFormat { get; set => SetProperty(ref field, value); } = "{power} [{spell}]";
-        public ushort PoisonHue { get; set => SetProperty(ref field, value); } = 0x0044;
-        public ushort ParalyzedHue { get; set => SetProperty(ref field, value); } = 0x014C;
-        public ushort InvulnerableHue { get; set => SetProperty(ref field, value); } = 0x0030;
-        public ushort AltJournalBackgroundHue { get; set => SetProperty(ref field, value); } = 0x0000;
-        public ushort AltGridContainerBackgroundHue { get; set => SetProperty(ref field, value); } = 0x0000;
-        public bool OverridePartyAndGuildHue { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool EnabledSpellFormat { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public string SpellDisplayFormat { get; set => SetProperty(ref field, value); } = "{power} [{spell}]";
+        [JsonIgnore] public ushort PoisonHue { get; set => SetProperty(ref field, value); } = 0x0044;
+        [JsonIgnore] public ushort ParalyzedHue { get; set => SetProperty(ref field, value); } = 0x014C;
+        [JsonIgnore] public ushort InvulnerableHue { get; set => SetProperty(ref field, value); } = 0x0030;
+        [JsonIgnore] public ushort AltJournalBackgroundHue { get; set => SetProperty(ref field, value); } = 0x0000;
+        [JsonIgnore] public ushort AltGridContainerBackgroundHue { get; set => SetProperty(ref field, value); } = 0x0000;
+        [JsonIgnore] public bool OverridePartyAndGuildHue { get; set => SetProperty(ref field, value); } = false;
 
         // visual
-        public bool EnabledCriminalActionQuery { get; set => SetProperty(ref field, value); } = true;
-        public bool EnabledBeneficialCriminalActionQuery { get; set => SetProperty(ref field, value); }
-        public StatusGumpStyle StatusGumpStyle { get; set => SetProperty(ref field, value); } = StatusGumpStyle.Standard;
+        [JsonIgnore] public bool EnabledCriminalActionQuery { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool EnabledBeneficialCriminalActionQuery { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public StatusGumpStyle StatusGumpStyle { get; set => SetProperty(ref field, value); } = StatusGumpStyle.Standard;
 
         // Retained only for one-time migration of existing profiles to StatusGumpStyle. Do not use in new code.
         [Obsolete("Remove after 10/27/26.")]
@@ -187,33 +187,33 @@ namespace ClassicUO.Configuration
         [Obsolete("Remove after 10/27/26.")]
         public bool UseVerticalStatusGump { get; set => SetProperty(ref field, value); }
         public bool StatusGumpBarMutuallyExclusive { get; set => SetProperty(ref field, value); } = true;
-        public int BackpackStyle { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public int BackpackStyle { get; set => SetProperty(ref field, value); }
         public bool HighlightGameObjects { get; set => SetProperty(ref field, value); } = true;
         public bool HighlightMobilesByParalize { get; set => SetProperty(ref field, value); } = true;
         public bool HighlightMobilesByPoisoned { get; set => SetProperty(ref field, value); } = true;
-        public bool HighlightMobilesByInvul { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool HighlightMobilesByInvul { get; set => SetProperty(ref field, value); } = true;
         public bool ShowMobilesHP { get; set => SetProperty(ref field, value); }
         public bool ShowTargetIndicator { get; set => SetProperty(ref field, value); } = true;
-        public bool AutoAvoidObstacules { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool AutoAvoidObstacules { get; set => SetProperty(ref field, value); } = true;
         public int MobileHPType { get; set => SetProperty(ref field, value); }     // 0 = %, 1 = line, 2 = both
         public int MobileHPShowWhen { get; set => SetProperty(ref field, value); } // 0 = Always, 1 - <100%
         public bool DrawRoofs { get; set => SetProperty(ref field, value); } = true;
         [JsonIgnore] public int MobileDepthSliceStep { get; set => SetProperty(ref field, value); } = 1;
-        public bool ShowMobileHealthbar { get; set => SetProperty(ref field, value); } // Draws a small healthbar directly under each mobile
-        public bool ShowMobileNameOverhead { get; set => SetProperty(ref field, value); } // Always draws the mobile's name/title above their head
+        [JsonIgnore] public bool ShowMobileHealthbar { get; set => SetProperty(ref field, value); } // Draws a small healthbar directly under each mobile
+        [JsonIgnore] public bool ShowMobileNameOverhead { get; set => SetProperty(ref field, value); } // Always draws the mobile's name/title above their head
         public bool TreeToStumps { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public bool EnableCaveBorder { get; set => SetProperty(ref field, value); }
         public bool HideVegetation { get; set => SetProperty(ref field, value); }
         public bool DisableGargoyleFlyingAnimation { get; set => SetProperty(ref field, value); }
         public int FieldsType { get; set => SetProperty(ref field, value); } // 0 = normal, 1 = static, 2 = tile
-        public bool NoColorObjectsOutOfRange { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool NoColorObjectsOutOfRange { get; set => SetProperty(ref field, value); }
 
         [Obsolete("Remove after 10/8/26")]
         public bool UseCircleOfTransparency { get; set => SetProperty(ref field, value); }
         [Obsolete("Remove after 10/8/26")]
         public int CircleOfTransparencyRadius { get; set => SetProperty(ref field, value); } = Constants.MAX_CIRCLE_OF_TRANSPARENCY_RADIUS / 2;
         [Obsolete("Remove after 10/8/26")]
-        public int CircleOfTransparencyType { get; set => SetProperty(ref field, value); } // 0 = normal, 1 = like original client
+        [JsonIgnore] public int CircleOfTransparencyType { get; set => SetProperty(ref field, value); } // 0 = normal, 1 = like original client
 
         public int VendorGumpHeight { get; set => SetProperty(ref field, value); } = 350;   //original vendor gump size
         public float DefaultScale { get; set => SetProperty(ref field, value); } = 1.0f;
@@ -256,27 +256,27 @@ namespace ClassicUO.Configuration
         // re-register on load. Entries whose script no longer exists are pruned on load.
         public List<string> ScriptHotkeys { get; set => SetProperty(ref field, value); } = new List<string>();
 
-        public bool EnableDeathScreen { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool EnableDeathScreen { get; set => SetProperty(ref field, value); } = true;
         public bool ScreenshotOnDeath { get; set => SetProperty(ref field, value); } = true;
         public bool EnableBlackWhiteEffect { get; set => SetProperty(ref field, value); } = true;
-        public ushort HiddenBodyHue { get; set => SetProperty(ref field, value); } = 0x038E;
-        public byte HiddenBodyAlpha { get; set => SetProperty(ref field, value); } = 40;
-        public int PlayerConstantAlpha { get; set => SetProperty(ref field, value); } = 100;
+        [JsonIgnore] public ushort HiddenBodyHue { get; set => SetProperty(ref field, value); } = 0x038E;
+        [JsonIgnore] public byte HiddenBodyAlpha { get; set => SetProperty(ref field, value); } = 40;
+        [JsonIgnore] public int PlayerConstantAlpha { get; set => SetProperty(ref field, value); } = 100;
 
         // tooltip
-        public bool UseTooltip { get; set => SetProperty(ref field, value); } = false;
-        public ushort TooltipTextHue { get; set => SetProperty(ref field, value); } = 0xFFFF;
-        public int TooltipDelayBeforeDisplay { get; set => SetProperty(ref field, value); } = 250;
+        [JsonIgnore] public bool UseTooltip { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public ushort TooltipTextHue { get; set => SetProperty(ref field, value); } = 0xFFFF;
+        [JsonIgnore] public int TooltipDelayBeforeDisplay { get; set => SetProperty(ref field, value); } = 250;
         public int TooltipDisplayZoom { get; set => SetProperty(ref field, value); } = 100;
-        public int TooltipBackgroundOpacity { get; set => SetProperty(ref field, value); } = 70;
+        [JsonIgnore] public int TooltipBackgroundOpacity { get; set => SetProperty(ref field, value); } = 70;
         public byte TooltipFont { get; set => SetProperty(ref field, value); } = 1;
 
         // movements
         public bool EnablePathfind { get; set => SetProperty(ref field, value); } = false;
         public bool UseShiftToPathfind { get; set => SetProperty(ref field, value); }
         public bool PathfindSingleClick { get; set => SetProperty(ref field, value); }
-        public bool AlwaysRun { get; set => SetProperty(ref field, value); } = false;
-        public bool AlwaysRunUnlessHidden { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool AlwaysRun { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool AlwaysRunUnlessHidden { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>
         /// When true, moving with the movement keys (WASD or the arrow keys) runs instead of walking, except while Shift is held. Mouse movement
@@ -284,17 +284,17 @@ namespace ClassicUO.Configuration
         /// </summary>
         public bool RunWithMovementKeys { get; set => SetProperty(ref field, value); } = true;
         public bool HoldDownKeyTab { get; set => SetProperty(ref field, value); }
-        public bool HoldShiftForContext { get; set => SetProperty(ref field, value); } = false;
-        public bool HoldShiftToSplitStack { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool HoldShiftForContext { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool HoldShiftToSplitStack { get; set => SetProperty(ref field, value); } = true;
 
         // general
         [JsonConverter(typeof(Point2Converter))] public Point WindowClientBounds { get; set => SetProperty(ref field, value); } = new Point(600, 480);
         [JsonConverter(typeof(Point2Converter))] public Point ContainerDefaultPosition { get; set => SetProperty(ref field, value); } = new Point(24, 24);
         [JsonConverter(typeof(Point2Converter))] public Point GameWindowPosition { get; set => SetProperty(ref field, value); } = new Point(10, 10);
-        public bool GameWindowLock { get; set => SetProperty(ref field, value); }
-        public bool GameWindowFullSize { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool GameWindowLock { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool GameWindowFullSize { get; set => SetProperty(ref field, value); } = true;
         public bool WindowBorderless { get; set => SetProperty(ref field, value); } = false;
-        public bool BorderlessWindow { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool BorderlessWindow { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))] public Point GameWindowSize { get; set => SetProperty(ref field, value); } = new Point(800, 680);
         [JsonConverter(typeof(Point2Converter))] public Point TopbarGumpPosition { get; set => SetProperty(ref field, value); } = new Point(0, 0);
         public bool TopbarGumpIsMinimized { get; set => SetProperty(ref field, value); }
@@ -303,62 +303,62 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public bool UseCustomLightLevel { get; set => SetProperty(ref field, value); }
         public byte LightLevel { get; set => SetProperty(ref field, value); }
         public int LightLevelType { get; set => SetProperty(ref field, value); } // 0 = absolute, 1 = minimum
-        public bool UseColoredLights { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool UseColoredLights { get; set => SetProperty(ref field, value); } = true;
         [JsonIgnore] public bool UseDarkNights { get; set => SetProperty(ref field, value); }
         public int CloseHealthBarType { get; set => SetProperty(ref field, value); } = 2; // 0 = none, 1 == not exists, 2 == is dead
-        public bool ActivateChatAfterEnter { get; set => SetProperty(ref field, value); } = true;
-        public bool ActivateChatAdditionalButtons { get; set => SetProperty(ref field, value); } = true;
-        public bool ActivateChatShiftEnterSupport { get; set => SetProperty(ref field, value); } = true;
-        public bool UseObjectsFading { get; set => SetProperty(ref field, value); } = true;
-        public bool HoldDownKeyAltToCloseAnchored { get; set => SetProperty(ref field, value); } = true;
-        public bool CloseAllAnchoredGumpsInGroupWithRightClick { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool ActivateChatAfterEnter { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ActivateChatAdditionalButtons { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ActivateChatShiftEnterSupport { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool UseObjectsFading { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool HoldDownKeyAltToCloseAnchored { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool CloseAllAnchoredGumpsInGroupWithRightClick { get; set => SetProperty(ref field, value); } = false;
         public bool HoldAltToMoveGumps { get; set => SetProperty(ref field, value); }
         public byte JournalOpacity { get; set => SetProperty(ref field, value); } = 50;
-        public int JournalStyle { get; set => SetProperty(ref field, value); } = 0;
-        public bool HideScreenshotStoredInMessage { get; set => SetProperty(ref field, value); }
-        public bool UseModernPaperdoll { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public int JournalStyle { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public bool HideScreenshotStoredInMessage { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool UseModernPaperdoll { get; set => SetProperty(ref field, value); } = false;
         public bool OpenModernPaperdollAtMinimizeLoc { get; set => SetProperty(ref field, value); } = false;
 
         // Experimental
         [Obsolete("Remove after 10/12/26")]
         public bool CastSpellsByOneClick { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public bool BuffBarTime { get; set => SetProperty(ref field, value); }
-        public bool FastSpellsAssign { get; set => SetProperty(ref field, value); }
-        public bool AutoOpenDoors { get; set => SetProperty(ref field, value); } = true;
-        public bool BlockDoorMovement { get; set => SetProperty(ref field, value); } = true;
-        public bool SmoothDoors { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool FastSpellsAssign { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool AutoOpenDoors { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool BlockDoorMovement { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool SmoothDoors { get; set => SetProperty(ref field, value); } = true;
         public bool AutoOpenCorpses { get; set => SetProperty(ref field, value); } = false;
-        public int AutoOpenCorpseRange { get; set => SetProperty(ref field, value); } = 2;
-        public int CorpseOpenOptions { get; set => SetProperty(ref field, value); } = 3;
-        public bool AutoOpenOwnCorpse { get; set => SetProperty(ref field, value); } = true;
-        public bool DisableDefaultHotkeys { get; set => SetProperty(ref field, value); }
-        public bool DisableArrowBtn { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public int AutoOpenCorpseRange { get; set => SetProperty(ref field, value); } = 2;
+        [JsonIgnore] public int CorpseOpenOptions { get; set => SetProperty(ref field, value); } = 3;
+        [JsonIgnore] public bool AutoOpenOwnCorpse { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool DisableDefaultHotkeys { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool DisableArrowBtn { get; set => SetProperty(ref field, value); }
         public bool DisableTabBtn { get; set => SetProperty(ref field, value); }
-        public bool DisableCtrlQWBtn { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool DisableCtrlQWBtn { get; set => SetProperty(ref field, value); }
         public bool DisableAutoMove { get; set => SetProperty(ref field, value); }
         public bool EnableDragSelect { get; set => SetProperty(ref field, value); }
         public int DragSelectModifierKey { get; set => SetProperty(ref field, value); } // 0 = none, 1 = control, 2 = shift, 3 = alt
-        public int DragSelect_PlayersModifier { get; set => SetProperty(ref field, value); } = 0;
-        public int DragSelect_MonstersModifier { get; set => SetProperty(ref field, value); } = 0;
-        public int DragSelect_NameplateModifier { get; set => SetProperty(ref field, value); } = 0;
-        public bool OverrideContainerLocation { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public int DragSelect_PlayersModifier { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public int DragSelect_MonstersModifier { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public int DragSelect_NameplateModifier { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public bool OverrideContainerLocation { get; set => SetProperty(ref field, value); }
 
-        public int OverrideContainerLocationSetting { get; set => SetProperty(ref field, value); } // 0 = container position, 1 = top right of screen, 2 = last dragged position, 3 = remember every container
+        [JsonIgnore] public int OverrideContainerLocationSetting { get; set => SetProperty(ref field, value); } // 0 = container position, 1 = top right of screen, 2 = last dragged position, 3 = remember every container
 
         [JsonConverter(typeof(Point2Converter))] public Point OverrideContainerLocationPosition { get; set => SetProperty(ref field, value); } = new Point(200, 200);
-        public bool HueContainerGumps { get; set => SetProperty(ref field, value); } = true;
-        public int DragSelectStartX { get; set => SetProperty(ref field, value); } = 100;
-        public int DragSelectStartY { get; set => SetProperty(ref field, value); } = 100;
+        [JsonIgnore] public bool HueContainerGumps { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public int DragSelectStartX { get; set => SetProperty(ref field, value); } = 100;
+        [JsonIgnore] public int DragSelectStartY { get; set => SetProperty(ref field, value); } = 100;
         public bool DragSelectAsAnchor { get; set => SetProperty(ref field, value); } = false;
         public string LastActiveNameOverheadOption { get; set => SetProperty(ref field, value); } = "All";
         public bool NameOverheadToggled { get; set => SetProperty(ref field, value); } = false;
         public bool ShowTargetRangeIndicator { get; set => SetProperty(ref field, value); } = true;
-        public bool PartyInviteGump { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool PartyInviteGump { get; set => SetProperty(ref field, value); } = true;
         public bool CustomBarsToggled { get; set => SetProperty(ref field, value); }
-        public bool CBBlackBGToggled { get; set => SetProperty(ref field, value); }
-        public bool UsePartyHealthBars { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool CBBlackBGToggled { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool UsePartyHealthBars { get; set => SetProperty(ref field, value); } = true;
         public bool ShowHealCureButtonsAllHealthbars { get; set => SetProperty(ref field, value); }
-        public bool ShowHealCureButtonsFriends { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool ShowHealCureButtonsFriends { get; set => SetProperty(ref field, value); }
         public bool ShowHealCureButtonsPets { get; set => SetProperty(ref field, value); } = false;
 
         public bool ShowInfoBar { get; set => SetProperty(ref field, value); }
@@ -374,27 +374,27 @@ namespace ClassicUO.Configuration
 
         // title bar stats
         public bool EnableTitleBarStats { get; set => SetProperty(ref field, value); } = false;
-        public TitleBarStatsMode TitleBarStatsMode { get; set => SetProperty(ref field, value); } = TitleBarStatsMode.Text;
+        [JsonIgnore] public TitleBarStatsMode TitleBarStatsMode { get; set => SetProperty(ref field, value); } = TitleBarStatsMode.Text;
         public int CounterBarRows { get; set => SetProperty(ref field, value); } = 1;
         public int CounterBarColumns { get; set => SetProperty(ref field, value); } = 5;
 
-        public bool ShowSkillsChangedMessage { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ShowSkillsChangedMessage { get; set => SetProperty(ref field, value); } = true;
         public int ShowSkillsChangedDeltaValue { get; set => SetProperty(ref field, value); } = 1;
-        public bool ShowStatsChangedMessage { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ShowStatsChangedMessage { get; set => SetProperty(ref field, value); } = true;
 
 
         public bool ShadowsEnabled { get; set => SetProperty(ref field, value); } = true;
-        public bool ShadowsStatics { get; set => SetProperty(ref field, value); } = true;
-        public int TerrainShadowsLevel { get; set => SetProperty(ref field, value); } = 15;
+        [JsonIgnore] public bool ShadowsStatics { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public int TerrainShadowsLevel { get; set => SetProperty(ref field, value); } = 15;
         public int AuraUnderFeetType { get; set => SetProperty(ref field, value); } // 0 = NO, 1 = in warmode, 2 = ctrl+shift, 3 = always
-        public bool AuraOnMouse { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool AuraOnMouse { get; set => SetProperty(ref field, value); } = true;
         public bool AnimatedWaterEffect { get; set => SetProperty(ref field, value); } = false;
         public bool EnableWeatherEffects { get; set => SetProperty(ref field, value); } = false;
         public bool EnableEnhancedWeather { get; set => SetProperty(ref field, value); } = false;
 
-        public bool PartyAura { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool PartyAura { get; set => SetProperty(ref field, value); } = true;
 
-        public bool HideChatGradient { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool HideChatGradient { get; set => SetProperty(ref field, value); } = false;
 
         [JsonIgnore] public bool StandardSkillsGump { get; set => SetProperty(ref field, value); } = true;
 
@@ -410,7 +410,7 @@ namespace ClassicUO.Configuration
         public bool OverrideAllFonts { get; set => SetProperty(ref field, value); }
         public bool OverrideAllFontsIsUnicode { get; set => SetProperty(ref field, value); } = true;
 
-        public bool SallosEasyGrab { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool SallosEasyGrab { get; set => SetProperty(ref field, value); }
 
         public bool JournalDarkMode { get; set => SetProperty(ref field, value); }
 
@@ -418,25 +418,25 @@ namespace ClassicUO.Configuration
 
         public byte ContainerOpacity { get; set => SetProperty(ref field, value); } = 50;
 
-        public bool ScaleItemsInsideContainers { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool ScaleItemsInsideContainers { get; set => SetProperty(ref field, value); } = true;
 
-        public bool DoubleClickToLootInsideContainers { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool DoubleClickToLootInsideContainers { get; set => SetProperty(ref field, value); } = true;
 
         [JsonIgnore] public bool UseLargeContainerGumps { get; set => SetProperty(ref field, value); }
 
-        public bool RelativeDragAndDropItems { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool RelativeDragAndDropItems { get; set => SetProperty(ref field, value); } = true;
 
         public bool HighlightContainerWhenSelected { get; set => SetProperty(ref field, value); }
 
         public bool UseNewTargetSystem { get; set => SetProperty(ref field, value); } = true;
         public bool UseKrEquipUnequipPacket { get; set => SetProperty(ref field, value); }
-        public bool ShowHouseContent { get; set => SetProperty(ref field, value); } = true;
-        public bool SaveHealthbars { get; set => SetProperty(ref field, value); }
-        public bool TextFading { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ShowHouseContent { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool SaveHealthbars { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool TextFading { get; set => SetProperty(ref field, value); } = true;
 
-        public bool UseSmoothBoatMovement { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool UseSmoothBoatMovement { get; set => SetProperty(ref field, value); } = true;
 
-        public bool IgnoreStaminaCheck { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool IgnoreStaminaCheck { get; set => SetProperty(ref field, value); }
 
         public bool ShowJournalClient { get; set => SetProperty(ref field, value); } = true;
         public bool ShowJournalObjects { get; set => SetProperty(ref field, value); } = true;
@@ -487,48 +487,48 @@ namespace ClassicUO.Configuration
         public bool WebMapAutoStart { get; set; }
 
         public int AutoFollowDistance { get; set => SetProperty(ref field, value); } = 2;
-        public bool DisableAutoFollowAlt { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool DisableAutoFollowAlt { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))] public Point ResizeJournalSize { get; set => SetProperty(ref field, value); } = new(410, 350);
         [JsonConverter(typeof(NullablePoint2Converter))] public Point? OptionsWindowSize { get; set => SetProperty(ref field, value); }
-        public SearchInlineMode OptionsSearchInlineMode { get; set => SetProperty(ref field, value); } = SearchInlineMode.Balanced;
-        public bool OptionsSearchShowAttribution { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public SearchInlineMode OptionsSearchInlineMode { get; set => SetProperty(ref field, value); } = SearchInlineMode.Balanced;
+        [JsonIgnore] public bool OptionsSearchShowAttribution { get; set => SetProperty(ref field, value); }
         public bool FollowingMode { get; set => SetProperty(ref field, value); } = false;
         public uint FollowingTarget { get; set => SetProperty(ref field, value); }
         public bool NamePlateHealthBar { get; set => SetProperty(ref field, value); } = true;
         public byte NamePlateOpacity { get; set => SetProperty(ref field, value); } = 75;
-        public byte NamePlateHealthBarOpacity { get; set => SetProperty(ref field, value); } = 50;
+        [JsonIgnore] public byte NamePlateHealthBarOpacity { get; set => SetProperty(ref field, value); } = 50;
         public bool NamePlateHideAtFullHealth { get; set => SetProperty(ref field, value); }
-        public bool NamePlateHideAtFullHealthInWarmode { get; set => SetProperty(ref field, value); }
-        public byte NamePlateBorderOpacity { get; set => SetProperty(ref field, value); } = 50;
-        public bool NamePlateAvoidOverlap { get; set => SetProperty(ref field, value); }
-        public bool NamePlateUseFixedWidth { get; set => SetProperty(ref field, value); }
-        public int NamePlateFixedWidth { get; set => SetProperty(ref field, Math.Clamp(value, 60, 300)); } = 120;
-        public bool NamePlateUseFixedHealthBarWidth { get; set => SetProperty(ref field, value); }
-        public int NamePlateHealthBarFixedWidth { get; set => SetProperty(ref field, Math.Clamp(value, 60, 300)); } = 120;
+        [JsonIgnore] public bool NamePlateHideAtFullHealthInWarmode { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public byte NamePlateBorderOpacity { get; set => SetProperty(ref field, value); } = 50;
+        [JsonIgnore] public bool NamePlateAvoidOverlap { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool NamePlateUseFixedWidth { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public int NamePlateFixedWidth { get; set => SetProperty(ref field, Math.Clamp(value, 60, 300)); } = 120;
+        [JsonIgnore] public bool NamePlateUseFixedHealthBarWidth { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public int NamePlateHealthBarFixedWidth { get; set => SetProperty(ref field, Math.Clamp(value, 60, 300)); } = 120;
         [JsonIgnore] public bool NamePlateShowWordOfDeathIcon { get; set => SetProperty(ref field, value); }
-        public int NamePlateHeight { get; set => SetProperty(ref field, Math.Clamp(value, 0, 80)); }
+        [JsonIgnore] public int NamePlateHeight { get; set => SetProperty(ref field, Math.Clamp(value, 0, 80)); }
         public bool NamePlateSplitHealthBar { get; set => SetProperty(ref field, value); }
         public bool NamePlateUseNotorietyText { get; set => SetProperty(ref field, value); }
-        public bool NamePlateShowMissingHealth { get; set => SetProperty(ref field, value); } = true;
-        public int NamePlateCornerRadius { get; set => SetProperty(ref field, Math.Clamp(value, 0, 40)); } = 0;
+        [JsonIgnore] public bool NamePlateShowMissingHealth { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public int NamePlateCornerRadius { get; set => SetProperty(ref field, Math.Clamp(value, 0, 40)); } = 0;
         public NamePlateHealthBarMode NamePlateHealthBarMode { get; set => SetProperty(ref field, value); } = NamePlateHealthBarMode.StatusColor;
         public NamePlateBackgroundMode NamePlateBackgroundMode { get; set => SetProperty(ref field, value); } = NamePlateBackgroundMode.FixedColor;
-        public byte NamePlateBackgroundR { get; set => SetProperty(ref field, value); }
-        public byte NamePlateBackgroundG { get; set => SetProperty(ref field, value); }
-        public byte NamePlateBackgroundB { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public byte NamePlateBackgroundR { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public byte NamePlateBackgroundG { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public byte NamePlateBackgroundB { get; set => SetProperty(ref field, value); }
         public NamePlatePreset NamePlatePreset { get; set => SetProperty(ref field, value); } = NamePlatePreset.Custom;
         public string NamePlateSavedPresetName { get; set => SetProperty(ref field, value); } = string.Empty;
 
-        public bool LeftAlignToolTips { get; set => SetProperty(ref field, value); }
-        public bool ForceCenterAlignTooltipMobiles { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool LeftAlignToolTips { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool ForceCenterAlignTooltipMobiles { get; set => SetProperty(ref field, value); } = true;
 
         public bool CorpseSingleClickLoot { get; set => SetProperty(ref field, value); }
 
         public bool DisableSystemChat { get; set => SetProperty(ref field, value); }
 
-        public bool DisableSystemChatWhileJournalOpen { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool DisableSystemChatWhileJournalOpen { get; set => SetProperty(ref field, value); } = true;
 
-        public bool UsePromptPopup { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool UsePromptPopup { get; set => SetProperty(ref field, value); } = true;
 
         public uint SetFavoriteMoveBagSerial { get; set => SetProperty(ref field, value); }
 
@@ -537,31 +537,31 @@ namespace ClassicUO.Configuration
         public ContainerStyle ContainerStyle { get; set => SetProperty(ref field, value); }
         public CorpseContainerStyle CorpseContainerStyle { get; set => SetProperty(ref field, value); }
 
-        public bool GridContainersDefaultToOldStyleView { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool GridContainersDefaultToOldStyleView { get; set => SetProperty(ref field, value); } = false;
         public int GridContainerViewMode { get; set => SetProperty(ref field, value); } = 0; // 0 = Grid, 1 = List
-        public bool EnableGridContainerAnchor { get; set => SetProperty(ref field, value); } = false;
-        public byte GridBorderAlpha { get; set => SetProperty(ref field, value); } = 75;
-        public ushort GridBorderHue { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public bool EnableGridContainerAnchor { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public byte GridBorderAlpha { get; set => SetProperty(ref field, value); } = 75;
+        [JsonIgnore] public ushort GridBorderHue { get; set => SetProperty(ref field, value); } = 0;
         public byte GridContainersScale { get; set => SetProperty(ref field, value); } = 100;
-        public bool GridContainerScaleItems { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool GridContainerScaleItems { get; set => SetProperty(ref field, value); } = true;
         public bool GridHighlightLowContrastItems { get; set => SetProperty(ref field, value); } = false;
-        public int GridHighlightLowContrastItemsStyle { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public int GridHighlightLowContrastItemsStyle { get; set => SetProperty(ref field, value); } = 0;
         /// <summary>
         /// Minimum contrast level used for low-contrast grid item highlighting.
         /// </summary>
-        public byte GridHighlightLowContrastMinimum
+        [JsonIgnore] public byte GridHighlightLowContrastMinimum
         {
             get;
             set => SetProperty(ref field, Math.Clamp(value, (byte)1, (byte)10));
         } = 5;
         public bool GridEnableContPreview { get; set => SetProperty(ref field, value); } = false;
-        public int Grid_BorderStyle { get; set => SetProperty(ref field, value); } = 3; // BorderStyle.Style3
+        [JsonIgnore] public int Grid_BorderStyle { get; set => SetProperty(ref field, value); } = 3; // BorderStyle.Style3
         public int Grid_DefaultColumns { get; set => SetProperty(ref field, value); } = 5;
         public int Grid_DefaultRows { get; set => SetProperty(ref field, value); } = 5;
         public bool Grid_UseContainerHue { get; set => SetProperty(ref field, value); } = false;
         /// <summary>The corner of every grid container that holds its resize handle, a <see cref="ClassicUO.Game.UI.Gumps.ResizeCorner"/>.</summary>
         public int GridContainerResizeCorner { get; set => SetProperty(ref field, value); } = 0;
-        public bool Grid_HideBorder { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool Grid_HideBorder { get; set => SetProperty(ref field, value); } = false;
         #endregion
 
         #region COOLDOWNS
@@ -606,11 +606,11 @@ namespace ClassicUO.Configuration
         #endregion
 
         #region DAMAGE NUMBER HUES
-        public ushort DamageHueSelf { get; set => SetProperty(ref field, value); } = 0x0034;
-        public ushort DamageHuePet { get; set => SetProperty(ref field, value); } = 0x0033;
-        public ushort DamageHueAlly { get; set => SetProperty(ref field, value); } = 0x0030;
-        public ushort DamageHueLastAttck { get; set => SetProperty(ref field, value); } = 0x1F;
-        public ushort DamageHueOther { get; set => SetProperty(ref field, value); } = 0x0021;
+        [JsonIgnore] public ushort DamageHueSelf { get; set => SetProperty(ref field, value); } = 0x0034;
+        [JsonIgnore] public ushort DamageHuePet { get; set => SetProperty(ref field, value); } = 0x0033;
+        [JsonIgnore] public ushort DamageHueAlly { get; set => SetProperty(ref field, value); } = 0x0030;
+        [JsonIgnore] public ushort DamageHueLastAttck { get; set => SetProperty(ref field, value); } = 0x1F;
+        [JsonIgnore] public ushort DamageHueOther { get; set => SetProperty(ref field, value); } = 0x0021;
 
         public bool ShowDPS { get; set => SetProperty(ref field, value); } = false;
         #endregion
@@ -621,9 +621,9 @@ namespace ClassicUO.Configuration
         public List<List<string>> GridHighlight_PropNames { get; set => SetProperty(ref field, value); } = new List<List<string>>();
         public List<List<int>> GridHighlight_PropMinVal { get; set => SetProperty(ref field, value); } = new List<List<int>>();
         public bool GridHighlight_CorpseOnly { get; set => SetProperty(ref field, value); } = false;
-        public int GridHighlightSize { get; set => SetProperty(ref field, value); } = 1;
-        public bool GridHighlightProperties { get; set => SetProperty(ref field, value); } = true;
-        public bool GridHighlightShowRuleName { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public int GridHighlightSize { get; set => SetProperty(ref field, value); } = 1;
+        [JsonIgnore] public bool GridHighlightProperties { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool GridHighlightShowRuleName { get; set => SetProperty(ref field, value); } = true;
         public List<bool> GridHighlight_AcceptExtraProperties { get; set => SetProperty(ref field, value); } = new List<bool>();
         public List<List<bool>> GridHighlight_IsOptionalProperties { get; set => SetProperty(ref field, value); } = new List<List<bool>>();
         public List<List<string>> GridHighlight_ExcludeNegatives { get; set => SetProperty(ref field, value); } = new List<List<string>>();
@@ -643,28 +643,28 @@ namespace ClassicUO.Configuration
         #endregion
 
         #region Modern paperdoll
-        public ushort ModernPaperDollHue { get; set => SetProperty(ref field, value); } = 0;
-        public ushort ModernPaperDollDurabilityHue { get; set => SetProperty(ref field, value); } = 32;
-        public int ModernPaperDoll_DurabilityPercent { get; set => SetProperty(ref field, value); } = 90;
+        [JsonIgnore] public ushort ModernPaperDollHue { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public ushort ModernPaperDollDurabilityHue { get; set => SetProperty(ref field, value); } = 32;
+        [JsonIgnore] public int ModernPaperDoll_DurabilityPercent { get; set => SetProperty(ref field, value); } = 90;
         [JsonConverter(typeof(Point2Converter))] public Point ModernPaperdollPosition { get; set => SetProperty(ref field, value); } = new Point(100, 100);
         #endregion
 
         #region Health indicator
         public float ShowHealthIndicatorBelow { get; set => SetProperty(ref field, value); } = 0.9f;
         public bool EnableHealthIndicator { get; set => SetProperty(ref field, value); } = true;
-        public int HealthIndicatorWidth { get; set => SetProperty(ref field, value); } = 10;
+        [JsonIgnore] public int HealthIndicatorWidth { get; set => SetProperty(ref field, value); } = 10;
         #endregion
 
-        public ushort MainWindowBackgroundHue { get; set => SetProperty(ref field, value); } = 1;
+        [JsonIgnore] public ushort MainWindowBackgroundHue { get; set => SetProperty(ref field, value); } = 1;
 
-        public int MoveMultiObjectDelay { get; set => SetProperty(ref field, value); } = 1000;
+        [JsonIgnore] public int MoveMultiObjectDelay { get; set => SetProperty(ref field, value); } = 1000;
 
-        public bool SpellIcon_DisplayHotkey { get; set => SetProperty(ref field, value); } = true;
-        public ushort SpellIcon_HotkeyHue { get; set => SetProperty(ref field, value); } = 1;
+        [JsonIgnore] public bool SpellIcon_DisplayHotkey { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public ushort SpellIcon_HotkeyHue { get; set => SetProperty(ref field, value); } = 1;
 
         public int SpellIconScale { get; set => SetProperty(ref field, value); } = 100;
 
-        public bool EnableAlphaScrollingOnGumps { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool EnableAlphaScrollingOnGumps { get; set => SetProperty(ref field, value); } = true;
 
         [JsonConverter(typeof(Point2Converter))] public Point WorldMapSpot { get; set => SetProperty(ref field, value); } = DefaultWorldMapSpot;
 
@@ -680,9 +680,9 @@ namespace ClassicUO.Configuration
         public bool StatusGumpLocked { get; set => SetProperty(ref field, value); } = false;
         public bool BackPackLocked { get; set => SetProperty(ref field, value); } = false;
 
-        public bool DisplayPartyChatOverhead { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool DisplayPartyChatOverhead { get; set => SetProperty(ref field, value); } = true;
 
-        public bool HideMacroTargetMessage { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool HideMacroTargetMessage { get; set => SetProperty(ref field, value); } = true;
 
         public string SelectedTTFJournalFont { get; set => SetProperty(ref field, value); } = "avadonian";
         public int SelectedJournalFontSize { get; set => SetProperty(ref field, value); } = 20;
@@ -695,12 +695,12 @@ namespace ClassicUO.Configuration
 
         public string OverheadChatFont { get; set => SetProperty(ref field, value); } = "avadonian";
         public int OverheadChatFontSize { get; set => SetProperty(ref field, value); } = 20;
-        public int OverheadChatWidth { get; set => SetProperty(ref field, value); } = 400;
+        [JsonIgnore] public int OverheadChatWidth { get; set => SetProperty(ref field, value); } = 400;
 
-        public string NamePlateFont { get; set => SetProperty(ref field, value); } = "avadonian";
+        [JsonIgnore] public string NamePlateFont { get; set => SetProperty(ref field, value); } = "avadonian";
         public int NamePlateFontSize { get; set => SetProperty(ref field, value); } = 20;
 
-        public string OptionsFont
+        [JsonIgnore] public string OptionsFont
         {
             get; set
             {
@@ -708,37 +708,37 @@ namespace ClassicUO.Configuration
                 MyraStyle.SetDefault();
             }
         } = "Roboto-Regular";
-        public int OptionsFontSize { get; set => SetProperty(ref field, value); } = 18;
+        [JsonIgnore] public int OptionsFontSize { get; set => SetProperty(ref field, value); } = 18;
 
         public int TextBorderSize { get; set => SetProperty(ref field, value); } = 1;
         public uint SavedMountSerial { get; set => SetProperty(ref field, value); } = 0;
-        public int MountDistance { get; set => SetProperty(ref field, value); } = 1;
+        [JsonIgnore] public int MountDistance { get; set => SetProperty(ref field, value); } = 1;
 
         public uint SavedMainHandSerial { get; set => SetProperty(ref field, value); } = 0;
         public uint SavedOffHandSerial { get; set => SetProperty(ref field, value); } = 0;
 
         public bool UseModernShopGump { get; set => SetProperty(ref field, value); } = false;
 
-        public int MaxJournalEntries { get; set => SetProperty(ref field, value); } = 1000;
+        [JsonIgnore] public int MaxJournalEntries { get; set => SetProperty(ref field, value); } = 1000;
         public int MaxSoundEntries { get; set => SetProperty(ref field, value); } = 250;
-        public bool HideJournalBorder { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool HideJournalBorder { get; set => SetProperty(ref field, value); } = false;
         public bool JournalTransparencyWhenInactive { get; set => SetProperty(ref field, value); } = false;
         [Obsolete("Remove on/after 10/17/26")]
         public bool HideJournalTimestamp { get; set => SetProperty(ref field, value); } = false;
-        public bool HideJournalSystemPrefix { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool HideJournalSystemPrefix { get; set => SetProperty(ref field, value); } = true;
 
-        public bool ClassifySystemMessagesAsGlobalChat { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool ClassifySystemMessagesAsGlobalChat { get; set => SetProperty(ref field, value); } = false;
 
-        public string SystemMessageGlobalChatRegex { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public string SystemMessageGlobalChatRegex { get; set => SetProperty(ref field, value); }
             = DefaultSystemMessageGlobalChatRegex;
 
-        public int HealthLineSizeMultiplier { get; set => SetProperty(ref field, value); } = 1;
+        [JsonIgnore] public int HealthLineSizeMultiplier { get; set => SetProperty(ref field, value); } = 1;
 
         public bool OpenHealthBarForLastAttack { get; set => SetProperty(ref field, value); } = true;
         /// <summary>Where the player last dragged the target's health bar to, or zero for its default spot.</summary>
         [JsonConverter(typeof(Point2Converter))]
         public Point LastTargetHealthBarPos { get; set => SetProperty(ref field, value); } = Point.Zero;
-        public ushort ToolTipBGHue { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public ushort ToolTipBGHue { get; set => SetProperty(ref field, value); } = 0;
 
         public string LastVersionHistoryShown { get; set => SetProperty(ref field, value); }
 
@@ -746,17 +746,17 @@ namespace ClassicUO.Configuration
 
         #region ToolTip Overrides
         /// <summary>When enabled, tooltip overrides are not applied to mobile tooltips.</summary>
-        public bool ToolTipOverride_IgnoreMobiles { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ToolTipOverride_IgnoreMobiles { get; set => SetProperty(ref field, value); } = true;
         #endregion
 
-        public string TooltipHeaderFormat { get; set => SetProperty(ref field, value); } = "/c[yellow]{0}";
+        [JsonIgnore] public string TooltipHeaderFormat { get; set => SetProperty(ref field, value); } = "/c[yellow]{0}";
         public bool DisplaySkillBarOnChange { get; set => SetProperty(ref field, value); } = true;
-        public string SkillBarFormat { get; set => SetProperty(ref field, value); } = "{0}: {1} / {2}";
+        [JsonIgnore] public string SkillBarFormat { get; set => SetProperty(ref field, value); } = "{0}: {1} / {2}";
         public bool DisplayRadius { get; set => SetProperty(ref field, value); } = false;
         public int DisplayRadiusDistance { get; set => SetProperty(ref field, value); } = 10;
         public ushort DisplayRadiusHue { get; set => SetProperty(ref field, value); } = 22;
         public bool EnableSpellIndicators { get; set => SetProperty(ref field, value); } = true;
-        public bool BeginSpellIndicatorOnCast { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool BeginSpellIndicatorOnCast { get; set => SetProperty(ref field, value); } = false;
         public bool EnableAutoLoot { get; set => SetProperty(ref field, value); } = false;
         public bool AutoLootHumanCorpses { get; set => SetProperty(ref field, value); } = false;
         public bool EnableAutoSkinning { get; set => SetProperty(ref field, value); } = false;
@@ -768,8 +768,8 @@ namespace ClassicUO.Configuration
         [JsonConverter(typeof(Point2Converter))]
         public Point InfoBarSize { get; set => SetProperty(ref field, value); } = new Point(400, 20);
         public bool InfoBarLocked { get; set => SetProperty(ref field, value); } = false;
-        public string InfoBarFont { get; set => SetProperty(ref field, value); } = "Roboto-Regular";
-        public int InfoBarFontSize { get; set => SetProperty(ref field, value); } = 18;
+        [JsonIgnore] public string InfoBarFont { get; set => SetProperty(ref field, value); } = "Roboto-Regular";
+        [JsonIgnore] public int InfoBarFontSize { get; set => SetProperty(ref field, value); } = 18;
         public int LastJournalTab { get; set => SetProperty(ref field, value); } = 0;
         public Dictionary<string, MessageType[]> JournalTabs { get; set => SetProperty(ref field, value); } = new Dictionary<string, MessageType[]>()
         {
@@ -803,17 +803,17 @@ namespace ClassicUO.Configuration
         };
 
         public bool UseLastMovedCooldownPosition { get; set => SetProperty(ref field, value); } = true;
-        public bool CloseHealthBarIfAnchored { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool CloseHealthBarIfAnchored { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))]
         public Point SkillProgressBarPosition { get; set => SetProperty(ref field, value); } = Point.Zero;
         [JsonIgnore] public bool ForceResyncOnHang { get; set => SetProperty(ref field, value); } = false;
         public bool UseOneHPBarForLastAttack { get; set => SetProperty(ref field, value); } = true;
         public bool StackHealthBarsForLastAttack { get; set => SetProperty(ref field, value); } = false;
         public bool AnchorHealthBarsForLastAttack { get; set => SetProperty(ref field, value); } = false;
-        public bool DisableMouseInteractionOverheadText { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool DisableMouseInteractionOverheadText { get; set => SetProperty(ref field, value); } = true;
         public bool HiddenLayersEnabled { get; set => SetProperty(ref field, value); } = false;
         public List<int> HiddenLayers { get; set => SetProperty(ref field, value); } = new List<int>();
-        public bool HideLayersForSelf { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool HideLayersForSelf { get; set => SetProperty(ref field, value); } = true;
 
         public List<string> AutoOpenXmlGumps { get; set => SetProperty(ref field, value); } = new List<string>();
 
@@ -837,10 +837,10 @@ namespace ClassicUO.Configuration
         }
 
         [JsonConverter(typeof(Point2Converter))]
-        public Point PlayerOffset { get; set => SetProperty(ref field, value); } = new Point(0, 0);
+        [JsonIgnore] public Point PlayerOffset { get; set => SetProperty(ref field, value); } = new Point(0, 0);
         [JsonIgnore] public double PaperdollScale { get; set => SetProperty(ref field, value); } = 1f;
         public bool BuyAgentSubContainers { get; set => SetProperty(ref field, value); } = true;
-        public bool DisableTargetingGridContainers { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool DisableTargetingGridContainers { get; set => SetProperty(ref field, value); }
         public bool ControllerEnabled { get; set => SetProperty(ref field, value); } = true;
         public bool EnableScavenger { get; set => SetProperty(ref field, value); } = true;
         public string ScavengerSelectedListUid { get; set => SetProperty(ref field, value); } = "";
@@ -849,11 +849,11 @@ namespace ClassicUO.Configuration
         /// </summary>
         public bool ScavengerSkipLockedDown { get; set => SetProperty(ref field, value); } = true;
         public bool CounterGumpLocked { get; set => SetProperty(ref field, value); }
-        public byte ForcedHouseTransparency { get; set => SetProperty(ref field, value); } = 40;
-        public ushort ForcedTransparencyHouseTileHue { get; set => SetProperty(ref field, value); } = 0;
+        [JsonIgnore] public byte ForcedHouseTransparency { get; set => SetProperty(ref field, value); } = 40;
+        [JsonIgnore] public ushort ForcedTransparencyHouseTileHue { get; set => SetProperty(ref field, value); } = 0;
         public bool ForceHouseTransparency { get; set => SetProperty(ref field, value); }
         public ulong HideHudGumpFlags { get; set => SetProperty(ref field, value); }
-        public bool DisableGrayEnemies { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool DisableGrayEnemies { get; set => SetProperty(ref field, value); } = true;
         [JsonIgnore] public bool EnablePostProcessingEffects { get; set => SetProperty(ref field, value); }
         public ushort PostProcessingType { get; set => SetProperty(ref field, value); }
         /// <summary>
@@ -865,13 +865,13 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public bool EnableASyncMapLoading { get; set => SetProperty(ref field, value); } = true;
         public bool UseGridLayoutContainerGumps { get; set => SetProperty(ref field, value); } = true;
         public int GridLootType { get; set => SetProperty(ref field, value); } // 0 = none, 1 = only grid, 2 = both
-        public bool ModernPaperdollAnchorEnabled { get; set => SetProperty(ref field, value); }
-        public bool JournalAnchorEnabled { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool ModernPaperdollAnchorEnabled { get; set => SetProperty(ref field, value); }
+        [JsonIgnore] public bool JournalAnchorEnabled { get; set => SetProperty(ref field, value); } = false;
         public bool EnableAutoLootProgressBar { get; set => SetProperty(ref field, value); } = true;
         [Obsolete("Remove after 10/12/26")]
         public bool UseWASDInsteadArrowKeys { get; set => SetProperty(ref field, value); }
         public int NearbyLootGumpHeight { get; set => SetProperty(ref field, value); } = 550;
-        public bool ForceTooltipsOnOldClients { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool ForceTooltipsOnOldClients { get; set => SetProperty(ref field, value); } = false;
         [Obsolete("Remove after 10/12/26")]
         public ushort TurnDelay { get; set => SetProperty(ref field, value); } = 80;
         public bool SellAgentEnabled { get; set => SetProperty(ref field, value); }
@@ -891,10 +891,10 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public bool CandleFlickerLights { get; set; } = true;
         public bool LightningFlash { get; set; } = true;
         public string LastLoaded { get; set; }
-        public bool TreeToStumpsWithinRadius { get; set; }
+        [JsonIgnore] public bool TreeToStumpsWithinRadius { get; set; }
         public bool AutoSaveGumpPositions { get; set; }
-        public bool StripChatUsernameId { get; set; }
-        public bool OverheadsScaleWithZoom { get; set; } = true;
+        [JsonIgnore] public bool StripChatUsernameId { get; set; }
+        [JsonIgnore] public bool OverheadsScaleWithZoom { get; set; } = true;
         public bool ScreenDecorationsPseAcknowledged { get; set; }
         public string VotedPolls { get; set; }
         public AutoStatLockState AutoStatLockState { get; set => SetProperty(ref field, value); } = new();
@@ -905,16 +905,16 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public bool CounterBarDisableItemScaling { get; set; } = true;
         public bool CounterBarShowHotkeys { get; set; } = true;
         public bool QueueManualItemMoves { get; set; }
-        public bool AutoOpenDoorsIfHidden { get; set; } = true;
+        [JsonIgnore] public bool AutoOpenDoorsIfHidden { get; set; } = true;
         public bool QueueManualItemUses { get; set; }
         public bool HueCorpseAfterAutoloot { get; set; }
         public int AutoLootRetryDelay { get; set; } = 5000;
-        public int PathfindingZLevelDiff { get; set; } = 10;
-        public int PathfindingMaxNodes { get; set; } = 150000;
-        public int PathfindingMultiBuffer { get; set; } = 4;
-        public int WorldMapPathfindingMaxNodes { get; set; } = 1000000;
-        public int WorldMapPathfindingMaxRetries { get; set; } = 3;
-        public int WorldMapPathfindingTimeout { get; set; } = 5000;
+        [JsonIgnore] public int PathfindingZLevelDiff { get; set; } = 10;
+        [JsonIgnore] public int PathfindingMaxNodes { get; set; } = 150000;
+        [JsonIgnore] public int PathfindingMultiBuffer { get; set; } = 4;
+        [JsonIgnore] public int WorldMapPathfindingMaxNodes { get; set; } = 1000000;
+        [JsonIgnore] public int WorldMapPathfindingMaxRetries { get; set; } = 3;
+        [JsonIgnore] public int WorldMapPathfindingTimeout { get; set; } = 5000;
         public bool SingleClickMobileSetsLastTarget { get; set; } = true;
         public bool OutlineMobilesNotoriety { get; set; }
         public uint DisabledOverheadMessageTypes { get; set; }
@@ -927,7 +927,7 @@ namespace ClassicUO.Configuration
         // Retained only for the one-time split into AutoUnequipForSpellCasting/AutoUnequipForPotions. Do not use in new code.
         [Obsolete("Remove after 10/02/27")]
         public bool AutoUnequipForActions { get; set; }
-        public int MinGumpMoveDistance { get; set; } = 5;
+        [JsonIgnore] public int MinGumpMoveDistance { get; set; } = 5;
         public HealthBarQuickAction QuickHealAction { get; set; } = HealthBarQuickAction.Heal;
         public HealthBarQuickAction QuickCureAction { get; set; } = HealthBarQuickAction.Cure;
         [JsonConverter(typeof(Point2Converter))] public Point CoprseContainerPosition { get; set => SetProperty(ref field, value); } = new Point(100, 100);
@@ -1655,11 +1655,13 @@ namespace ClassicUO.Configuration
                 default:
                     Log.Error($"No type setup in [Profile.cs] for {type}");
                     break;
-                case "ClassicUO.Game.UI.MyraWindows.AssistantWindow":
-                    var assistant = new AssistantWindow();
-                    assistant.Load(xml);
-                    UIManager.Add(assistant);
+                case "ClassicUO.Game.UI.MyraWindows.AgentsWindow":
+                    var agents = new AgentsWindow();
+                    agents.Load(xml);
+                    UIManager.Add(agents);
                     break;
+                case "ClassicUO.Game.UI.MyraWindows.AssistantWindow":
+                    break; // Gone since 2026-12-29: its agents have a window, and the rest is in the options.
                 case "ClassicUO.Game.UI.MyraWindows.MacrosWindow":
                     var macros = new MacrosWindow();
                     macros.Load(xml);
@@ -1694,7 +1696,6 @@ namespace ClassicUO.Configuration
                     UIManager.Add(smwCompat);
                     break;
                 case "ClassicUO.Game.UI.ImGuiControls.AssistantWindow":
-                    AssistantWindow.Show();
                     break;
                 case "ClassicUO.Game.UI.ImGuiControls.RunningScriptsWindow":
                     var rsw = new RunningScriptsWindow();

@@ -26,7 +26,7 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Pages;
 /// <see cref="Profile"/>, <see cref="Settings"/>, and <see cref="ServerSettingsSave"/> mark what these set as
 /// <c>[JsonIgnore]</c>, so everyone has the default. To bring one back, move it to a page and drop that mark.
 /// </remarks>
-internal static class HiddenOptions
+internal static partial class HiddenOptions
 {
     /// <summary>Returns every hidden setting, for a page to show again.</summary>
     internal static IOptionSource GetContent() =>
@@ -37,7 +37,8 @@ internal static class HiddenOptions
             WindowScales(),
             Chat(),
             NameplateIcon(),
-            Counters()
+            Counters(),
+            Locked()
         );
 
     private static OptionFragment Interface()

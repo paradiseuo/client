@@ -41,7 +41,7 @@ public static class HotkeysTabContent
 
     private static HotkeyCaptureWindow? _captureWindow;
 
-    /// <summary>Close any open capture window; called from AssistantWindow.Dispose so a capture
+    /// <summary>Close any open capture window; called from OptionsWindow.Dispose so a capture
     /// session doesn't outlive the window that spawned it.</summary>
     public static void Cleanup()
     {

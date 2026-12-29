@@ -1,130 +1,132 @@
 using ClassicUO.Common;
+using ClassicUO.Common.Enums;
 using ClassicUO.Configuration;
-using ClassicUO.Game.Data;
-using ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 
 namespace ClassicUO.Game.UI.MyraWindows.Options.Pages;
 
-/// <summary>Options page for health bars, nameplates, and the colors of names.</summary>
+/// <summary>Options: health bars on screen and under creatures.</summary>
 internal static class HealthBarsPage
 {
     /// <summary>Returns every section of the page.</summary>
     internal static IOptionSource GetContent() =>
         OptionsUi.Page(
-            HealthBars(),
-            LowHealth(),
-            Nameplates(),
-            NameColors(),
-            Enemies()
+            Bars(),
+            HealAndCure(),
+            Dragging(),
+            HealthLine()
         );
 
-    private static OptionFragment HealthBars() =>
-        OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_healthbars", "Health Bars") },
-            HealthBarsTab.GetContent()
-        );
-
-    private static OptionFragment LowHealth()
+    private static OptionFragment Bars()
     {
         Profile profile = ProfileManager.CurrentProfile;
+        string openLabel = TazLang.Get("mog_tazuo_automaticallyopenhealthbarsforlastattack");
 
         return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_lowhealth", "Low Health Warning") },
-            OptionsUi.CheckBoxGroup(
-                new PropertyBinder(new Accessor<bool>(() => profile.EnableHealthIndicator), TazLang.Get("mog_tazuo_healthbarindicator"), TazLang.Get("mog_tazuo_healthbarindicatortooltip")),
-                Option.Slider(
-                    TazLang.Get("mog_tazuo_onlyshowbelowhp"),
-                    0,
-                    100,
-                    new Accessor<float>(
-                        () => profile.ShowHealthIndicatorBelow * 100f,
-                        value => profile.ShowHealthIndicatorBelow = value / 100f
-                    ),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_onlyshowbelowhp"), Keywords: [TazLang.Get("mog_kw_hp")])
-                ),
-                Option.Slider(
-                    TazLang.Get("mog_tazuo_size"),
-                    1,
-                    25,
-                    new Accessor<float>(() => profile.HealthIndicatorWidth, f => profile.HealthIndicatorWidth = (int)f),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_size"), Keywords: [TazLang.Get("mog_kw_size")])
-                )
-            ).WithSearch(new SearchMetadata(TazLang.Get("mog_tazuo_healthbarindicator"), Keywords: [TazLang.Get("mog_kw_indicator"), TazLang.Get("mog_kw_border")]))
-        );
-    }
-
-    private static OptionFragment Nameplates() =>
-        OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_nameplates", "Nameplates") },
-            NameplatesTab.GetContent()
-        );
-
-    private static OptionFragment NameColors()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("mog_mobilestab_hues_huemobilebynotoriety") },
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_innocentcolor"),
-                new Accessor<ushort>(() => profile.InnocentHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_innocentcolor"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_innocent")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_beneficialspell"),
-                new Accessor<ushort>(() => profile.BeneficHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_beneficialspell"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_beneficial")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_friendcolor"),
-                new Accessor<ushort>(() => profile.FriendHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_friendcolor"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_friend")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_harmfulspell"),
-                new Accessor<ushort>(() => profile.HarmfulHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_harmfulspell"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_harmful")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_criminal"),
-                new Accessor<ushort>(() => profile.CriminalHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_criminal"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_criminal")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_neutralspell"),
-                new Accessor<ushort>(() => profile.NeutralHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_neutralspell"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_neutral")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_canbeattackedhue"),
-                new Accessor<ushort>(() => profile.CanAttackHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_canbeattackedhue"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_attack")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_murderer"),
-                new Accessor<ushort>(() => profile.MurdererHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_murderer"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_murderer")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_combattab_spells_enemy"),
-                new Accessor<ushort>(() => profile.EnemyHue),
-                new SearchMetadata(TazLang.Get("mog_combattab_spells_enemy"), Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_enemy")])
-            )
-        ).WithSearch(new SearchMetadata(Tags: [TazLang.Get("mog_kw_mobile"), TazLang.Get("mog_kw_notoriety")]));
-    }
-
-    private static OptionFragment Enemies()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_enemies", "Enemies") },
+            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_bars", "Health Bars") },
             Option.Checkbox(
-                TazLang.Get("mog_general_disablegrayenemies"),
-                new Accessor<bool>(() => profile.DisableGrayEnemies),
-                search: new SearchMetadata(TazLang.Get("mog_general_disablegrayenemies"), Keywords: [TazLang.Get("mog_kw_enemy"), TazLang.Get("mog_kw_disable")])
+                TazLang.Get("mog_general_modernhealthbars"),
+                new Accessor<bool>(() => profile.CustomBarsToggled),
+                search: new SearchMetadata(TazLang.Get("mog_general_modernhealthbars"), Keywords: [TazLang.Get("mog_kw_modern")])
+            ),
+            Option.ComboBox(TazLang.Get("mog_general_closehpgumpswhen"), new Accessor<int>(() => profile.CloseHealthBarType), [
+                    TazLang.Get("mog_general_closehpoptdisable"), TazLang.Get("mog_general_closehpoptoor"),
+                    TazLang.Get("mog_general_closehpoptdead"), TazLang.Get("mog_general_closehpoptboth")
+                ],
+                search: new SearchMetadata(TazLang.Get("mog_general_closehpgumpswhen"), Keywords: [TazLang.Get("mog_kw_close")])
+            ),
+            Option.Checkbox(
+                openLabel,
+                new Accessor<bool>(() => profile.OpenHealthBarForLastAttack),
+                search: new SearchMetadata(openLabel, Keywords: [TazLang.Get("mog_kw_last"), TazLang.Get("mog_kw_attack")])
             )
+        );
+    }
+
+    private static OptionFragment HealAndCure()
+    {
+        Profile profile = ProfileManager.CurrentProfile;
+        string healCureAllLabel = TazLang.Get("healthbar_healcureall", "Show heal/cure buttons on all health bars (except invulnerable)");
+        string healCurePetsLabel = TazLang.Get("healthbar_healcurepets", "Show heal/cure buttons on pet health bars");
+        string quickHealActionLabel = TazLang.Get("healthbar_quickhealaction", "Quick heal action");
+        string quickCureActionLabel = TazLang.Get("healthbar_quickcureaction", "Quick cure action");
+
+        return OptionsUi.VisualContainer(
+            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_healandcure", "Heal and Cure Buttons") },
+            Option.Checkbox(
+                healCureAllLabel,
+                new Accessor<bool>(() => profile.ShowHealCureButtonsAllHealthbars),
+                search: new SearchMetadata(healCureAllLabel, Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_heal")])
+            ),
+            Option.Checkbox(
+                healCurePetsLabel,
+                new Accessor<bool>(() => profile.ShowHealCureButtonsPets),
+                search: new SearchMetadata(healCurePetsLabel, Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_heal")])
+            ),
+            Option.LComboBox(
+                quickHealActionLabel,
+                new Accessor<HealthBarQuickAction>(() => profile.QuickHealAction),
+                "healthbar_quickaction_",
+                search: new SearchMetadata(quickHealActionLabel, Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_heal")])
+            ),
+            Option.LComboBox(
+                quickCureActionLabel,
+                new Accessor<HealthBarQuickAction>(() => profile.QuickCureAction),
+                "healthbar_quickaction_",
+                search: new SearchMetadata(quickCureActionLabel, Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_cure")])
+            )
+        );
+    }
+
+    private static OptionFragment Dragging()
+    {
+        Profile profile = ProfileManager.CurrentProfile;
+
+        return OptionsUi.VisualContainer(
+            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_dragging", "Dragging") },
+            OptionsUi.CheckBoxGroup(
+                new PropertyBinder(new Accessor<bool>(() => profile.EnableDragSelect), TazLang.Get("mog_general_dragselecthp")),
+                Option.Checkbox(
+                    TazLang.Get("mog_general_draganchored"),
+                    new Accessor<bool>(() => profile.DragSelectAsAnchor),
+                    search: new SearchMetadata(TazLang.Get("mog_general_draganchored"), Keywords: [TazLang.Get("mog_kw_drag"), TazLang.Get("mog_kw_select")])
+                ),
+                Option.ComboBox(
+                    TazLang.Get("mog_general_dragkeymod"),
+                    new Accessor<int>(() => profile.DragSelectModifierKey),
+                    [
+                        TazLang.Get("mog_general_sharednone"),
+                        TazLang.Get("mog_general_sharedctrl"),
+                        TazLang.Get("mog_general_sharedshift"),
+                        TazLang.Get("mog_general_sharedalt")
+                    ],
+                    search: new SearchMetadata(TazLang.Get("mog_general_dragkeymod"), Keywords: [TazLang.Get("mog_kw_drag"), TazLang.Get("mog_kw_modifier")])
+                )
+            ).WithSearch(new SearchMetadata(TazLang.Get("mog_general_dragselecthp"), Keywords: [TazLang.Get("mog_kw_drag"), TazLang.Get("mog_kw_select")]))
+        );
+    }
+
+    private static OptionFragment HealthLine()
+    {
+        Profile profile = ProfileManager.CurrentProfile;
+
+        return OptionsUi.VisualContainer(
+            new VisualContainerProps { LabelText = TazLang.Get("options_healthbars_healthline", "Under Creatures") },
+            OptionsUi.CheckBoxGroup(
+                new PropertyBinder(new Accessor<bool>(() => profile.ShowMobilesHP), TazLang.Get("mog_mobilestab_highlighting_showmobilehp")),
+                Option.ComboBox(
+                    TazLang.Get("mog_mobilestab_highlighting_mobilehptype"),
+                    new Accessor<int>(() => profile.MobileHPType),
+                    [TazLang.Get("mog_general_hptypeperc"), TazLang.Get("mog_general_hptypebar"), TazLang.Get("mog_general_hptypenboth")],
+                    search: new SearchMetadata(TazLang.Get("mog_mobilestab_highlighting_mobilehptype"), Keywords: [TazLang.Get("mog_kw_hp"), TazLang.Get("mog_kw_health"), TazLang.Get("mog_kw_type")])
+                ),
+                Option.ComboBox(
+                    TazLang.Get("mog_mobilestab_highlighting_hpshowwhen"),
+                    new Accessor<int>(() => profile.MobileHPShowWhen),
+                    [TazLang.Get("mog_general_hpshowwhen_always"), TazLang.Get("mog_general_hpshowwhen_less100"), TazLang.Get("mog_general_hpshowwhen_smart")],
+                    search: new SearchMetadata(TazLang.Get("mog_mobilestab_highlighting_hpshowwhen"), Keywords: [TazLang.Get("mog_kw_hp"), TazLang.Get("mog_kw_health"), TazLang.Get("mog_kw_show")])
+                )
+            ).WithSearch(new SearchMetadata(Keywords: [TazLang.Get("mog_kw_hp"), TazLang.Get("mog_kw_health")]))
         );
     }
 }

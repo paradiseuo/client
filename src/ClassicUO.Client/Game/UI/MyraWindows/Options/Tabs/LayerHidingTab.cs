@@ -22,13 +22,6 @@ public static class LayerHidingTab
 
         return OptionsUi.CheckBoxGroup(
             new PropertyBinder(new Accessor<bool>(() => profile.HiddenLayersEnabled), TazLang.Get("mog_layerhidingtab_enablelayerhiding")),
-            Option.Checkbox(
-                TazLang.Get("mog_layerhidingtab_onlyforyourself"),
-                new Accessor<bool>(() => profile.HideLayersForSelf),
-                TazLang.Get("mog_layerhidingtab_onlyforyourselftooltip"),
-                search: new SearchMetadata(TazLang.Get("mog_layerhidingtab_onlyforyourself"), Keywords: [TazLang.Get("mog_kw_self")])
-            ),
-            Option.Spacer(),
             Option.Custom(() => new MyraLabel(TazLang.Get("mog_layerhidingtab_hidefollowinglayers"), MyraLabel.TextStyle.P), new SearchMetadata(TazLang.Get("mog_layerhidingtab_hidefollowinglayers"))),
             GetLayerBoxesFragment()
         ).WithSearch(new SearchMetadata(TazLang.Get("mog_layerhidingtab_label"), Tags: [TazLang.Get("mog_kw_layer"), TazLang.Get("mog_kw_hide")]));

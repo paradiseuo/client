@@ -20,7 +20,7 @@ namespace ClassicUO.Configuration
         public bool EnableEnhancedPackets { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>When enabled, corpses that have already been opened are not auto-opened again.</summary>
-        public bool DoNotReopenCorpses { get; set => SetProperty(ref field, value); } = false;
+        [JsonIgnore] public bool DoNotReopenCorpses { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>
         /// When true, swapping an equipped item on paperdoll drop uses the KR equip macro packet

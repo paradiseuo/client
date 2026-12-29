@@ -26,24 +26,24 @@ namespace ClassicUO.Configuration
         /// When true, auto-open uses doors regardless of their open/closed state, so doors the
         /// player walks past are toggled (opened or closed) instead of only opened.
         /// </summary>
-        public bool AutoCloseDoors { get; set; } = true;
+        [JsonIgnore] public bool AutoCloseDoors { get; set; }
 
         /// <summary>
         /// When true, use the modern color picker gump for selecting hues.
         /// </summary>
-        public bool UseModernColorPicker { get; set; }
+        [JsonIgnore] public bool UseModernColorPicker { get; set; } = true;
 
         /// <summary>
         /// When true, show a translucent ghost of the held item on the ground tile it would land on
         /// while dragging it over the world.
         /// </summary>
-        public bool ShowDragItemPreview { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool ShowDragItemPreview { get; set => SetProperty(ref field, value); } = true;
 
         /// <summary>
         /// When true, dropping a wearable onto a paperdoll layer that already holds an item queues
         /// unequipping the existing item and then equipping the dropped one, instead of doing nothing.
         /// </summary>
-        public bool SwapEquippedOnPaperdollDrop { get; set => SetProperty(ref field, value); } = true;
+        [JsonIgnore] public bool SwapEquippedOnPaperdollDrop { get; set => SetProperty(ref field, value); } = true;
         public bool UseCircleOfTransparency { get; set => SetProperty(ref field, value); }
         public int CircleOfTransparencyRadius { get; set => SetProperty(ref field, value); } = Constants.MAX_CIRCLE_OF_TRANSPARENCY_RADIUS / 2;
         public int CircleOfTransparencyType { get; set => SetProperty(ref field, value); } // 0 = normal, 1 = like original client
@@ -80,7 +80,7 @@ namespace ClassicUO.Configuration
         /// <summary>
         /// Maximum width in pixels of a system chat message line before it wraps.
         /// </summary>
-        public int SystemChatMaxWidth { get; set => SetProperty(ref field, value); } = 320;
+        [JsonIgnore] public int SystemChatMaxWidth { get; set => SetProperty(ref field, value); } = 320;
 
         /// <summary>
         /// Only applies when there is only 1 server available
@@ -89,10 +89,10 @@ namespace ClassicUO.Configuration
         public float GlobalScale { get; set => SetProperty(ref field, value); } = 1f;
 
         /// <summary>TrueType font used for the names and timers on the improved buff bar.</summary>
-        public string BuffBarFont { get; set => SetProperty(ref field, value); } = EmbeddedFontNames.AVADONIAN;
+        [JsonIgnore] public string BuffBarFont { get; set => SetProperty(ref field, value); } = EmbeddedFontNames.AVADONIAN;
 
         /// <summary>TrueType font size used for the names and timers on the improved buff bar.</summary>
-        public int BuffBarFontSize { get; set => SetProperty(ref field, value); } = 14;
+        [JsonIgnore] public int BuffBarFontSize { get; set => SetProperty(ref field, value); } = 14;
 
         /// <summary>Web map journal panel width.</summary>
         public int WebMapJournalWidth { get; set => SetProperty(ref field, value); } = 400;

@@ -65,6 +65,31 @@ public static class VisualEffectsTab
             .AddTab(profiles, OverlayProfilesTab.GetContent, new SearchMetadata(profiles, [profiles], [ProfileKeywords]));
     }
 
+    /// <summary>Returns only the switches: all effects, the overlays, and the shaking.</summary>
+    /// <returns>The option source.</returns>
+    internal static OptionFragment GetSwitches()
+    {
+        DecorationSettings settings = DecorationSettings.Current;
+
+        return OptionsUi.Vertical(
+            Option.Custom(BuildPseWarningBanner),
+            OptionsUi.CheckBoxGroup(
+                new PropertyBinder(
+                    new Accessor<bool>(() => settings.Enabled),
+                    TazLang.Get("visualeffects_masterenabled", "Enable screen decorations")
+                ) { Gate = PseWarningGate },
+                Option.Checkbox(
+                    TazLang.Get("visualeffects_overlaysenabled", "Enable screen overlays"),
+                    new Accessor<bool>(() => settings.Overlays.Enabled)
+                ),
+                Option.Checkbox(
+                    TazLang.Get("visualeffects_shakeenabled", "Enable screen shake"),
+                    new Accessor<bool>(() => settings.Shake.Enabled)
+                )
+            ).WithSearch(new SearchMetadata(Keywords: [OverlayKeyword, ShakeKeyword, EffectsKeyword, PseKeywords]))
+        );
+    }
+
     #endregion
 
     #region Private methods

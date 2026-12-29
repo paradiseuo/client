@@ -11,7 +11,6 @@ using ClassicUO.Network;
 using ClassicUO.Renderer;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
-using ClassicUO.Utility.Platforms;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
@@ -24,11 +23,9 @@ namespace ClassicUO.Game.UI.Gumps
     {
         /// <summary>
         /// Shows the "More +" menu, which holds the entries players don't need: Radar Map, the extra tools, and
-        /// the developer windows. To bring back a single entry, move its line into the Tools or Info menu.
+        /// the developer windows. To bring one back, give it its own button.
         /// </summary>
         private static readonly bool _showMoreMenu = false;
-
-        private const string WIKI_URL = "https://paradiseuo.com/";
 
         private const byte LABEL_FONT = 1;
 
@@ -129,10 +126,12 @@ namespace ClassicUO.Game.UI.Gumps
 
             AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.ToggleQuestMenu(World));
             AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)));
+            AddActionButton(ref startX, TazLang.Get("topbargump_looter", "Looter"), () => Toggle(UIManager.GetGump<NearbyLootGump>(), () => UIManager.Add(new NearbyLootGump(World))));
+            AddActionButton(ref startX, TazLang.Get("topbargump_scripts", "Scripts"), () => Toggle(UIManager.GetGump<ScriptManagerWindow>(), ScriptManagerWindow.Show));
+            AddActionButton(ref startX, TazLang.Get("topbargump_macros", "Macros"), () => Toggle(UIManager.GetGump<MacrosWindow>(), MacrosWindow.Show));
+            AddActionButton(ref startX, TazLang.Get("topbargump_agents", "Agents"), () => Toggle(UIManager.GetGump<AgentsWindow>(), AgentsWindow.Show));
             _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump);
             _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump);
-            AddMenuButton(ref startX, TazLang.Get("topbargump_tools", "Tools"), BuildToolsMenu());
-            AddMenuButton(ref startX, TazLang.Get("topbargump_info", "Info"), BuildInfoMenu());
             AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)));
             AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
 
@@ -339,30 +338,6 @@ namespace ClassicUO.Game.UI.Gumps
         private void AddMenuButton(ref int startX, string text, ContextMenuControl menu) =>
             AddActionButton(ref startX, text, menu.Show);
 
-        private ContextMenuControl BuildToolsMenu()
-        {
-            var menu = new ContextMenuControl(this);
-            menu.Add(TazLang.Get("topbargump_macros", "Macros"), MacrosWindow.Show);
-            menu.Add(TazLang.Get("topbargump_scripts", "Scripts"), ScriptManagerWindow.Show);
-            menu.Add(TazLang.Get("topbargump_assistant", "Assistant"), AssistantWindow.Show);
-            menu.Add(TazLang.Get("topbargump_loothelper", "Loot Helper"), () => UIManager.Add(new NearbyLootGump(World)));
-            menu.Add(TazLang.Get("topbargump_newactionbar", "New Action Bar"), PromptNewActionBar);
-            menu.Add(TazLang.Get("topbargump_objectlookup", "Object Lookup"), TargetObjectLookup);
-
-            return menu;
-        }
-
-        private ContextMenuControl BuildInfoMenu()
-        {
-            var menu = new ContextMenuControl(this);
-            menu.Add(TazLang.Get("topbargump_wiki", "Wiki"), () => PlatformHelper.LaunchBrowser(WIKI_URL));
-            menu.Add(TazLang.Get("topbargump_help", "Help"), () => GameActions.RequestHelp());
-            menu.Add(TazLang.Get("topbargump_togglenameplates", "Nameplates"), () => World.NameOverHeadManager.ToggleOverheads());
-            menu.Add(TazLang.Get("topbargump_buffs", "Buffs"), () => GameActions.OpenBuffBar(World));
-
-            return menu;
-        }
-
         private ContextMenuControl BuildMoreMenu()
         {
             var menu = new ContextMenuControl(this);
@@ -383,25 +358,6 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(devSubmenu);
 
             return menu;
-        }
-
-        private void PromptNewActionBar() =>
-            new PromptPopupWindow(
-                TazLang.Get("actionbar_newtitle", "New action bar"),
-                TazLang.Get("actionbar_newmessage", "Name for the new action bar:"),
-                name => ActionBarGump.Create(World, name),
-                TazLang.Get("uicommons_create", "Create"),
-                TazLang.Get("uicommons_cancel", "Cancel")
-            );
-
-        private void TargetObjectLookup()
-        {
-            if (World.TargetManager.IsTargeting)
-            {
-                World.TargetManager.CancelTarget();
-            }
-
-            World.TargetManager.SetTargeting(CursorTarget.SetTargetClientSide, CursorType.Target, TargetType.Neutral);
         }
 
         private void ToggleDebugGump()
