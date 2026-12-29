@@ -57,7 +57,6 @@ namespace ClassicUO.Game
             InfoBars = new InfoBarManager(this);
             DurabilityManager = new DurabilityManager(this);
             OPL = new ObjectPropertiesListManager(this);
-            CoolDownBarManager = new CoolDownBarManager(this);
 
             ProfileManager.CurrentProfileChanged += OnCurrentProfileChanged;
             ApplyWeatherFromProfile();
@@ -181,8 +180,6 @@ namespace ClassicUO.Game
         public WorldTextManager WorldTextManager { get; }
 
         public JournalManager Journal { get; } = new JournalManager();
-
-        public CoolDownBarManager CoolDownBarManager { get; }
 
 
         // The map the server last asked for. Login sends it before the dynamic map definitions, so a map

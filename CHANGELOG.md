@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/29/26
+* ***Removed:*** Cooldown bars set off by messages, and their editor in the options. The buff bar shows how long effects last. A script can still make a bar of its own
 * ***Change:*** The shared scripts' skill categories are inside one category, Skill Training, which starts closed, so the list is only that and Utility until it's opened
 * ***Change:*** The options have small tabs in place of nine long pages, in groups: Playing, Windows, Screen, Sound and Chat, and Other. Hotkeys, filters, friends, graphic replacements, and the item database have tabs there, and most labels are plainer
 * ***Change:*** Settings that few would change are gone from the options, and everyone has the same value for them. Some of those values are new: items in original containers scale with the window, opened corpses don't open again, health bars are saved at logout, nameplates avoid each other, enemies aren't grayed, party members have their own aura color, and doors aren't closed behind the player
