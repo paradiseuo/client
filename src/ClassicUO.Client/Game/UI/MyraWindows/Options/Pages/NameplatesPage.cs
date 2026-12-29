@@ -1,5 +1,6 @@
 using ClassicUO.Common;
 using ClassicUO.Configuration;
+using ClassicUO.Game.Managers;
 using ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 
@@ -26,7 +27,7 @@ internal static class NameplatesPage
             Option.Checkbox(
                 TazLang.Get("assistant_shownameplates"),
                 new Accessor<bool>(
-                    () => World.Instance.NameOverHeadManager.IsPermaToggled,
+                    () => NameOverHeadManager.IsPermaToggled,
                     World.Instance.NameOverHeadManager.SetOverheadToggled
                 )
             ),
