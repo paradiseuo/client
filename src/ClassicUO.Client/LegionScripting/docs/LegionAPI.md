@@ -2444,7 +2444,7 @@ API.SetStatLock("str", "locked")
 
 ### Logout
 
-Logs out and closes the client.
+Logs out, back to the account's character list.
 
 **Example:**
 

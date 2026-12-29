@@ -3104,7 +3104,7 @@ def SetStatLock(stat: "str", up_down_locked: "str") -> None:
 
 def Logout() -> None:
     """
-    Logs out and closes the client.
+    Logs out, back to the account's character list.
     
     **Example:**
     

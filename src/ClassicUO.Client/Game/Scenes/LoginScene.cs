@@ -37,11 +37,15 @@ namespace ClassicUO.Game.Scenes
         private LoginSteps _lastLoginStep;
         private bool _autoLogin;
         private readonly World _world;
+        private readonly bool _logInAgain;
 
-        public LoginScene(World world)
+        /// <param name="world">The world to log in to.</param>
+        /// <param name="logInAgain">Whether to log in to the last account again, up to its character list.</param>
+        public LoginScene(World world, bool logInAgain = false)
         {
             Instance?.Dispose();
             _world = world;
+            _logInAgain = logInAgain && !string.IsNullOrEmpty(Account);
             Instance = this;
             LoginHandshake.Instance.ShouldReconnect = Settings.GlobalSettings.Reconnect;
             LoginHandshake.Instance.LoginStepChanged += OnLoginStepChanged;
@@ -72,7 +76,7 @@ namespace ClassicUO.Game.Scenes
         public string PopupMessage { get; set; }
         public byte ServerIndex => LoginHandshake.Instance.ServerIndex;
         public static string Account { get; internal set; }
-        private string Password { get; set; }
+        private static string Password { get; set; }
         public bool CanAutologin => _autoLogin || Reconnect;
         public (int min, int max) LoginDelay => LoginHandshake.Instance.LoginDelay;
 
@@ -84,7 +88,8 @@ namespace ClassicUO.Game.Scenes
 
             Client.Game.Window.AllowUserResizing = false;
 
-            _autoLogin = Settings.GlobalSettings.AutoLogin;
+            // Auto login enters the game with the last character, so it's skipped for a player who just left it.
+            _autoLogin = Settings.GlobalSettings.AutoLogin && !_logInAgain;
 
             UIManager.Add(new LoginBackground(_world));
 
@@ -124,7 +129,12 @@ namespace ClassicUO.Game.Scenes
 
             Client.Game.Audio.PlayMusic(Client.Game.Audio.LoginMusicIndex, false, true);
 
-            if (CanAutologin && CurrentLoginStep != LoginSteps.Main || CUOEnviroment.SkipLoginScreen && _currentGump != null)
+            if (_logInAgain)
+            {
+                // The password from the last login, since it may never have been saved.
+                Connect(Account, Password);
+            }
+            else if (CanAutologin && CurrentLoginStep != LoginSteps.Main || CUOEnviroment.SkipLoginScreen && _currentGump != null)
             {
                 if (!string.IsNullOrEmpty(Settings.GlobalSettings.Username))
                 {
