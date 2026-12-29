@@ -18,7 +18,6 @@ using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 using Myra.Graphics2D.UI.Styles;
-using Myra.Graphics2D.UI.WrapPanel;
 
 namespace ClassicUO.Game.UI.MyraWindows.Options;
 
@@ -41,13 +40,13 @@ public class OptionsWindow : MyraControl
     private const int MIN_HEIGHT = 250;
 
     /// <summary>Wide enough that no page's longest row is cut off.</summary>
-    private const int MIN_WIDTH = 640;
+    private const int MIN_WIDTH = 680;
 
     private const int MAX_HEIGHT = 1050;
     private const int MAX_WIDTH = 1200;
 
     /// <summary>The size the window opens at on every page, until it's resized by hand. Longer pages scroll.</summary>
-    private static readonly Point _defaultSize = new(820, 620);
+    private static readonly Point _defaultSize = new(860, 620);
 
     private const int SEARCH_DEBOUNCE_MS = 500;
 
@@ -61,7 +60,16 @@ public class OptionsWindow : MyraControl
     private const int RESULTS_CHROME_ALLOWANCE = 24;
 
     /// <summary>Width of every category button, so the longest name doesn't stick out of the column.</summary>
-    private const int RAIL_WIDTH = 135;
+    private const int RAIL_WIDTH = 155;
+
+    /// <summary>Space kept beside the tabs for their scroll bar, so it never covers one.</summary>
+    private const int RAIL_SCROLLBAR_WIDTH = 20;
+
+    /// <summary>Space between the tabs.</summary>
+    private const int RAIL_SPACING = 2;
+
+    /// <summary>Space over each group's name, which sets it apart from the group before it.</summary>
+    private const int RAIL_GROUP_GAP = 12;
 
     /// <summary>
     ///     Resize fires once per mouse-move tick, and re-deciding a row's presentation rebuilds its
@@ -443,12 +451,15 @@ public class OptionsWindow : MyraControl
 
         _mainArea.AddWidget(BuildToolbar(), 0, 0, null, 2);
 
-        WrapPanel categoryPanel = new()
-        {
-            Orientation = Orientation.Vertical, HorizontalSpacing = MyraStyle.STANDARD_SPACING, VerticalSpacing = MyraStyle.STANDARD_SPACING
-        };
+        // One column at any height: a WrapPanel would start another beside it, and scroll sideways.
+        var categoryPanel = new VerticalStackPanel { Spacing = RAIL_SPACING };
 
-        _categoryScroller = categoryPanel.WrapInScroll(MAX_HEIGHT);
+        _categoryScroller = new ScrollViewer
+        {
+            ShowHorizontalScrollBar = false,
+            MinWidth = RAIL_WIDTH + RAIL_SCROLLBAR_WIDTH,
+            Content = categoryPanel
+        };
         _mainArea.AddWidget(_categoryScroller, 1, 0);
 
         _pageScroller.Content = _optionsPanel;
@@ -469,7 +480,12 @@ public class OptionsWindow : MyraControl
         foreach (OptionCategory category in _categories)
         {
             if (category.Group != null)
-                categoryPanel.Widgets.Add(new MyraLabel(category.Group, MyraLabel.TextStyle.H3));
+            {
+                categoryPanel.Widgets.Add(new MyraLabel(category.Group, MyraLabel.TextStyle.H3)
+                {
+                    Margin = new Thickness(0, categoryPanel.Widgets.Count == 0 ? 0 : RAIL_GROUP_GAP, 0, 0)
+                });
+            }
 
             categoryPanel.Widgets.Add(GetCategoryButton(category.Label));
         }

@@ -9,6 +9,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** The menu bar has Looter, Scripts, Macros, and Agents. Tools, Info, and the Assistant are gone, and what else they had is in the options: Wiki, Help, and Object Lookup under Help, New Action Bar under Other Windows, and the switches for nameplates and the buff bar on their own tabs
 * ***New:*** Agents is its own window, with auto loot, scavenging, dressing, buying, selling, bandaging, healing, organizing, and stat locks
 * ***Change:*** Screen effects are three switches, without the rules and looks behind them
+* ***Fix:*** The options' tabs are in one column that scrolls up and down, instead of three that scroll sideways
 
 ## 12/28/26
 * ***Change:*** A shared script that isn't named after a skill is listed in the category that shares its folder's name, so Kindling is with the gathering skills
