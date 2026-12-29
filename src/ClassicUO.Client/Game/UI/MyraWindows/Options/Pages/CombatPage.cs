@@ -101,7 +101,7 @@ internal static class CombatPage
         Profile profile = ProfileManager.CurrentProfile;
 
         return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_combat_hands", "Hands and Mounts") },
+            new VisualContainerProps { LabelText = TazLang.Get("options_combat_hands", "Hands") },
             Option.Checkbox(
                 TazLang.Get("assistant_autounequipforspellcasting"),
                 new Accessor<bool>(() => profile.AutoUnequipForSpellCasting),
@@ -111,11 +111,6 @@ internal static class CombatPage
                 TazLang.Get("assistant_autounequipforpotions"),
                 new Accessor<bool>(() => profile.AutoUnequipForPotions),
                 TazLang.Get("assistant_autounequipforpotions_tooltip")
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_general_disabledismountwarmode"),
-                new Accessor<bool>(() => profile.DisableDismountInWarMode),
-                search: new SearchMetadata(TazLang.Get("mog_general_disabledismountwarmode"), Keywords: [TazLang.Get("mog_kw_dismount"), TazLang.Get("mog_kw_warmode")])
             )
         );
     }

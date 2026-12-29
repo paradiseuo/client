@@ -29,6 +29,9 @@ namespace ClassicUO.Game.UI.Gumps
 
         private const byte LABEL_FONT = 1;
 
+        /// <summary>How bright the label's hue is, the same as <see cref="RenderedText" /> uses.</summary>
+        private const byte LABEL_CELL = 30;
+
         /// <summary>Space on each side of a button's label.</summary>
         private const int LABEL_PADDING = 10;
 
@@ -43,13 +46,22 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>How far the bar's stone is darkened, from 0 to 1.</summary>
         private const float BAR_SHADE = 0.7f;
 
-        /// <summary>Nearly white, to stand out on the buttons' dark backing.</summary>
-        private const ushort LABEL_HUE = 0x0481;
+        /// <summary>Gold, for the character: from the paperdoll to the journal.</summary>
+        private const ushort CHARACTER_HUE = 0x0035;
 
-        private const ushort LABEL_HOVER_HUE = 0x0036;
+        /// <summary>Light blue, for the map and the tools that help with playing.</summary>
+        private const ushort TOOLS_HUE = 0x005A;
 
-        /// <summary>Height of a label with no letters that hang below the line, which every label is centered by.</summary>
-        private readonly int _labelHeight = MeasureLabel("S");
+        /// <summary>Green, for the client itself: its readouts, options, and quitting.</summary>
+        private const ushort CLIENT_HUE = 0x0044;
+
+        /// <summary>Nearly white, so it stands out from all three colors.</summary>
+        private const ushort LABEL_HOVER_HUE = 0x0481;
+
+        /// <summary>
+        /// The letters of a label with none that hang below the line. Every label is as high as this one, so they stay level.
+        /// </summary>
+        private readonly Rectangle _capitalInk = MeasureInk("S");
 
         /// <summary>How often the FPS and ping buttons change, in milliseconds, slow enough to read.</summary>
         private const int READOUT_INTERVAL = 500;
@@ -101,15 +113,18 @@ namespace ClassicUO.Game.UI.Gumps
 
             int startX = 30;
 
-            AddActionButton(ref startX, TazLang.Get("topbargump_paperdoll", "Paperdoll"), TogglePaperdoll);
-            AddActionButton(ref startX, TazLang.Get("topbargump_status", "Status"), ToggleStatus);
-            AddActionButton(ref startX, cliloc.GetString(3000431, TazLang.Get("inventory")), ToggleBackpack);
-            AddActionButton(ref startX, TazLang.Get("topbargump_skills", "Skills"), ToggleSkills);
+            AddActionButton(ref startX, TazLang.Get("topbargump_paperdoll", "Paperdoll"), TogglePaperdoll, CHARACTER_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_status", "Status"), ToggleStatus, CHARACTER_HUE);
+            AddActionButton(ref startX, cliloc.GetString(3000431, TazLang.Get("inventory")), ToggleBackpack, CHARACTER_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_skills", "Skills"), ToggleSkills, CHARACTER_HUE);
+
+            AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.ToggleQuestMenu(World), CHARACTER_HUE);
 
             RighClickableButton journalButton = AddActionButton(
                 ref startX,
                 cliloc.GetString(3000129, TazLang.Get("journal")),
-                ToggleJournal
+                ToggleJournal,
+                CHARACTER_HUE
             );
             journalButton.ContextMenu = new ContextMenuControl(this);
             journalButton.ContextMenu.Add(
@@ -124,16 +139,15 @@ namespace ClassicUO.Game.UI.Gumps
                 }
             };
 
-            AddActionButton(ref startX, TazLang.Get("topbargump_quests", "Quests"), () => GameActions.ToggleQuestMenu(World));
-            AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)));
-            AddActionButton(ref startX, TazLang.Get("topbargump_looter", "Looter"), () => Toggle(UIManager.GetGump<NearbyLootGump>(), () => UIManager.Add(new NearbyLootGump(World))));
-            AddActionButton(ref startX, TazLang.Get("topbargump_scripts", "Scripts"), () => Toggle(UIManager.GetGump<ScriptManagerWindow>(), ScriptManagerWindow.Show));
-            AddActionButton(ref startX, TazLang.Get("topbargump_macros", "Macros"), () => Toggle(UIManager.GetGump<MacrosWindow>(), MacrosWindow.Show));
-            AddActionButton(ref startX, TazLang.Get("topbargump_agents", "Agents"), () => Toggle(UIManager.GetGump<AgentsWindow>(), AgentsWindow.Show));
-            _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump);
-            _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump);
-            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)));
-            AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame());
+            AddActionButton(ref startX, TazLang.Get("topbargump_map", "Map"), () => Toggle(UIManager.GetGump<WorldMapGump>(), () => GameActions.OpenWorldMap(World)), TOOLS_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_looter", "Looter"), () => Toggle(UIManager.GetGump<NearbyLootGump>(), () => UIManager.Add(new NearbyLootGump(World))), TOOLS_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_scripts", "Scripts"), () => Toggle(UIManager.GetGump<ScriptManagerWindow>(), ScriptManagerWindow.Show), TOOLS_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_macros", "Macros"), () => Toggle(UIManager.GetGump<MacrosWindow>(), MacrosWindow.Show), TOOLS_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_agents", "Agents"), () => Toggle(UIManager.GetGump<AgentsWindow>(), AgentsWindow.Show), TOOLS_HUE);
+            _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump, CLIENT_HUE);
+            _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump, CLIENT_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)), CLIENT_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame(), CLIENT_HUE);
 
             if (_showMoreMenu)
             {
@@ -154,7 +168,7 @@ namespace ClassicUO.Game.UI.Gumps
                         TazLang.Get("topbargump_xmlgumps", "Xml Gumps"),
                         LABEL_FONT,
                         true,
-                        LABEL_HUE,
+                        CLIENT_HUE,
                         LABEL_HOVER_HUE
                     )
                     {
@@ -162,7 +176,7 @@ namespace ClassicUO.Game.UI.Gumps
                         X = startX,
                         Y = BUTTON_Y,
                         FontCenter = true,
-                        CaptionHeight = _labelHeight
+                        CaptionInk = GetLabelInk(TazLang.Get("topbargump_xmlgumps", "Xml Gumps"))
                     },
                     1
                 );
@@ -193,17 +207,19 @@ namespace ClassicUO.Game.UI.Gumps
         /// <param name="startX">Left edge for the new button; moved past it on return.</param>
         /// <param name="text">Button label.</param>
         /// <param name="onClick">Action run when the button is clicked.</param>
+        /// <param name="hue">Color of the label.</param>
         /// <returns>The new button.</returns>
-        private RighClickableButton AddActionButton(ref int startX, string text, System.Action onClick)
+        private RighClickableButton AddActionButton(ref int startX, string text, System.Action onClick, ushort hue)
         {
-            var button = new RighClickableButton(998877, 0x098D, 0x098D, 0x098D, text, LABEL_FONT, true, LABEL_HUE, LABEL_HOVER_HUE)
+            Rectangle ink = GetLabelInk(text);
+            var button = new RighClickableButton(998877, 0x098D, 0x098D, 0x098D, text, LABEL_FONT, true, hue, LABEL_HOVER_HUE)
             {
                 ButtonAction = ButtonAction.Activate,
                 X = startX,
                 Y = BUTTON_Y,
-                Width = Client.Game.UO.FileManager.Fonts.GetWidthUnicode(LABEL_FONT, text) + LABEL_PADDING * 2,
+                Width = ink.Width + LABEL_PADDING * 2,
                 FontCenter = true,
-                CaptionHeight = _labelHeight,
+                CaptionInk = ink,
                 ContainsByBounds = true
             };
             button.MouseUp += (s, e) =>
@@ -223,8 +239,9 @@ namespace ClassicUO.Game.UI.Gumps
         /// <param name="startX">Left edge for the new button; moved past it on return.</param>
         /// <param name="labelKey">Language key of the label, with the number's place in it.</param>
         /// <param name="onClick">Action run when the button is clicked.</param>
-        private RighClickableButton AddReadoutButton(ref int startX, string labelKey, System.Action onClick) =>
-            AddActionButton(ref startX, TazLang.Get(labelKey, ["888"]), onClick);
+        /// <param name="hue">Color of the label.</param>
+        private RighClickableButton AddReadoutButton(ref int startX, string labelKey, System.Action onClick, ushort hue) =>
+            AddActionButton(ref startX, TazLang.Get(labelKey, ["888"]), onClick, hue);
 
         private void UpdateReadouts()
         {
@@ -237,17 +254,51 @@ namespace ClassicUO.Game.UI.Gumps
                 ? "-"
                 : TazLang.Get("topbargump_ping", [System.Math.Min(network.Ping, 999).ToString()]);
 
-            _fpsButton.Caption = TazLang.Get("topbargump_fps", [System.Math.Min(CUOEnviroment.CurrentRefreshRate, 999).ToString()]);
-            _pingButton.Caption = ping;
+            SetLabel(_fpsButton, TazLang.Get("topbargump_fps", [System.Math.Min(CUOEnviroment.CurrentRefreshRate, 999).ToString()]));
+            SetLabel(_pingButton, ping);
         }
 
-        private static int MeasureLabel(string text)
+        private void SetLabel(RighClickableButton button, string text)
         {
-            RenderedText label = RenderedText.Create(text, LABEL_HUE, LABEL_FONT, true);
-            int height = label.Height;
-            label.Destroy();
+            if (button.Caption == text)
+                return;
 
-            return height;
+            button.Caption = text;
+            button.CaptionInk = GetLabelInk(text);
+        }
+
+        /// <summary>Returns what a label is centered by: as wide as its own letters, and as high as a capital.</summary>
+        private Rectangle GetLabelInk(string text)
+        {
+            Rectangle ink = MeasureInk(text);
+
+            return new Rectangle(ink.X, _capitalInk.Y, ink.Width, _capitalInk.Height);
+        }
+
+        /// <summary>Finds the letters within the picture of a label, without the empty space around them.</summary>
+        private static Rectangle MeasureInk(string text)
+        {
+            FontsLoader.FontInfo picture = Client.Game.UO.FileManager.Fonts.GenerateUnicode(
+                LABEL_FONT, text, LABEL_HOVER_HUE, LABEL_CELL, 0, TEXT_ALIGN_TYPE.TS_LEFT, 0, false, 0
+            );
+
+            if (picture.Data == null)
+                return Rectangle.Empty;
+
+            int left = picture.Width, top = picture.Height, right = -1, bottom = -1;
+
+            for (int i = 0; i < picture.Width * picture.Height; i++)
+            {
+                if (picture.Data[i] == 0)
+                    continue;
+
+                left = System.Math.Min(left, i % picture.Width);
+                right = System.Math.Max(right, i % picture.Width);
+                top = System.Math.Min(top, i / picture.Width);
+                bottom = i / picture.Width;
+            }
+
+            return right < 0 ? Rectangle.Empty : new Rectangle(left, top, right - left + 1, bottom - top + 1);
         }
 
         /// <summary>Closes a window that's open, or opens it.</summary>
@@ -336,7 +387,7 @@ namespace ClassicUO.Game.UI.Gumps
         /// <param name="text">Button label.</param>
         /// <param name="menu">Menu shown when the button is clicked.</param>
         private void AddMenuButton(ref int startX, string text, ContextMenuControl menu) =>
-            AddActionButton(ref startX, text, menu.Show);
+            AddActionButton(ref startX, text, menu.Show, CLIENT_HUE);
 
         private ContextMenuControl BuildMoreMenu()
         {

@@ -4,7 +4,7 @@ using ClassicUO.Game.UI.MyraWindows.Widgets;
 
 namespace ClassicUO.Game.UI.MyraWindows.Options.Pages;
 
-/// <summary>Options: clicks, held keys, and controllers.</summary>
+/// <summary>Options: clicks and held keys.</summary>
 internal static class MouseAndKeysPage
 {
     /// <summary>Returns every section of the page.</summary>
@@ -12,8 +12,7 @@ internal static class MouseAndKeysPage
         OptionsUi.Page(
             Mouse(),
             Keys(),
-            Queue(),
-            Controller()
+            Queue()
         );
 
     private static OptionFragment Mouse()
@@ -30,12 +29,6 @@ internal static class MouseAndKeysPage
                 TazLang.Get("mog_general_highlightobjects"),
                 new Accessor<bool>(() => profile.HighlightGameObjects),
                 search: new SearchMetadata(TazLang.Get("mog_general_highlightobjects"), Keywords: [TazLang.Get("mog_kw_highlight")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_misctab_experimental_disablerightleftclickautomove"),
-                new Accessor<bool>(() => profile.DisableAutoMove),
-                search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disablerightleftclickautomove"),
-                    Keywords: [TazLang.Get("mog_kw_automove"), TazLang.Get("mog_kw_click")])
             )
         );
     }
@@ -82,25 +75,6 @@ internal static class MouseAndKeysPage
                 new Accessor<bool>(() => profile.QueueManualItemUses),
                 TazLang.Get("assistant_queueobjectuses_tooltip")
             )
-        );
-    }
-
-    private static OptionFragment Controller()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_mouseandkeys_controller", "Controller") },
-            OptionsUi.CheckBoxGroup(
-                new PropertyBinder(new Accessor<bool>(() => profile.ControllerEnabled), TazLang.Get("mog_movementtab_controller_enablecontroller")),
-                Option.Slider(
-                    TazLang.Get("mog_movementtab_controller_mousesensitivity"),
-                    1,
-                    20,
-                    new Accessor<float>(() => profile.ControllerMouseSensativity, f => profile.ControllerMouseSensativity = (int)f),
-                    search: new SearchMetadata(TazLang.Get("mog_movementtab_controller_mousesensitivity"), Keywords: [TazLang.Get("mog_kw_controller"), TazLang.Get("mog_kw_sensitivity")])
-                )
-            ).WithSearch(new SearchMetadata(TazLang.Get("mog_movementtab_controller_label"), Tags: [TazLang.Get("mog_kw_movement")], Keywords: [TazLang.Get("mog_kw_controller")]))
         );
     }
 }

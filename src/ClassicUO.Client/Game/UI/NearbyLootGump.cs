@@ -20,6 +20,10 @@ namespace ClassicUO.Game.UI
     {
         public const int WIDTH = 250;
         private const int BUTTON_HEIGHT = 20;
+
+        /// <summary>The least it can be resized to, and what it starts at.</summary>
+        public const int MIN_HEIGHT = 200;
+
         private const int LOOT_BUTTON_WIDTH = WIDTH / 2;
         private const ushort LISTED_CORPSE_HUE = 53;
 
@@ -250,8 +254,8 @@ namespace ClassicUO.Game.UI
                 if(steps != 0)
                 {
                     Height = _dragStartH + steps;
-                    if (Height < 200)
-                        Height = 200;
+                    if (Height < MIN_HEIGHT)
+                        Height = MIN_HEIGHT;
                     ProfileManager.CurrentProfile.NearbyLootGumpHeight = Height;
 
 
