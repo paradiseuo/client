@@ -169,10 +169,10 @@ namespace ClassicUO.Game.UI.Controls
         public bool FontCenter { get; set; }
 
         /// <summary>
-        /// Height a centered caption is placed by, or 0 for its own. A row of buttons that shares one keeps its captions
-        /// level, since letters such as p make a caption taller.
+        /// The part of the caption's picture that a centered caption is placed by, or empty for all of it. The picture has
+        /// uneven space around the letters, so centering all of it leaves them off center.
         /// </summary>
-        public int CaptionHeight { get; set; }
+        public Rectangle CaptionInk { get; set; }
 
         public bool ContainsByBounds { get; set; }
 
@@ -251,12 +251,12 @@ namespace ClassicUO.Game.UI.Controls
                 if (FontCenter)
                 {
                     int yoffset = IsClicked ? 1 : 0;
-                    int height = CaptionHeight > 0 ? CaptionHeight : textTexture.Height;
+                    Rectangle ink = CaptionInk.IsEmpty ? new Rectangle(0, 0, textTexture.Width, textTexture.Height) : CaptionInk;
 
                     textTexture.Draw(
                         batcher,
-                        x + ((Width - (int)(textTexture.Width * scale)) >> 1),
-                        y + yoffset + ((Height - (int)(height * scale)) >> 1),
+                        x + ((Width - (int)(ink.Width * scale)) >> 1) - (int)(ink.X * scale),
+                        y + yoffset + ((Height - (int)(ink.Height * scale)) >> 1) - (int)(ink.Y * scale),
                         scale
                     );
                 }
