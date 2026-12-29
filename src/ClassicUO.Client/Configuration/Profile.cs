@@ -32,14 +32,14 @@ using ClassicUO.Game.UI.MyraWindows.Widgets.Search;
 
 namespace ClassicUO.Configuration
 {
-    [JsonIgnore] public enum NamePlateBackgroundMode
+    public enum NamePlateBackgroundMode
     {
         FixedColor,
         NotorietyColor,
         EntityNotorietyColor
     }
 
-    [JsonIgnore] public enum NamePlateHealthBarMode
+    public enum NamePlateHealthBarMode
     {
         StatusColor,
         Green,
@@ -511,8 +511,8 @@ namespace ClassicUO.Configuration
         public bool NamePlateUseNotorietyText { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public bool NamePlateShowMissingHealth { get; set => SetProperty(ref field, value); } = true;
         [JsonIgnore] public int NamePlateCornerRadius { get; set => SetProperty(ref field, Math.Clamp(value, 0, 40)); } = 0;
-        public NamePlateHealthBarMode NamePlateHealthBarMode { get; set => SetProperty(ref field, value); } = NamePlateHealthBarMode.StatusColor;
-        public NamePlateBackgroundMode NamePlateBackgroundMode { get; set => SetProperty(ref field, value); } = NamePlateBackgroundMode.FixedColor;
+        [JsonIgnore] public NamePlateHealthBarMode NamePlateHealthBarMode { get; set => SetProperty(ref field, value); } = NamePlateHealthBarMode.StatusColor;
+        [JsonIgnore] public NamePlateBackgroundMode NamePlateBackgroundMode { get; set => SetProperty(ref field, value); } = NamePlateBackgroundMode.FixedColor;
         [JsonIgnore] public byte NamePlateBackgroundR { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public byte NamePlateBackgroundG { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public byte NamePlateBackgroundB { get; set => SetProperty(ref field, value); }

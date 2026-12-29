@@ -14,7 +14,6 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// <summary>Options tab source for speech text, chat-gradient, and overhead text display settings</summary>
 internal static class SpeechTab
 {
-
     /// <summary>A checkbox for each kind of message, to keep it off the screen.</summary>
     internal static OptionFragment CreateMessageTypeCheckboxes()
     {

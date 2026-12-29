@@ -12,7 +12,6 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// <summary>Options tab source for spell overhead format and visual-range display settings</summary>
 public static class SpellsTab
 {
-
     internal static void OpenConfigDownloadModal() =>
         UIManager.Add
         (

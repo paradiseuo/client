@@ -21,7 +21,6 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// <summary>Options tab source for nameplate display settings and profile-based nameplate configuration</summary>
 public static class NameplatesTab
 {
-
     #region Profiles
 
     /// <summary>The editor for which nameplates show, and the hotkey for each choice.</summary>

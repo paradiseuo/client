@@ -10,7 +10,6 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// <summary>Options tab source for health-bar display and drag-to-lock settings</summary>
 public static class HealthBarsTab
 {
-
     /// <summary>
     /// Builds the mutually-exclusive "one bar" and "stack bars" toggles, with the anchor toggle
     /// nested under stacking. The two toggles intercept their own clicks so only one can be on.
