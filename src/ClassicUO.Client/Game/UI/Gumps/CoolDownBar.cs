@@ -3,6 +3,7 @@ using ClassicUO.Configuration;
 using ClassicUO.Game.Data;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Renderer;
+using FontStashSharp;
 using Microsoft.Xna.Framework;
 using System;
 
@@ -11,6 +12,10 @@ namespace ClassicUO.Game.UI.Gumps
     public class CoolDownBar : Gump
     {
         public const int COOL_DOWN_WIDTH = 180, COOL_DOWN_HEIGHT = 30;
+        // Space between a buff's text and the ends of its bar, and between its name and its number.
+        private const int TEXT_PADDING = 6;
+        // Capitals and digits, whose height the text is centered by. The font's own line has empty space below them.
+        private const string CENTERING_SAMPLE = "H0";
         public static int DEFAULT_X => ProfileManager.CurrentProfile.CoolDownX;
         public static int DEFAULT_Y => ProfileManager.CurrentProfile.CoolDownY;
 
@@ -21,6 +26,9 @@ namespace ClassicUO.Game.UI.Gumps
         private int startX, startY;
         public string Name { get; }
         private readonly bool isBuffBar;
+        private int shownSeconds = -1, shownDigits = -1;
+        private string laidOutFont;
+        private float laidOutSize;
 
         private GumpPic gumpPic;
 
@@ -68,15 +76,16 @@ namespace ClassicUO.Game.UI.Gumps
 
             #region LABELS
             Name = _name;
-            if (_name.Length > 17)
+            if (!isBuffBar && _name.Length > 17)
             {
                 _name = _name.Substring(0, 16) + "..";
             }
 
             if (isBuffBar)
             {
-                nameText = CreateText(_name, background.Width, _hue);
-                timerText = CreateText("------", background.Width, _hue);
+                // The name starts at the left end of the bar, and the number ends at the right.
+                nameText = CreateText(_name, null, _hue, TextHorizontalAlignment.Left);
+                timerText = CreateText(string.Empty, background.Width - TEXT_PADDING * 2, _hue, TextHorizontalAlignment.Right);
             }
             else
             {
@@ -84,10 +93,20 @@ namespace ClassicUO.Game.UI.Gumps
                 timerText = new Label("------", true, _hue, background.Width, style: FontStyle.BlackBorder, align: Assets.TEXT_ALIGN_TYPE.TS_CENTER);
             }
 
-            nameText.X = background.X;
-            timerText.X = background.X;
-            timerText.Y = COOL_DOWN_HEIGHT - timerText.Height - 2;
-            SetText(timerText, string.Empty);
+            if (isBuffBar)
+            {
+                nameText.X = background.X + TEXT_PADDING;
+                timerText.X = background.X + TEXT_PADDING;
+                UpdateTimerText();
+                LayOutBuffText();
+            }
+            else
+            {
+                nameText.X = background.X;
+                timerText.X = background.X;
+                timerText.Y = COOL_DOWN_HEIGHT - timerText.Height - 2;
+                SetText(timerText, string.Empty);
+            }
             #endregion
 
             #region ADD CONTROLS
@@ -100,8 +119,8 @@ namespace ClassicUO.Game.UI.Gumps
             #endregion
         }
 
-        private static TextBox CreateText(string text, int width, ushort hue) =>
-            TextBox.GetOne(text, GetBuffBarFont(), GetBuffBarFontSize(), hue, TextBox.RTLOptions.DefaultCenterStroked(width));
+        private static TextBox CreateText(string text, int? width, ushort hue, TextHorizontalAlignment align) =>
+            TextBox.GetOne(text, GetBuffBarFont(), GetBuffBarFontSize(), hue, TextBox.RTLOptions.DefaultCenterStroked(width).Alignment(align));
 
         private static string GetBuffBarFont()
         {
@@ -129,30 +148,74 @@ namespace ClassicUO.Game.UI.Gumps
         }
 
         /// <summary>
-        /// Applies the machine-wide buff bar font to live bars so option changes take effect without
-        /// re-adding buffs.
+        /// Applies the machine-wide buff bar font to live bars, so option changes take effect without re-adding buffs,
+        /// and fits the name again when the font or the length of the number changes.
         /// </summary>
-        private void SyncBuffBarFont()
+        private void LayOutBuffText()
         {
             if (nameText is not TextBox nameBox || timerText is not TextBox timerBox)
                 return;
 
-            string font = GetBuffBarFont();
+            string fontName = GetBuffBarFont();
             float size = GetBuffBarFontSize();
+            int digits = shownSeconds < 0 ? 0 : shownSeconds.ToString().Length;
 
-            if (nameBox.Font != font)
+            if (laidOutFont == fontName && laidOutSize == size && shownDigits == digits)
+                return;
+
+            laidOutFont = fontName;
+            laidOutSize = size;
+            shownDigits = digits;
+
+            nameBox.Font = timerBox.Font = fontName;
+            nameBox.FontSize = timerBox.FontSize = size;
+
+            SpriteFontBase font = TrueTypeLoader.Instance.GetFont(fontName, size);
+            Bounds ink = font.TextBounds(CENTERING_SAMPLE, Vector2.Zero);
+            nameText.Y = timerText.Y = (int)Math.Round((COOL_DOWN_HEIGHT - (ink.Y + ink.Y2)) / 2f);
+
+            float room = background.Width - TEXT_PADDING * 2;
+
+            if (digits > 0)
+                room -= font.MeasureString(new string('0', digits)).X + TEXT_PADDING;
+
+            nameBox.Text = FitName(font, Name, room);
+        }
+
+        /// <summary>Shortens a name until it fits, ending it with two dots.</summary>
+        /// <param name="font">The font the name is drawn in.</param>
+        /// <param name="name">The full name.</param>
+        /// <param name="room">Pixels it may take.</param>
+        private static string FitName(SpriteFontBase font, string name, float room)
+        {
+            if (font.MeasureString(name).X <= room)
+                return name;
+
+            for (int length = name.Length - 1; length > 0; length--)
             {
-                nameBox.Font = font;
-                timerBox.Font = font;
+                string shortened = name.Substring(0, length).TrimEnd() + "..";
+
+                if (font.MeasureString(shortened).X <= room)
+                    return shortened;
             }
 
-            if (nameBox.FontSize != size)
-            {
-                nameBox.FontSize = size;
-                timerBox.FontSize = size;
-            }
+            return string.Empty;
+        }
 
-            timerText.Y = COOL_DOWN_HEIGHT - timerText.Height - 2;
+        /// <summary>
+        /// Shows the seconds left, or nothing for an hour or more. A text box only gets its stroke in its own update,
+        /// so this has to run before that and never while drawing.
+        /// </summary>
+        private void UpdateTimerText()
+        {
+            TimeSpan remaining = Remaining;
+            int seconds = remaining < TimeSpan.FromMinutes(60) ? Math.Max(0, (int)remaining.TotalSeconds) : -1;
+
+            if (seconds == shownSeconds)
+                return;
+
+            shownSeconds = seconds;
+            SetText(timerText, seconds < 0 ? string.Empty : seconds.ToString());
         }
 
         public TimeSpan Remaining => expire - DateTime.Now;
@@ -173,10 +236,13 @@ namespace ClassicUO.Game.UI.Gumps
 
         public override void Update()
         {
-            base.Update();
-
             if (isBuffBar)
-                SyncBuffBarFont();
+            {
+                UpdateTimerText();
+                LayOutBuffText();
+            }
+
+            base.Update();
 
             if (
                 !isBuffBar &&
@@ -210,7 +276,9 @@ namespace ClassicUO.Game.UI.Gumps
                 if (gumpPic != null)
                     offset = gumpPic.Width;
                 foreground.Width = Math.Max(0, Math.Min(COOL_DOWN_WIDTH - offset, (int)((remaing.TotalSeconds / duration.TotalSeconds) * (COOL_DOWN_WIDTH - offset))));
-                SetText(timerText, ((int)remaing.TotalSeconds).ToString());
+
+                if (!isBuffBar)
+                    SetText(timerText, ((int)remaing.TotalSeconds).ToString());
             }
 
             base.Draw(batcher, x, y);
