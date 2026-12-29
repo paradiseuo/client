@@ -6,6 +6,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Resizing a grid container snaps to whole columns and rows, so nothing is left over around the cells. The window is wider by the scroll bar while there is one, and keeps its columns and rows when the scale or border changes
 * ***New:*** A grid container's options can show its name while it's open, with Show Name, off by default, and move the resize handle to another corner of every container, with Handle Position
 * ***Change:*** The grid container's resize handle is the larger gem that the world map has
+* ***Fix:*** Speech, names, and health over a character sit just above the head, and no longer far above it after a weapon is raised. Things in hand aren't counted, and hats and mounts are
 * ***Fix:*** A backpack that's minimized at logout opens at its full height again next time
 * ***Change:*** The target's health bar first opens under the menu bar, to the right of the player's own, instead of in the corner behind the menu bar
 * ***New:*** A new character starts with its own health bar open, under the menu bar on the left

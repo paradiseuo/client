@@ -449,6 +449,11 @@ namespace ClassicUO.Game.GameObjects
                 outlineColor: OutlineColor
             );
 
+            // The overhead stack sits on the body and what it wears. Things in hand are measured apart, since a raised
+            // weapon would push the stack far above the head.
+            uint bodyGraphic = graphic;
+            int heldTop = 0;
+
             if (!IsEmpty)
             {
                 for (int i = 0; i < Constants.USED_LAYER_COUNT; i++)
@@ -509,6 +514,8 @@ namespace ClassicUO.Game.GameObjects
                                 ? GetGroupForAnimation(this, graphic, true)
                                 : animGroup;
 
+                            int wornTop = FrameInfo.Y;
+
                             DrawInternal(
                                 batcher,
                                 this,
@@ -533,6 +540,12 @@ namespace ClassicUO.Game.GameObjects
                                 layer != Layer.OneHanded && layer != Layer.TwoHanded && charSitting,
                                 outlineColor: OutlineColor
                             );
+
+                            if (layer == Layer.OneHanded || layer == Layer.TwoHanded)
+                            {
+                                heldTop = Math.Min(heldTop, FrameInfo.Y);
+                                FrameInfo.Y = wornTop;
+                            }
 
                             if (layer == Layer.Robe && Settings.GlobalSettings.CustomServer == Settings.CustomServers.Eventine)
                             {
@@ -592,7 +605,8 @@ namespace ClassicUO.Game.GameObjects
             }
             
             // drawY + FrameInfo.Y is the top of the drawn sprite; the simple healthbar and name stack on it.
-            uint lookKey = ((uint)graphic << 16) | (mount != null ? mount.Graphic : 0u);
+            // A hat counts as part of the look, so taking a tall one off lowers the stack again.
+            uint lookKey = (uint)HashCode.Combine(bodyGraphic, mount?.Graphic ?? 0, FindItemByLayer(Layer.Helmet)?.Graphic ?? 0);
             bool isActionFrame = AnimationFromServer && _animationGroup != 0xFF;
             int spriteTopY = drawY - _overheadStackAnchor.Update(Math.Max(0, -FrameInfo.Y), lookKey, !isActionFrame);
 
@@ -631,6 +645,9 @@ namespace ClassicUO.Game.GameObjects
             _overheadStackTopOffset = spriteTopY - (RealScreenPosition.Y + (int)(Offset.Y - Offset.Z));
             _overheadStackTick = Time.Ticks;
             _hasOverheadStack = true;
+
+            // The whole sprite, held things included, for what else uses its bounds.
+            FrameInfo.Y = Math.Min(FrameInfo.Y, heldTop);
 
             FrameInfo.X = Math.Abs(FrameInfo.X);
             FrameInfo.Y = Math.Abs(FrameInfo.Y);
