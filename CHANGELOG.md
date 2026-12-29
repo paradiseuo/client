@@ -14,6 +14,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Health bars, nameplates, and the window title's stats list hit points, stamina, and mana in that order, as the status window does. Mana used to come before stamina
 * ***New:*** An account starts with a fifth macro, Toggle Options on Escape. It does nothing when the same press cancels something, such as a target cursor
 * ***Fix:*** Accounts made before Target Self and Attack Closest Target traded keys get the new ones at their next login, unless the player changed either. They get Toggle Options too, unless Escape is taken
+* ***Change:*** Hide macro target message is on by default for new characters, so a macro that picks a target no longer shows "Target: name" overhead
 * ***Change:*** Return to default zoom after unpressing Ctrl is on by default
 * ***Change:*** The starting towns' descriptions, at character creation, are the shard's own instead of the ones in the UO files, whose shops and lore didn't match
 * ***Change:*** Those descriptions are only a few lines and the town's guild halls, so all of it shows at once, and the scroll bar is gone
