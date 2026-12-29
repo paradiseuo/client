@@ -21,21 +21,10 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// <summary>Options tab source for nameplate display settings and profile-based nameplate configuration</summary>
 public static class NameplatesTab
 {
-    /// <summary>Returns the tab group containing general nameplate settings and profile sub-tabs</summary>
-    internal static OptionTabGroup GetContent() => GetNameplatesMenuTabs();
-
-    private static OptionTabGroup GetNameplatesMenuTabs() =>
-        new OptionTabGroup()
-            .AddTab(TazLang.Get("mog_buttongeneral"), GetGeneralNameplatesSubTabContent, new SearchMetadata(TazLang.Get("mog_buttongeneral"), Keywords: [TazLang.Get("mog_kw_general")]))
-            .AddTab(
-                TazLang.Get("mog_buttonprofiles"),
-                GetProfilesSubTabContentSource,
-                new SearchMetadata(TazLang.Get("mog_buttonprofiles"), Keywords: [TazLang.Get("mog_kw_profile"), TazLang.Get("mog_kw_preset"), TazLang.Get("mog_kw_nameplate")])
-            );
-
     #region Profiles
 
-    private static IOptionSource GetProfilesSubTabContentSource() =>
+    /// <summary>The editor for which nameplates show, and the hotkey for each choice.</summary>
+    internal static OptionFragment GetContent() =>
         // The editor is too large and too dependent on its own surroundings to host in a result row,
         // so it is findable but navigate-only - which is Option.Custom's default.
         OptionsUi.Vertical(
@@ -341,226 +330,16 @@ public static class NameplatesTab
 
     #region General Sub-Tab
 
-    private static IOptionSource GetGeneralNameplatesSubTabContent() =>
-        OptionsUi.Horizontal(GeneralSettingsLeftSide(), GeneralSettingsRightSide())
-            .WithSearch(new SearchMetadata(TazLang.Get("mog_buttongeneral"), [TazLang.Get("mog_kw_nameplate"), TazLang.Get("mog_kw_general")]));
-
-    private static OptionFragment GeneralSettingsLeftSide()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-        const string locNameplatesHealth = "nameplate_health_";
-        string nameWidthLabel = TazLang.Get("nameplate_width", "Name width");
-        string heightLabel = TazLang.Get("nameplate_height", "Height");
-        string cornerRadiusLabel = TazLang.Get("nameplate_cornerradius", "Corner radius");
-        string separateHealthBarWidthLabel = TazLang.Get("nameplate_separatehealthbarwidth", TazLang.Get("mog_tazuo_separatehealthbarwidth"));
-        string healthBarWidthLabel = TazLang.Get("nameplate_healthbarwidth", TazLang.Get("mog_tazuo_healthbarwidth"));
-        string splitHealthBarLabel = TazLang.Get("nameplate_splithealthbar", TazLang.Get("mog_tazuo_splithealthbar"));
-        string presetLabel = TazLang.Get("nameplate_preset", TazLang.Get("mog_kw_preset"));
-
-        return OptionsUi.Vertical(
-            OptionsUi.VisualContainer(
-                new VisualContainerProps { LabelText = TazLang.Get("mog_kw_appearance") },
-                new OptionEntry(
-                    () => new MyraLabel(presetLabel, MyraLabel.TextStyle.P).PlaceBefore(new PresetSelector(profile)),
-                    new SearchMetadata(presetLabel, Keywords: [TazLang.Get("mog_kw_preset")])
-                ),
-                Option.Button(
-                    TazLang.Get("nameplate_savepreset"),
-                    () => SaveNamePlatePresetWindow.Show(profile, RefreshOptions),
-                    new SearchMetadata(TazLang.Get("nameplate_savepreset"), Keywords: [TazLang.Get("mog_kw_preset")])
-                ),
-                Option.IntegerInput(
-                    heightLabel,
-                    NameplateSetting<int>(() => profile.NamePlateHeight),
-                    0,
-                    80,
-                    search: new SearchMetadata(heightLabel, Keywords: [TazLang.Get("mog_kw_height")])
-                ),
-                Option.IntegerInput(
-                    nameWidthLabel,
-                    NameplateSetting<int>(() => profile.NamePlateFixedWidth),
-                    60,
-                    300,
-                    search: new SearchMetadata(nameWidthLabel, Keywords: [TazLang.Get("mog_kw_width")])
-                ),
-                Option.IntegerInput(
-                    cornerRadiusLabel,
-                    NameplateSetting<int>(() => profile.NamePlateCornerRadius),
-                    0,
-                    40,
-                    search: new SearchMetadata(cornerRadiusLabel, Keywords: [TazLang.Get("mog_kw_corner"), TazLang.Get("mog_kw_radius")])
-                ),
-                Option.FontSelector(
-                    TazLang.Get("mog_tazuo_nameplatefont"),
-                    NameplateSetting<string>(() => profile.NamePlateFont),
-                    s => { profile.NamePlateFont = s; NamePlatePresets.SetCustom(profile); },
-                    new SearchMetadata(TazLang.Get("mog_tazuo_nameplatefont"), Keywords: [TazLang.Get("mog_kw_font")])
-                ),
-                Option.Checkbox(
-                    TazLang.Get("nameplate_notorietytext"),
-                    NameplateSetting<bool>(() => profile.NamePlateUseNotorietyText),
-                    search: new SearchMetadata(
-                        TazLang.Get("nameplate_notorietytext"),
-                        Keywords: [TazLang.Get("mog_kw_notoriety"), TazLang.Get("mog_kw_color"), TazLang.Get("mog_kw_name")]
-                    )
-                ),
-                Option.Slider(
-                    TazLang.Get("mog_kw_size"),
-                    5,
-                    50,
-                    NameplateSetting<int>(() => profile.NamePlateFontSize),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_sharedsize"), Keywords: [TazLang.Get("mog_kw_size")])
-                )
-            ),
-            OptionsUi.VisualContainer(
-                new VisualContainerProps { LabelText = TazLang.Get("mog_tazuo_backgroundcolor") },
-                Option.Slider(
-                    TazLang.Get("mog_kw_red"),
-                    0,
-                    255,
-                    NameplateSetting<byte>(() => profile.NamePlateBackgroundR),
-                    search: new SearchMetadata(TazLang.Get("mog_kw_red"), Keywords: [TazLang.Get("mog_kw_red"), TazLang.Get("mog_kw_color")])
-                ),
-                Option.Slider(
-                    TazLang.Get("mog_kw_green"),
-                    0,
-                    255,
-                    NameplateSetting<byte>(() => profile.NamePlateBackgroundG),
-                    search: new SearchMetadata(TazLang.Get("mog_kw_green"), Keywords: [TazLang.Get("mog_kw_green"), TazLang.Get("mog_kw_color")])
-                ),
-                Option.Slider(
-                    TazLang.Get("mog_kw_blue"),
-                    0,
-                    255,
-                    NameplateSetting<byte>(() => profile.NamePlateBackgroundB),
-                    search: new SearchMetadata(TazLang.Get("mog_kw_blue"), Keywords: [TazLang.Get("mog_kw_blue"), TazLang.Get("mog_kw_color")])
-                ),
-                WithTooltip(Option.Slider(
-                    TazLang.Get("mog_tazuo_backgroundopacity"),
-                    0,
-                    100,
-                    NameplateSetting<byte>(() => profile.NamePlateOpacity),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_backgroundopacity"), Keywords: [TazLang.Get("mog_kw_background"), TazLang.Get("mog_kw_opacity")])
-                ), TazLang.Get("nameplate_backgroundopacity_tooltip")),
-                Option.LComboBox(
-                    TazLang.Get("mog_kw_mode"),
-                    NameplateSetting<NamePlateBackgroundMode>(() => profile.NamePlateBackgroundMode),
-                    "nameplate_background_",
-                    tooltip: TazLang.Get("nameplate_backgroundmode_tooltip"),
-                    search: new SearchMetadata(TazLang.Get("mog_kw_mode"), Keywords: [TazLang.Get("mog_kw_mode"), TazLang.Get("mog_kw_background")])
-                )
-            ),
-            OptionsUi.VisualContainer(
-                new VisualContainerProps { LabelText = TazLang.Get("mog_kw_healthbar") },
-                Option.Checkbox(
-                    TazLang.Get("nameplate_showmissinghealth"),
-                    NameplateSetting<bool>(() => profile.NamePlateShowMissingHealth),
-                    search: new SearchMetadata(
-                        TazLang.Get("nameplate_showmissinghealth"),
-                        Keywords:
-                        [
-                            TazLang.Get("mog_kw_health"),
-                            TazLang.Get("mog_kw_hp"),
-                            TazLang.Get("mog_kw_mana"),
-                            TazLang.Get("mog_kw_stamina")
-                        ]
-                    )
-                ),
-                Option.LComboBox(
-                    TazLang.Get("mog_kw_mode"),
-                    NameplateSetting<NamePlateHealthBarMode>(() => profile.NamePlateHealthBarMode),
-                    locNameplatesHealth,
-                    search: new SearchMetadata(TazLang.Get("mog_kw_mode"), Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_mode")])
-                ),
-                Option.Checkbox(
-                    separateHealthBarWidthLabel,
-                    NameplateSetting<bool>(() => profile.NamePlateUseFixedHealthBarWidth),
-                    search: new SearchMetadata(separateHealthBarWidthLabel, Keywords: [TazLang.Get("mog_kw_fixed"), TazLang.Get("mog_kw_width"), TazLang.Get("mog_kw_healthbar")])
-                ),
-                Option.IntegerInput(
-                    healthBarWidthLabel,
-                    NameplateSetting<int>(() => profile.NamePlateHealthBarFixedWidth),
-                    60,
-                    300,
-                    search: new SearchMetadata(healthBarWidthLabel, Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_width")])
-                ),
-                Option.Checkbox(
-                    splitHealthBarLabel,
-                    NameplateSetting<bool>(() => profile.NamePlateSplitHealthBar),
-                    search: new SearchMetadata(splitHealthBarLabel, Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_split")])
-                )
-            )
-        );
-    }
-
-    private static OptionFragment GeneralSettingsRightSide()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        string fixedWidthLabel = TazLang.Get("nameplate_fixedwidth", TazLang.Get("mog_tazuo_fixedwidth"));
-
-        return OptionsUi.Vertical(
-            OptionsUi.VisualContainer(
-                new VisualContainerProps { LabelText = TazLang.Get("mog_kw_misc") },
-                Option.Checkbox(
-                    fixedWidthLabel,
-                    NameplateSetting<bool>(() => profile.NamePlateUseFixedWidth),
-                    search: new SearchMetadata(fixedWidthLabel, Keywords: [TazLang.Get("mog_kw_fixed"), TazLang.Get("mog_kw_width")])
-                ),
-                Option.Checkbox(
-                    TazLang.Get("mog_general_incomingmobiles"),
-                    NameplateSetting<bool>(() => profile.ShowNewMobileNameIncoming),
-                    search: new SearchMetadata(TazLang.Get("mog_general_incomingmobiles"), Keywords: [TazLang.Get("mog_kw_incoming"), TazLang.Get("mog_kw_mobile")])
-                ),
-                Option.Checkbox(
-                    TazLang.Get("mog_general_incomingcorpses"),
-                    NameplateSetting<bool>(() => profile.ShowNewCorpseNameIncoming),
-                    search: new SearchMetadata(TazLang.Get("mog_general_incomingcorpses"), Keywords: [TazLang.Get("mog_kw_incoming"), TazLang.Get("mog_kw_corpse")])
-                ),
-                OptionsUi.CheckBoxGroup(
-                    new PropertyBinder(NameplateSetting<bool>(() => profile.NamePlateHealthBar), TazLang.Get("mog_tazuo_nameplatesalsoactashealthbars")),
-                    WithTooltip(Option.Slider(
-                        TazLang.Get("mog_tazuo_hpopacity"),
-                        0,
-                        100,
-                        NameplateSetting<byte>(() => profile.NamePlateHealthBarOpacity),
-                        search: new SearchMetadata(TazLang.Get("mog_tazuo_hpopacity"), Keywords: [TazLang.Get("mog_kw_hp"), TazLang.Get("mog_kw_opacity")])
-                    ), TazLang.Get("nameplate_resourceopacity_tooltip")),
-                    OptionsUi.CheckBoxGroup(
-                        new PropertyBinder(NameplateSetting<bool>(() => profile.NamePlateHideAtFullHealth), TazLang.Get("mog_tazuo_hidenameplatesiffullhealth")),
-                        Option.Checkbox(
-                            TazLang.Get("mog_tazuo_onlyinwarmode"),
-                            NameplateSetting<bool>(() => profile.NamePlateHideAtFullHealthInWarmode),
-                            search: new SearchMetadata(TazLang.Get("mog_tazuo_onlyinwarmode"), Keywords: [TazLang.Get("mog_kw_war"), TazLang.Get("mog_kw_mode")])
-                        )
-                    ).WithSearch(new SearchMetadata(Tags: [TazLang.Get("mog_kw_nameplate")], Keywords: [TazLang.Get("mog_kw_hide"), TazLang.Get("mog_kw_health")]))
-                ).WithSearch(new SearchMetadata(Tags: [TazLang.Get("mog_kw_nameplate")], Keywords: [TazLang.Get("mog_kw_healthbar"), TazLang.Get("mog_kw_hp")])),
-                WithTooltip(Option.Slider(
-                    TazLang.Get("mog_tazuo_borderopacity"),
-                    0,
-                    100,
-                    NameplateSetting<byte>(() => profile.NamePlateBorderOpacity),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_borderopacity"), Keywords: [TazLang.Get("mog_kw_border"), TazLang.Get("mog_kw_opacity")])
-                ), TazLang.Get("nameplate_borderopacity_tooltip")),
-                Option.Checkbox(
-                    TazLang.Get("mog_tazuo_avoidoverlap"),
-                    NameplateSetting<bool>(() => profile.NamePlateAvoidOverlap),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_avoidoverlap"), Keywords: [TazLang.Get("mog_kw_overlap"), TazLang.Get("mog_kw_avoid")])
-                )
-            )
-        );
-    }
-
     #endregion General Sub-Tab
 
-    private static OptionEntry WithTooltip(OptionEntry entry, string tooltip) => new(() =>
+    internal static OptionEntry WithTooltip(OptionEntry entry, string tooltip) => new(() =>
     {
         Widget widget = entry.Render();
         widget.Tooltip = tooltip;
         return widget;
     }, entry.Search);
 
-    private static Accessor<T> NameplateSetting<T>(Expression<Func<T>> expression)
+    internal static Accessor<T> NameplateSetting<T>(Expression<Func<T>> expression)
     {
         var accessor = new Accessor<T>(expression);
         Profile profile = ProfileManager.CurrentProfile;
@@ -571,7 +350,7 @@ public static class NameplatesTab
         });
     }
 
-    private sealed class PresetSelector : ComboView
+    internal sealed class PresetSelector : ComboView
     {
         private readonly Profile _profile;
         private readonly IReadOnlyList<NamePlatePresets.Entry> _entries;
@@ -622,7 +401,7 @@ public static class NameplatesTab
         }
     }
 
-    private static void RefreshOptions()
+    internal static void RefreshOptions()
     {
         OptionsWindow window = UIManager.GetGump<OptionsWindow>();
         if (window != null && !window.IsDisposed)

@@ -1,11 +1,11 @@
 using ClassicUO.Configuration;
-using Myra.Graphics2D.UI;
 
 namespace ClassicUO.Game.UI.MyraWindows.Widgets.Assistant.Agents;
 
 public static class AgentTab
 {
-    public static Widget Build()
+    /// <summary>Builds a tab for each agent.</summary>
+    public static MyraTabControl Build()
     {
         var tabs = new MyraTabControl();
         tabs.AddTab(TazLang.Get("assistant_agent_tab_autoloot", "Auto Loot"), AutoLootAgentTabContent.Build, rebuildOnSelect: true);

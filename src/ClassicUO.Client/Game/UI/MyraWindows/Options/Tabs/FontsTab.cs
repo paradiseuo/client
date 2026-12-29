@@ -12,20 +12,12 @@ namespace ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 /// <summary>Options tab source for font configuration, including per-usage font selectors</summary>
 public static class FontsTab
 {
-    /// <summary>Returns the option fragment for font selectors and wiki link</summary>
+    /// <summary>Returns the option fragment for font selectors</summary>
     internal static OptionFragment GetContent()
     {
         Profile profile = ProfileManager.CurrentProfile;
 
         return OptionsUi.Vertical(
-            Option.Spacer(),
-            Option.Custom(
-                () => new LinkLabel(TazLang.Get("mog_chattab_fonttab_fontswikilabel"), "https://tazuo.org/wiki/tazuottf-fonts/")
-                {
-                    HorizontalAlignment = HorizontalAlignment.Stretch
-                },
-                new SearchMetadata(TazLang.Get("mog_chattab_fonttab_fontswikilabel"), Keywords: [TazLang.Get("mog_kw_wiki"), TazLang.Get("mog_kw_help")])
-            ),
             UniformHorizontal(
                 CreateFontSelectorFragment(
                     TazLang.Get("mog_chattab_fonttab_infobarfont"),
@@ -89,7 +81,7 @@ public static class FontsTab
             children
         );
 
-    private static OptionFragment CreateFontSelectorFragment(
+    internal static OptionFragment CreateFontSelectorFragment(
         string label,
         Accessor<string> fontProp,
         Accessor<int> fontSizeProp,

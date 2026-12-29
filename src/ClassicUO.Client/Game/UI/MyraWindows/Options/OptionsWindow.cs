@@ -9,6 +9,7 @@ using ClassicUO.Game.ScreenDecorations.Manager;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Game.UI.Controls.ResizableComponents;
 using ClassicUO.Game.UI.MyraWindows.Options.Pages;
+using ClassicUO.Game.UI.MyraWindows.Widgets.Assistant;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 using ClassicUO.Game.UI.MyraWindows.Widgets.Search;
 using ClassicUO.Utility;
@@ -70,6 +71,9 @@ public class OptionsWindow : MyraControl
 
     private readonly List<OptionCategory> _categories = [];
     private readonly Dictionary<string, OptionCategory> _categoriesByLabel = new();
+
+    /// <summary>Name of the group that the next tab added starts, or null when it follows the last one.</summary>
+    private string? _pendingGroup;
     private readonly SearchIndex _searchIndex = new();
     private readonly NavigationHistory<OptionsView> _history = new(comparer: OptionsView.LocationComparer);
     private readonly HashSet<MyraTabControl> _watchedTabControls = [];
@@ -330,20 +334,42 @@ public class OptionsWindow : MyraControl
 
     #region Private Methods
 
+    /// <summary>Starts a group of tabs, with its name above the tabs added after it.</summary>
+    /// <param name="group">The group's name.</param>
+    private void AddGroup(string group) => _pendingGroup = group;
+
     private void SetupOptions()
     {
-        // The second metadata argument is the category's synonym set. A category label is already
-        // matched as a breadcrumb segment, so these only have to cover the words that are not in
-        // it - "graphics" for Display, "audio" for General - which no individual setting can carry.
-        AddOptionSource(TazLang.Get("options_page_general", "General"), GeneralPage.GetContent(), CategorySynonyms("optsearch_cat_sound"));
-        AddOptionSource(TazLang.Get("options_page_controls", "Controls"), ControlsPage.GetContent());
-        AddOptionSource(TazLang.Get("options_page_combat", "Combat"), CombatPage.GetContent());
-        AddOptionSource(TazLang.Get("options_page_healthbars", "Bars and Names"), HealthBarsPage.GetContent());
-        AddOptionSource(TazLang.Get("options_page_windows", "Windows"), WindowsPage.GetContent(), CategorySynonyms("optsearch_cat_interface"));
-        AddOptionSource(TazLang.Get("options_page_containers", "Containers"), ContainersPage.GetContent());
-        AddOptionSource(TazLang.Get("options_page_chat", "Chat"), ChatPage.GetContent(), CategorySynonyms("optsearch_cat_chat"));
-        AddOptionSource(TazLang.Get("options_page_display", "Display"), DisplayPage.GetContent(), CategorySynonyms("optsearch_cat_video"));
-        AddOptionSource(TazLang.Get("options_page_advanced", "Advanced"), AdvancedPage.GetContent(), CategorySynonyms("optsearch_cat_misc"));
+        // The last argument is the tab's synonym set. Its name is already matched as a breadcrumb segment,
+        // so these only have to cover the words that aren't in it.
+        AddGroup(TazLang.Get("options_group_playing", "Playing"));
+        AddOptionSource(TazLang.Get("options_tab_movement", "Movement"), MovementPage.GetContent());
+        AddOptionSource(TazLang.Get("options_tab_mouseandkeys", "Mouse and Keys"), MouseAndKeysPage.GetContent(), CategorySynonyms("optsearch_tab_mouseandkeys"));
+        AddOptionSource(TazLang.Get("options_tab_hotkeys", "Hotkeys"), HotkeysPage.GetContent(), CategorySynonyms("optsearch_tab_hotkeys"));
+        AddOptionSource(TazLang.Get("options_tab_combat", "Combat"), CombatPage.GetContent(), CategorySynonyms("optsearch_tab_combat"));
+        AddOptionSource(TazLang.Get("options_tab_spells", "Spells"), SpellsPage.GetContent(), CategorySynonyms("optsearch_tab_spells"));
+        AddGroup(TazLang.Get("options_group_windows", "Windows"));
+        AddOptionSource(TazLang.Get("options_tab_healthbars", "Health Bars"), HealthBarsPage.GetContent(), CategorySynonyms("optsearch_tab_healthbars"));
+        AddOptionSource(TazLang.Get("options_tab_nameplates", "Nameplates"), NameplatesPage.GetContent(), CategorySynonyms("optsearch_tab_nameplates"));
+        AddOptionSource(TazLang.Get("options_tab_containers", "Containers"), ContainersPage.GetContent(), CategorySynonyms("optsearch_tab_containers"));
+        AddOptionSource(TazLang.Get("options_tab_journal", "Journal"), JournalPage.GetContent(), CategorySynonyms("optsearch_tab_journal"));
+        AddOptionSource(TazLang.Get("options_tab_buffs", "Buffs"), BuffsPage.GetContent(), CategorySynonyms("optsearch_tab_buffs"));
+        AddOptionSource(TazLang.Get("options_tab_infobar", "Info Bar"), InfoBarPage.GetContent(), CategorySynonyms("optsearch_tab_infobar"));
+        AddOptionSource(TazLang.Get("options_tab_otherwindows", "Other Windows"), OtherWindowsPage.GetContent(), CategorySynonyms("optsearch_tab_otherwindows"));
+        AddGroup(TazLang.Get("options_group_screen", "Screen"));
+        AddOptionSource(TazLang.Get("options_tab_gamewindow", "Game Window"), GameWindowPage.GetContent(), CategorySynonyms("optsearch_tab_gamewindow"));
+        AddOptionSource(TazLang.Get("options_tab_world", "World"), WorldPage.GetContent(), CategorySynonyms("optsearch_tab_world"));
+        AddOptionSource(TazLang.Get("options_tab_lightandweather", "Light and Weather"), LightAndWeatherPage.GetContent(), CategorySynonyms("optsearch_tab_lightandweather"));
+        AddOptionSource(TazLang.Get("options_tab_characters", "Characters"), CharactersPage.GetContent(), CategorySynonyms("optsearch_tab_characters"));
+        AddOptionSource(TazLang.Get("options_tab_text", "Text"), TextPage.GetContent(), CategorySynonyms("optsearch_tab_text"));
+        AddOptionSource(TazLang.Get("options_tab_graphics", "Graphics"), GraphicsPage.GetContent(), CategorySynonyms("optsearch_tab_graphics"));
+        AddGroup(TazLang.Get("options_group_soundandchat", "Sound and Chat"));
+        AddOptionSource(TazLang.Get("options_tab_sound", "Sound"), SoundPage.GetContent(), CategorySynonyms("optsearch_tab_sound"));
+        AddOptionSource(TazLang.Get("options_tab_speech", "Speech"), SpeechPage.GetContent(), CategorySynonyms("optsearch_tab_speech"));
+        AddOptionSource(TazLang.Get("options_tab_friends", "Friends"), FriendsPage.GetContent(), CategorySynonyms("optsearch_tab_friends"));
+        AddGroup(TazLang.Get("options_group_other", "Other"));
+        AddOptionSource(TazLang.Get("options_tab_itemdatabase", "Item Database"), ItemDatabasePage.GetContent(), CategorySynonyms("optsearch_tab_itemdatabase"));
+        AddOptionSource(TazLang.Get("options_tab_help", "Help"), HelpPage.GetContent(), CategorySynonyms("optsearch_tab_help"));
     }
 
     /// <summary>
@@ -373,7 +399,8 @@ public class OptionsWindow : MyraControl
     {
         if (!_categoriesByLabel.TryGetValue(category, out OptionCategory? existing))
         {
-            existing = new OptionCategory(category);
+            existing = new OptionCategory(category, _pendingGroup);
+            _pendingGroup = null;
             _categories.Add(existing);
             _categoriesByLabel.Add(category, existing);
         }
@@ -440,7 +467,12 @@ public class OptionsWindow : MyraControl
         };
 
         foreach (OptionCategory category in _categories)
+        {
+            if (category.Group != null)
+                categoryPanel.Widgets.Add(new MyraLabel(category.Group, MyraLabel.TextStyle.H3));
+
             categoryPanel.Widgets.Add(GetCategoryButton(category.Label));
+        }
 
         SetRootContent(_mainArea);
     }
@@ -1183,15 +1215,19 @@ public class OptionsWindow : MyraControl
     public override void Dispose()
     {
         _highlight.Cancel();
+        HotkeysTabContent.Cleanup();
         ScreenOverlayManager.Instance.ClearPreview();
         base.Dispose();
         GC.SuppressFinalize(this);
     }
 
     /// <summary>A top-level category and the sources rendered into it, in declared order</summary>
-    private sealed class OptionCategory(string label)
+    private sealed class OptionCategory(string label, string? group)
     {
         public string Label { get; } = label;
+
+        /// <summary>Name shown above this tab, when it's the first of a group.</summary>
+        public string? Group { get; } = group;
 
         public List<IOptionSource> Sources { get; } = [];
     }

@@ -1,30 +1,22 @@
-using System.Collections.Generic;
-using System;
 using ClassicUO.Common;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
-using ClassicUO.Game.UI.Controls;
+using ClassicUO.Game.UI.Gumps;
 using ClassicUO.Game.UI.Gumps.GridContainers;
 using ClassicUO.Game.UI.Gumps.GridHighLight;
-using ClassicUO.Game.UI.Gumps;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
-using ClassicUO.Utility;
 
 namespace ClassicUO.Game.UI.MyraWindows.Options.Pages;
 
-/// <summary>Options page for container windows, grids, and opening corpses.</summary>
+/// <summary>Options: bags, corpses, and grid containers.</summary>
 internal static class ContainersPage
 {
     /// <summary>Returns every section of the page.</summary>
     internal static IOptionSource GetContent() =>
         OptionsUi.Page(
             Style(),
-            OpeningCorpses(),
             Grid(),
-            GridLook(),
-            GridHighlights(),
-            GridBands(),
-            OriginalContainers()
+            Original()
         );
 
     private static OptionFragment Style()
@@ -32,57 +24,26 @@ internal static class ContainersPage
         Profile profile = ProfileManager.CurrentProfile;
 
         return OptionsUi.VisualContainer(
-                new VisualContainerProps { LabelText = TazLang.Get("mog_containers_labelgeneral") },
-                Option.LComboBox(
-                    TazLang.Get("mog_general_containerstyle"),
-                    new Accessor<ContainerStyle>(() => profile.ContainerStyle, v => profile.ContainerStyle = v),
-                    "mog_containerstyleopt_",
-                    search: new SearchMetadata(TazLang.Get("mog_general_containerstyle"), Keywords: [TazLang.Get("mog_kw_container"), TazLang.Get("mog_kw_style")])
-                ),
-                Option.LComboBox(
-                    TazLang.Get("mog_tazuo_corpsecontainerstyle"),
-                    new Accessor<CorpseContainerStyle>(() => profile.CorpseContainerStyle, v => profile.CorpseContainerStyle = v),
-                    "mog_tazuo_corpsestyleopt_",
-                    TazLang.Get("mog_tazuo_tooltipcorpsecontainerstyle"),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_corpsecontainerstyle"), Keywords: [TazLang.Get("mog_kw_corpse"), TazLang.Get("mog_kw_style"), TazLang.Get("mog_kw_container")])
-                )
+            new VisualContainerProps { LabelText = TazLang.Get("options_containers_style", "Style") },
+            Option.LComboBox(
+                TazLang.Get("mog_general_containerstyle"),
+                new Accessor<ContainerStyle>(() => profile.ContainerStyle, v => profile.ContainerStyle = v),
+                "mog_containerstyleopt_",
+                search: new SearchMetadata(TazLang.Get("mog_general_containerstyle"), Keywords: [TazLang.Get("mog_kw_container"), TazLang.Get("mog_kw_style")])
+            ),
+            Option.LComboBox(
+                TazLang.Get("mog_tazuo_corpsecontainerstyle"),
+                new Accessor<CorpseContainerStyle>(() => profile.CorpseContainerStyle, v => profile.CorpseContainerStyle = v),
+                "mog_tazuo_corpsestyleopt_",
+                TazLang.Get("mog_tazuo_tooltipcorpsecontainerstyle"),
+                search: new SearchMetadata(TazLang.Get("mog_tazuo_corpsecontainerstyle"), Keywords: [TazLang.Get("mog_kw_corpse"), TazLang.Get("mog_kw_style"), TazLang.Get("mog_kw_container")])
+            ),
+            Option.Checkbox(
+                TazLang.Get("mog_general_autoopencorpse"),
+                new Accessor<bool>(() => profile.AutoOpenCorpses),
+                search: new SearchMetadata(TazLang.Get("mog_general_autoopencorpse"), [TazLang.Get("mog_kw_misc")], [TazLang.Get("mog_kw_corpse")])
             )
-            .WithSearch(new SearchMetadata(TazLang.Get("mog_containers_labelgeneral"), Tags: [TazLang.Get("mog_kw_container")], Keywords: [TazLang.Get("mog_kw_container"), TazLang.Get("mog_kw_style")]));
-    }
-
-    private static OptionFragment OpeningCorpses()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        return OptionsUi.VisualContainer(
-                new VisualContainerProps { LabelText = TazLang.Get("mog_mobilestab_misc_corpseopening") },
-                OptionsUi.CheckBoxGroup(
-                    new PropertyBinder(new Accessor<bool>(() => profile.AutoOpenCorpses), TazLang.Get("mog_general_autoopencorpse")),
-                    Option.Slider(
-                        TazLang.Get("mog_general_corpseopendistance"),
-                        0,
-                        5,
-                        new Accessor<float>(() => profile.AutoOpenCorpseRange, f => profile.AutoOpenCorpseRange = (int)f),
-                        search: new SearchMetadata(TazLang.Get("mog_general_corpseopendistance"),
-                            Keywords: [TazLang.Get("mog_kw_corpse"), TazLang.Get("mog_kw_distance")])
-                    ),
-                    Option.ComboBox(
-                        TazLang.Get("mog_general_corpseopenoptions"),
-                        new Accessor<int>(() => profile.CorpseOpenOptions),
-                        [
-                            TazLang.Get("mog_general_corpseoptnone"), TazLang.Get("mog_general_corpseoptnottarg"), TazLang.Get("mog_general_corpseoptnothiding"),
-                            TazLang.Get("mog_general_corpseoptboth")
-                        ],
-                        search: new SearchMetadata(TazLang.Get("mog_general_corpseopenoptions"), Keywords: [TazLang.Get("mog_kw_corpse"), TazLang.Get("mog_kw_type")])
-                    )
-                ).WithSearch(new SearchMetadata(TazLang.Get("mog_mobilestab_misc_corpseopening"), [TazLang.Get("mog_kw_misc")], [TazLang.Get("mog_kw_corpse")])),
-                Option.Checkbox(
-                    TazLang.Get("mog_mobilestab_misc_donotreopencorpses"),
-                    new Accessor<bool>(() => ProfileManager.ServerSettings.DoNotReopenCorpses),
-                    search: new SearchMetadata(TazLang.Get("mog_mobilestab_misc_donotreopencorpses"), Keywords: [TazLang.Get("mog_kw_corpse"), TazLang.Get("mog_kw_reopen"), TazLang.Get("mog_kw_open")])
-                )
-            ).AsSearchGroup()
-            .WithSearch(new SearchMetadata(Keywords: [TazLang.Get("mog_kw_corpse"), TazLang.Get("mog_kw_open")]));
+        );
     }
 
     private static OptionFragment Grid()
@@ -90,16 +51,7 @@ internal static class ContainersPage
         Profile profile = ProfileManager.CurrentProfile;
 
         return OptionsUi.VisualContainer(
-            new VisualContainerProps
-            {
-                LabelText = TazLang.Get("mog_containers_labelgridcontainerswiki"),
-                LabelLink = "https://tazuo.org/wiki/tazuogrid-containers/"
-            },
-            Option.Checkbox(
-                TazLang.Get("mog_tazuo_gridcontainersdefaulttooldstyleview"),
-                new Accessor<bool>(() => profile.GridContainersDefaultToOldStyleView),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_gridcontainersdefaulttooldstyleview"), Keywords: [TazLang.Get("mog_kw_old"), TazLang.Get("mog_kw_style"), TazLang.Get("mog_kw_view")])
-            ),
+            new VisualContainerProps { LabelText = TazLang.Get("options_containers_grid", "Grid Containers") },
             Option.ComboBox(
                 TazLang.Get("gridcontainer_defaultview", "Default container view"),
                 new Accessor<int>(
@@ -119,142 +71,12 @@ internal static class ContainersPage
                 TazLang.Get("mog_tazuo_tooltippreview"),
                 search: new SearchMetadata(TazLang.Get("mog_tazuo_enablecontainerpreview"), Keywords: [TazLang.Get("mog_kw_preview")])
             ),
-            Option.Checkbox(
-                TazLang.Get("mog_tazuo_makeanchorable"),
-                new Accessor<bool>(
-                    () => profile.EnableGridContainerAnchor,
-                    b =>
-                    {
-                        profile.EnableGridContainerAnchor = b;
-                        GridContainer.UpdateAllGridContainers();
-                    }
-                ),
-                TazLang.Get("mog_tazuo_tooltipgridanchor"),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_makeanchorable"), Keywords: [TazLang.Get("mog_kw_anchor")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_tazuo_griddisabletargeting"),
-                new Accessor<bool>(() => profile.DisableTargetingGridContainers),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_griddisabletargeting"), Keywords: [TazLang.Get("mog_kw_targeting"), TazLang.Get("mog_kw_disable")])
-            )
-        );
-    }
-
-    private static OptionFragment GridLook()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("mog_containers_labelgridcontainerstyling") },
-            Option.ComboBox(
-                TazLang.Get("mog_tazuo_containerstyle"),
-                new Accessor<int>(
-                    () => profile.Grid_BorderStyle,
-                    i =>
-                    {
-                        profile.Grid_BorderStyle = i;
-                        GridContainer.UpdateAllGridContainers();
-                    }
-                ),
-                Enum.GetNames<BorderStyle>(),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_containerstyle"), Keywords: [TazLang.Get("mog_kw_style"), TazLang.Get("mog_kw_border")])
-            ),
             Option.Slider(
                 TazLang.Get("mog_tazuo_gridcontainerscale"),
                 50,
                 200,
                 new Accessor<float>(() => profile.GridContainersScale, f => profile.GridContainersScale = (byte)f),
                 search: new SearchMetadata(TazLang.Get("mog_tazuo_gridcontainerscale"), Keywords: [TazLang.Get("mog_kw_scale"), TazLang.Get("mog_kw_size")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_tazuo_alsoscaleitems"),
-                new Accessor<bool>(() => profile.GridContainerScaleItems),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_alsoscaleitems"), Keywords: [TazLang.Get("mog_kw_scale"), TazLang.Get("mog_kw_item")])
-            ),
-            OptionsUi.CheckBoxGroup(
-                new PropertyBinder(new Accessor<bool>(() => profile.GridHighlightLowContrastItems), TazLang.Get("mog_tazuo_highlightlowcontrastitems")),
-                Option.LComboBox(
-                    TazLang.Get("mog_tazuo_lowcontrasthighlightstyle"),
-                    new Accessor<LowContrastHighlightStyle>(
-                        () => (LowContrastHighlightStyle)profile.GridHighlightLowContrastItemsStyle,
-                        newValue => profile.GridHighlightLowContrastItemsStyle = (int)newValue
-                    ),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_lowcontrasthighlightstyle"), Keywords: [TazLang.Get("mog_kw_style")])
-                ),
-                Option.Slider(
-                    TazLang.Get("mog_tazuo_minimumitemcontrast"),
-                    (byte)1,
-                    (byte)10,
-                    new Accessor<byte>(() => profile.GridHighlightLowContrastMinimum, value => profile.GridHighlightLowContrastMinimum = value),
-                    search: new SearchMetadata(TazLang.Get("mog_tazuo_minimumitemcontrast"), Keywords: [TazLang.Get("mog_kw_low"), TazLang.Get("mog_kw_contrast"), TazLang.Get("mog_kw_item")])
-                )
-            ).WithSearch(new SearchMetadata(TazLang.Get("mog_tazuo_highlightlowcontrastitems"), Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_low"), TazLang.Get("mog_kw_contrast"), TazLang.Get("mog_kw_item")])),
-            Option.Slider(
-                TazLang.Get("mog_tazuo_griditemborderopacity"),
-                0,
-                100,
-                new Accessor<float>(() => profile.GridBorderAlpha, f =>
-                {
-                    profile.GridBorderAlpha = (byte)f;
-                    GridItem.StaticGridContainerSettingUpdated();
-                }),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_griditemborderopacity"), Keywords: [TazLang.Get("mog_kw_border"), TazLang.Get("mog_kw_opacity")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_tazuo_bordercolor"),
-                new Accessor<ushort>(() => profile.GridBorderHue, h =>
-                {
-                    profile.GridBorderHue = h;
-                    GridItem.StaticGridContainerSettingUpdated();
-                }),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_bordercolor"), Keywords: [TazLang.Get("mog_kw_border"), TazLang.Get("mog_kw_color")])
-            ),
-            Option.Slider(
-                TazLang.Get("mog_tazuo_containeropacity"),
-                0,
-                100,
-                new Accessor<float>(() => profile.ContainerOpacity, f =>
-                {
-                    profile.ContainerOpacity = (byte)f;
-                    GridContainer.UpdateAllGridContainers();
-                }),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_containeropacity"), Keywords: [TazLang.Get("mog_kw_opacity")])
-            ),
-            Option.HuePicker(
-                TazLang.Get("mog_tazuo_backgroundcolor"),
-                new Accessor<ushort>(
-                    () => profile.AltGridContainerBackgroundHue,
-                    h =>
-                    {
-                        profile.AltGridContainerBackgroundHue = h;
-                        GridContainer.UpdateAllGridContainers();
-                    }
-                ),
-                new SearchMetadata(TazLang.Get("mog_tazuo_backgroundcolor"), Keywords: [TazLang.Get("mog_kw_background"), TazLang.Get("mog_kw_color")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_tazuo_usecontainershue"),
-                new Accessor<bool>(
-                    () => profile.Grid_UseContainerHue,
-                    b =>
-                    {
-                        profile.Grid_UseContainerHue = b;
-                        GridContainer.UpdateAllGridContainers();
-                    }
-                ),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_usecontainershue"), Keywords: [TazLang.Get("mog_kw_hue")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_tazuo_hideborders"),
-                new Accessor<bool>(
-                    () => profile.Grid_HideBorder,
-                    b =>
-                    {
-                        profile.Grid_HideBorder = b;
-                        GridContainer.UpdateAllGridContainers();
-                    }
-                ),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_hideborders"), Keywords: [TazLang.Get("mog_kw_hide"), TazLang.Get("mog_kw_border")])
             ),
             Option.Slider(
                 TazLang.Get("mog_tazuo_defaultgridrows"),
@@ -269,36 +91,34 @@ internal static class ContainersPage
                 20,
                 new Accessor<int>(() => profile.Grid_DefaultColumns),
                 search: new SearchMetadata(TazLang.Get("mog_tazuo_defaultgridcolumns"), Keywords: [TazLang.Get("mog_kw_column")])
-            )
-        );
-    }
-
-    private static OptionFragment GridHighlights()
-    {
-        Profile profile = ProfileManager.CurrentProfile;
-
-        return OptionsUi.VisualContainer(
-            new VisualContainerProps
-            {
-                LabelText = TazLang.Get("mog_containers_labelgridcontainerhighlighting"),
-                LabelLink = "https://tazuo.org/wiki/grid-highlighting/"
-            },
+            ),
             Option.Slider(
-                TazLang.Get("mog_tazuo_gridhighlightsize"),
-                1,
-                5,
-                new Accessor<int>(() => profile.GridHighlightSize),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_gridhighlightsize"), Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_size")])
+                TazLang.Get("mog_tazuo_containeropacity"),
+                0,
+                100,
+                new Accessor<float>(() => profile.ContainerOpacity, f =>
+                {
+                    profile.ContainerOpacity = (byte)f;
+                    GridContainer.UpdateAllGridContainers();
+                }),
+                search: new SearchMetadata(TazLang.Get("mog_tazuo_containeropacity"), Keywords: [TazLang.Get("mog_kw_opacity")])
             ),
             Option.Checkbox(
-                TazLang.Get("mog_tazuo_gridhighlightproperties"),
-                new Accessor<bool>(() => profile.GridHighlightProperties),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_gridhighlightproperties"), Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_property")])
+                TazLang.Get("mog_tazuo_usecontainershue"),
+                new Accessor<bool>(
+                    () => profile.Grid_UseContainerHue,
+                    b =>
+                    {
+                        profile.Grid_UseContainerHue = b;
+                        GridContainer.UpdateAllGridContainers();
+                    }
+                ),
+                search: new SearchMetadata(TazLang.Get("mog_tazuo_usecontainershue"), Keywords: [TazLang.Get("mog_kw_hue")])
             ),
             Option.Checkbox(
-                TazLang.Get("mog_tazuo_gridhighlightshowrulename"),
-                new Accessor<bool>(() => profile.GridHighlightShowRuleName),
-                search: new SearchMetadata(TazLang.Get("mog_tazuo_gridhighlightshowrulename"), Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_rule"), TazLang.Get("mog_kw_name")])
+                TazLang.Get("mog_tazuo_highlightlowcontrastitems"),
+                new Accessor<bool>(() => profile.GridHighlightLowContrastItems),
+                search: new SearchMetadata(TazLang.Get("mog_tazuo_highlightlowcontrastitems"), Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_low"), TazLang.Get("mog_kw_contrast"), TazLang.Get("mog_kw_item")])
             ),
             Option.Button(
                 TazLang.Get("mog_tazuo_gridhighlightsettings"),
@@ -308,59 +128,12 @@ internal static class ContainersPage
         );
     }
 
-    private static OptionFragment GridBands() =>
-        OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("gridbands_section", "Grid Container Bands") },
-            Option.Button(
-                TazLang.Get("gridbands_configure", "Configure bands"),
-                () => GridContainerBandsMenu.Open(World.Instance),
-                search: new SearchMetadata(TazLang.Get("gridbands_configure", "Configure bands"), Keywords: [TazLang.Get("mog_kw_grid"), TazLang.Get("gridbands_kw", "bands")])
-            )
-        );
-
-    private static OptionFragment OriginalContainers()
+    private static OptionFragment Original()
     {
         Profile profile = ProfileManager.CurrentProfile;
 
         return OptionsUi.VisualContainer(
-            new VisualContainerProps { LabelText = TazLang.Get("options_containers_originalcontainers", "Original Containers") },
-            Option.Checkbox(
-                TazLang.Get("mog_containers_doubleclicktolootitemsinsidecontainers"),
-                new Accessor<bool>(() => profile.DoubleClickToLootInsideContainers),
-                search: new SearchMetadata(TazLang.Get("mog_containers_doubleclicktolootitemsinsidecontainers"), Keywords: [TazLang.Get("mog_kw_double"), TazLang.Get("mog_kw_click"), TazLang.Get("mog_kw_loot")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_containers_relativedraganddropitemsincontainers"),
-                new Accessor<bool>(() => profile.RelativeDragAndDropItems),
-                search: new SearchMetadata(TazLang.Get("mog_containers_relativedraganddropitemsincontainers"), Keywords: [TazLang.Get("mog_kw_relative"), TazLang.Get("mog_kw_drag"), TazLang.Get("mog_kw_drop")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_containers_highlightcontainerongroundwhenmouseisoveracontainergump"),
-                new Accessor<bool>(() => profile.HighlightContainerWhenSelected),
-                search: new SearchMetadata(
-                    TazLang.Get("mog_containers_highlightcontainerongroundwhenmouseisoveracontainergump"),
-                    Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_ground"), TazLang.Get("mog_kw_mouse"), TazLang.Get("mog_kw_over")]
-                )
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_containers_recolorcontainergumpbywithcontainerhue"),
-                new Accessor<bool>(() => profile.HueContainerGumps),
-                search: new SearchMetadata(TazLang.Get("mog_containers_recolorcontainergumpbywithcontainerhue"), Keywords: [TazLang.Get("mog_kw_recolor"), TazLang.Get("mog_kw_hue")])
-            ),
-            OptionsUi.CheckBoxGroup(
-                new PropertyBinder(new Accessor<bool>(() => profile.OverrideContainerLocation), TazLang.Get("mog_containers_overridecontainergumplocations")),
-                Option.ComboBox(
-                    TazLang.Get("mog_containers_overrideposition"),
-                    new Accessor<int>(() => profile.OverrideContainerLocationSetting),
-                    [
-                        TazLang.Get("mog_containers_positionopt_nearcontainer"),
-                        TazLang.Get("mog_containers_positionopt_topright"),
-                        TazLang.Get("mog_containers_positionopt_lastdraggedposition"),
-                        TazLang.Get("mog_containers_remembereachcontainer")
-                    ],
-                    search: new SearchMetadata(TazLang.Get("mog_containers_overrideposition"), Keywords: [TazLang.Get("mog_kw_position")])
-                )
-            ).WithSearch(new SearchMetadata(TazLang.Get("mog_containers_labeloriginalcontainers"), Tags: [TazLang.Get("mog_kw_container")], Keywords: [TazLang.Get("mog_kw_container"), TazLang.Get("mog_kw_override"), TazLang.Get("mog_kw_location")])),
+            new VisualContainerProps { LabelText = TazLang.Get("options_containers_original", "Original Containers") },
             Option.Slider(
                 TazLang.Get("mog_containers_containerscale"),
                 Constants.MIN_CONTAINER_SIZE_PERC,
@@ -374,22 +147,11 @@ internal static class ContainersPage
                 search: new SearchMetadata(TazLang.Get("mog_containers_containerscale"), Keywords: [TazLang.Get("mog_kw_scale"), TazLang.Get("mog_kw_size")])
             ),
             Option.Checkbox(
-                TazLang.Get("mog_containers_alsoscaleitems"),
-                new Accessor<bool>(() => profile.ScaleItemsInsideContainers),
-                search: new SearchMetadata(TazLang.Get("mog_containers_alsoscaleitems"), Keywords: [TazLang.Get("mog_kw_scale"), TazLang.Get("mog_kw_item")])
-            ),
-            Option.ComboBox(
-                TazLang.Get("mog_containers_characterbackpackstyle"),
-                new Accessor<int>(() => profile.BackpackStyle),
-                [
-                    TazLang.Get("mog_containers_backpackopt_default"),
-                    TazLang.Get("mog_containers_backpackopt_suede"),
-                    TazLang.Get("mog_containers_backpackopt_polarbear"),
-                    TazLang.Get("mog_containers_backpackopt_ghoulskin")
-                ],
+                TazLang.Get("mog_containers_highlightcontainerongroundwhenmouseisoveracontainergump"),
+                new Accessor<bool>(() => profile.HighlightContainerWhenSelected),
                 search: new SearchMetadata(
-                    TazLang.Get("mog_containers_characterbackpackstyle"),
-                    Keywords: [TazLang.Get("mog_kw_container"), TazLang.Get("mog_kw_style"), TazLang.Get("mog_kw_character")]
+                    TazLang.Get("mog_containers_highlightcontainerongroundwhenmouseisoveracontainergump"),
+                    Keywords: [TazLang.Get("mog_kw_highlight"), TazLang.Get("mog_kw_ground"), TazLang.Get("mog_kw_mouse"), TazLang.Get("mog_kw_over")]
                 )
             )
         );

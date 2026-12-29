@@ -23,7 +23,7 @@ public sealed class ProfilePartsTests
 
         (character.Count + account.Count).Should().Be(whole.Count);
         character.Should().ContainKey("grab_bag_serial").And.ContainKey("world_map_spot");
-        account.Should().ContainKey("speech_delay").And.ContainKey("always_run");
+        account.Should().ContainKey("speech_delay").And.ContainKey("hide_vegetation");
     }
 
     [Fact]
