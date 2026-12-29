@@ -3401,7 +3401,7 @@ namespace ClassicUO.LegionScripting
         );
 
         /// <summary>
-        /// Logs out and closes the client.
+        /// Logs out, back to the account's character list.
         /// Example:
         /// ```py
         /// API.Logout()

@@ -1383,7 +1383,7 @@ internal static class GameActions
 
     internal static void Rename(uint serial, string name) => Socket.Send_RenameRequest(serial, name);
 
-    /// <summary>Leaves the game and closes the client, once the server agrees if it's one that has to be asked.</summary>
+    /// <summary>Leaves the game for the account's character list, once the server agrees if it's one that has to be asked.</summary>
     /// <param name="world">The world the character is in.</param>
     public static void Logout(World world)
     {
@@ -1425,7 +1425,7 @@ internal static class GameActions
         }
         else
         {
-            Client.Game.Exit();
+            Client.Game.SetScene(new LoginScene(world, logInAgain: true));
         }
     }
 

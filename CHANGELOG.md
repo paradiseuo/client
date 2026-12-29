@@ -23,7 +23,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** Speech in a color too dark to read, such as many shopkeepers have, shows in a lighter shade of it, overhead and in the journal. The player's own speech keeps its color
 * ***Change:*** A new character's action bar starts with only the dagger and bread, on 1 and 2
 * ***Fix:*** Opening any container no longer crashes the client. Its options menu was built before its contents were ready
-* ***Change:*** Logging out or quitting closes the client, instead of going back to the login screen. That screen only appears when a login fails or the connection is lost, or when the client is started without the launcher
+* ***Change:*** Logging out or quitting goes back to the account's character list, by logging in again, instead of to the login screen. That screen only appears when a login fails or the connection is lost, or when the client is started without the launcher
 * ***Removed:*** The character list's Modern View, and its two arrows. Double-clicking a character or pressing Enter logs in
 * ***Fix:*** Leaving war mode, or opening the status bar, somewhere without music no longer plays the last place's track
 * ***Fix:*** The death tune plays even when Combat music is off, and the place's track comes back when it ends
