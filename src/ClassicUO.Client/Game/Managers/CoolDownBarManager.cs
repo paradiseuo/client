@@ -1,55 +1,13 @@
-﻿using ClassicUO.Configuration;
-using ClassicUO.Game.UI.Gumps;
+﻿using ClassicUO.Game.UI.Gumps;
 using System;
 
 namespace ClassicUO.Game.Managers
 {
-    public class CoolDownBarManager
+    /// <summary>The countdown bars that scripts put on the screen.</summary>
+    public static class CoolDownBarManager
     {
         private const int MAX_COOLDOWN_BARS = 15;
         private static CoolDownBar[] coolDownBars = new CoolDownBar[MAX_COOLDOWN_BARS];
-        private World World;
-
-        public CoolDownBarManager(World world)
-        {
-            this.World = world;
-            EventSink.MessageReceived += MessageManager_MessageReceived;
-        }
-
-        private void MessageManager_MessageReceived(object sender, MessageEventArgs e)
-        {
-            if (ProfileManager.CurrentProfile == null) return;
-
-            foreach (CooldownBarConfigEntry bar in CooldownBarsConfig.Current.Bars)
-            {
-                switch (bar.MessageType)
-                {
-                    default:
-                    case 0:
-                        break;
-                    case 1: //self
-                        if (e.Parent == null || e.Parent.Serial != World.Player.Serial)
-                            continue;
-                        break;
-                    case 2:
-                        if (e.Parent == null || e.Parent.Serial == World.Player.Serial)
-                            continue;
-                        break;
-
-                }
-                if (e.Text.Contains(bar.Trigger))
-                {
-                    AddCoolDownBar(
-                        World,
-                        TimeSpan.FromSeconds(bar.Cooldown),
-                        bar.Label,
-                        bar.Hue,
-                        bar.ReplaceIfExists,
-                        bar.SkipIfExists
-                        );
-                }
-            }
-        }
 
         public static void AddCoolDownBar(World world, TimeSpan _duration, string _name, ushort _hue, bool replace, bool skipIfExists = false)
         {

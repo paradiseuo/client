@@ -140,12 +140,6 @@ namespace ClassicUO.Configuration
                 CurrentProfile.Save();
             }
 
-            // Load (or migrate from the legacy per-list profile storage) the cooldown-bar rules.
-            if (CooldownBarsConfig.LoadForProfile(account, CurrentProfile))
-            {
-                CurrentProfile.Save();
-            }
-
             GridContainerBandsConfig.LoadForProfile(account);
 
             // Load the screen overlay effects and their profiles.

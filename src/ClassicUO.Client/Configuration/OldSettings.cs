@@ -36,7 +36,6 @@ internal static class OldSettings
         "ignore_list.xml",
         "skillsgroups.xml",
         "SpellVisualRange.json",
-        "cooldownbars.json",
         "grid_highlights.json",
         "grid_container_bands.json",
         "screen_decorations.json"
