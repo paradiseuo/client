@@ -19,6 +19,9 @@ internal sealed class ScriptLibraryList : IDisposable
     private const string FOLD_KEY_PREFIX = "library:";
     private const string INDENT = "   ";
 
+    /// <summary>Saves whether the category that holds the skill categories is open, whatever its name is.</summary>
+    private const string SKILL_TRAINING_KEY = "skill training";
+
     private readonly Action _rebuild;
     private readonly Action<(string Label, Action Action)[]> _showMenu;
     private readonly HashSet<string> _fetching = [];
@@ -95,18 +98,57 @@ internal sealed class ScriptLibraryList : IDisposable
             .Where(entry => entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        foreach ((string name, List<LibraryEntry> entries) in LibraryCategories.Sort(matches, GetSkillGroups()))
+        (List<(string Name, List<LibraryEntry> Entries)> skills, List<(string Name, List<LibraryEntry> Entries)> others) =
+            LibraryCategories.Sort(matches, GetSkillGroups());
+
+        // A search shows its matches even in a category that was closed.
+        bool isSearching = search.Length > 0;
+
+        if (skills.Count > 0)
         {
-            // A search shows its matches even in a category that was closed.
-            bool isFolded = search.Length == 0 && IsFolded(name);
-            AddCategoryRow(panel, name, isFolded);
+            bool isFolded = !isSearching && IsFolded(SKILL_TRAINING_KEY);
+            AddCategoryRow(panel, TazLang.Get("scriptlibrary_skill_training", "Skill Training"), SKILL_TRAINING_KEY, isFolded, 0);
+
+            if (!isFolded)
+                AddCategories(panel, skills, isSearching, 1);
+        }
+
+        AddCategories(panel, others, isSearching, 0);
+    }
+
+    /// <summary>Adds categories to a panel, with the scripts of the open ones.</summary>
+    /// <param name="panel">The panel to add to.</param>
+    /// <param name="categories">Each category's name and scripts.</param>
+    /// <param name="isSearching">Whether to show every category open.</param>
+    /// <param name="depth">How many categories these are inside of.</param>
+    private void AddCategories(
+        VerticalStackPanel panel,
+        List<(string Name, List<LibraryEntry> Entries)> categories,
+        bool isSearching,
+        int depth
+    )
+    {
+        foreach ((string name, List<LibraryEntry> entries) in categories)
+        {
+            bool isFolded = !isSearching && IsFolded(name);
+            AddCategoryRow(panel, name, name, isFolded, depth);
 
             if (isFolded)
                 continue;
 
             foreach (LibraryEntry entry in entries)
-                AddEntryRow(panel, entry);
+                AddEntryRow(panel, entry, depth + 1);
         }
+    }
+
+    private static HorizontalStackPanel CreateRow(int depth)
+    {
+        var row = new HorizontalStackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+
+        for (int i = 0; i < depth; i++)
+            row.Widgets.Add(new MyraLabel(INDENT, MyraLabel.TextStyle.P));
+
+        return row;
     }
 
     /// <summary>Reads the skills window's categories, which players can rearrange.</summary>
@@ -127,16 +169,16 @@ internal sealed class ScriptLibraryList : IDisposable
         return groups;
     }
 
-    private static bool IsFolded(string category) =>
-        LegionScripting.LegionScripting.LScriptSettings.GroupCollapsed.GetValueOrDefault(FOLD_KEY_PREFIX + category, true);
+    private static bool IsFolded(string foldKey) =>
+        LegionScripting.LegionScripting.LScriptSettings.GroupCollapsed.GetValueOrDefault(FOLD_KEY_PREFIX + foldKey, true);
 
     private static void AddMessage(VerticalStackPanel panel, string text, Color color) =>
         panel.Widgets.Add(new MyraLabel(text, MyraLabel.TextStyle.P) { TextColor = color });
 
-    private void AddCategoryRow(VerticalStackPanel panel, string category, bool isFolded)
+    private void AddCategoryRow(VerticalStackPanel panel, string name, string foldKey, bool isFolded, int depth)
     {
-        var row = new HorizontalStackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        var label = new MyraLabel(category, MyraLabel.TextStyle.P);
+        HorizontalStackPanel row = CreateRow(depth);
+        var label = new MyraLabel(name, MyraLabel.TextStyle.P);
         label.TouchDown += (_, _) => Toggle();
 
         row.Widgets.Add(new IconButton(isFolded ? "⮞" : "⮟", Toggle, glyphSize: StyleConstantsDefaults.RESET_ICON_FONT_SIZE));
@@ -145,17 +187,16 @@ internal sealed class ScriptLibraryList : IDisposable
 
         void Toggle()
         {
-            LegionScripting.LegionScripting.LScriptSettings.GroupCollapsed[FOLD_KEY_PREFIX + category] = !isFolded;
+            LegionScripting.LegionScripting.LScriptSettings.GroupCollapsed[FOLD_KEY_PREFIX + foldKey] = !isFolded;
             _rebuild();
         }
     }
 
-    private void AddEntryRow(VerticalStackPanel panel, LibraryEntry entry)
+    private void AddEntryRow(VerticalStackPanel panel, LibraryEntry entry, int depth)
     {
         bool isPlaying = ScriptLibrary.IsPlaying(entry);
-        var row = new HorizontalStackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+        HorizontalStackPanel row = CreateRow(depth);
 
-        row.Widgets.Add(new MyraLabel(INDENT, MyraLabel.TextStyle.P));
         row.Widgets.Add(new MyraButton("...", () => _showMenu(
         [
             (TazLang.Get("scriptlibrary_view", "View"), () => Fetch(entry, text => View(entry, text))),

@@ -42,8 +42,8 @@ internal static class LibraryCategories
     /// </summary>
     /// <param name="entries">The scripts, in the order they're shown.</param>
     /// <param name="skillGroups">Each skill category's name and the skills in it, in the order they're shown.</param>
-    /// <returns>The skill categories, and after them the folders of the scripts that fit none.</returns>
-    public static List<(string Name, List<LibraryEntry> Entries)> Sort(
+    /// <returns>The skill categories, and apart from them the folders of the scripts that fit none.</returns>
+    public static (List<(string Name, List<LibraryEntry> Entries)> Skills, List<(string Name, List<LibraryEntry> Entries)> Others) Sort(
         IReadOnlyList<LibraryEntry> entries,
         IReadOnlyList<(string Name, HashSet<int> Skills)> skillGroups
     )
@@ -66,8 +66,6 @@ internal static class LibraryCategories
             categories.Add((name, matches));
         }
 
-        categories.AddRange(left.GroupBy(entry => entry.Folder).Select(folder => (folder.Key, folder.ToList())));
-
-        return categories;
+        return (categories, left.GroupBy(entry => entry.Folder).Select(folder => (folder.Key, folder.ToList())).ToList());
     }
 }
