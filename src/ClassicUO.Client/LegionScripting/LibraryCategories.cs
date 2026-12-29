@@ -36,7 +36,10 @@ internal static class LibraryCategories
         return joined.All(char.IsLetter) && Enum.TryParse(joined, true, out skill) ? skill : null;
     }
 
-    /// <summary>Sorts scripts into categories, leaving out empty ones.</summary>
+    /// <summary>
+    /// Sorts scripts into categories, leaving out empty ones. A script that isn't named after a skill joins the
+    /// category that shares its folder's name, so the list never shows the same name twice.
+    /// </summary>
     /// <param name="entries">The scripts, in the order they're shown.</param>
     /// <param name="skillGroups">Each skill category's name and the skills in it, in the order they're shown.</param>
     /// <returns>The skill categories, and after them the folders of the scripts that fit none.</returns>
@@ -51,7 +54,9 @@ internal static class LibraryCategories
         foreach ((string name, HashSet<int> skills) in skillGroups)
         {
             List<LibraryEntry> matches = left
-                .Where(entry => FindSkill(entry.Name) is { } skill && skills.Contains((int)skill))
+                .Where(entry => FindSkill(entry.Name) is { } skill
+                    ? skills.Contains((int)skill)
+                    : entry.Folder.Equals(name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             if (matches.Count == 0)

@@ -50,5 +50,14 @@ public class LibraryCategoriesTests
             .Equal("Utility: 2");
     }
 
+    [Fact]
+    public void AFolderNamedAfterACategoryJoinsIt()
+    {
+        LibraryCategories.Sort([Entry("Gathering", "Kindling"), Entry("Training", "Mining")], [("Gathering", [45])])
+            .Select(category => $"{category.Name}: {category.Entries.Count}")
+            .Should()
+            .Equal("Gathering: 2");
+    }
+
     private static LibraryEntry Entry(string folder, string name) => new($"{folder}/{name}.py", folder, $"{name}.py");
 }
