@@ -7,7 +7,7 @@ namespace ClassicUO.Game.GameObjects
     /// standing animations, so the stack stays still through walk cycles, wing flaps and turns.
     /// </summary>
     /// <remarks>
-    /// Only grows while the look (body and mount) stays the same, and starts over when it changes. Server actions and
+    /// Only grows while the look (body, mount, and hat) stays the same, and starts over when it changes. Server actions and
     /// idle fidgets (emotes, casting, attacks) are not sampled, so they never move the stack.
     /// </remarks>
     internal struct OverheadStackAnchor
@@ -27,7 +27,7 @@ namespace ClassicUO.Game.GameObjects
         /// Feeds this frame's sprite rise and returns the rise the stack should use.
         /// </summary>
         /// <param name="spriteRise">Pixels the drawn sprite reaches above the draw anchor this frame.</param>
-        /// <param name="lookKey">Identifies the body and mount; a change discards the measured rise.</param>
+        /// <param name="lookKey">Identifies the body, mount, and hat; a change discards the measured rise.</param>
         /// <param name="isMovementFrame">True for walk, run and standing frames; only those are measured.</param>
         /// <returns>The rise to stack the overheads on.</returns>
         public int Update(int spriteRise, uint lookKey, bool isMovementFrame)
