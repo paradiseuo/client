@@ -701,13 +701,13 @@ namespace ClassicUO.Game.Scenes
 
                 if (ProfileManager.CurrentProfile.UseColoredLights)
                 {
+                    // A color set on the item itself, as 200 plus a light shader's number, wins over the one its art gives.
                     if (light.Id > 200)
                     {
                         light.Color = (ushort)(light.Id - 200);
                         light.Id = 1;
                     }
-
-                    if (LightColors.GetHue(graphic, out ushort color, out bool ishue))
+                    else if (LightColors.GetHue(graphic, out ushort color, out bool ishue))
                     {
                         light.Color = color;
                         light.IsHue = ishue;
