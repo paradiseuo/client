@@ -3,8 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/30/26
-* ***New:*** The Scripts window is wide, and says what each shared script does and how to use it beside its name. Search looks through what they do as well as their names
 * ***Fix:*** The words on the paperdoll's buttons are sharp. The buttons were drawn a pixel smaller than their art, which blurred every letter
+* ***New:*** The Scripts window is wide, and says what each shared script does and how to use it beside its name. Search looks through what they do as well as their names
 
 ## 12/29/26
 * ***Change:*** The brazier built into the map on Terathan Keep Underground's pavilion is hidden
