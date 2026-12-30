@@ -4,6 +4,7 @@ All notable changes to the ParadiseUO client are recorded here.
 ---
 ## 12/30/26
 * ***Fix:*** The words on the paperdoll's buttons are sharp. The buttons were drawn a pixel smaller than their art, which blurred every letter
+* ***Change:*** The action bar lists scripts under Set script, apart from macros
 * ***New:*** The Scripts window is wide, and says what each shared script does and how to use it beside its name. Search looks through what they do as well as their names
 
 ## 12/29/26

@@ -99,6 +99,7 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(TazLang.Get("spellbar_setspell"), ListCircles());
             menu.Add(TazLang.Get("spellbar_setskill"), ListSkills());
             AddIfAny(menu, TazLang.Get("spellbar_setmacro"), ListMacros());
+            AddIfAny(menu, TazLang.Get("actionbar_setscript", "Set script"), ListScripts());
             AddIfAny(menu, TazLang.Get("counterbar_setdressagent"), ListOutfits());
             menu.Add(TazLang.Get("counterbar_sethotkey"), SetHotkey);
             menu.Add(TazLang.Get("counterbar_setcellcolor"), () => RGBColorPickerGump.Open(CellColor, SetCellColor));
@@ -356,13 +357,21 @@ namespace ClassicUO.Game.UI.Gumps
             return circles;
         }
 
-        /// <summary>Lists the hotkey macros, then the script macros by path, so two with the same name can be told apart.</summary>
+        /// <summary>Lists the macros made in the Macros window.</summary>
         private List<ContextMenuItemEntry> ListMacros()
         {
             var list = new List<ContextMenuItemEntry>();
 
             foreach (Macro macro in _gump.World.Macros.GetAllMacros())
                 list.Add(new ContextMenuItemEntry(macro.Name, () => SetSlot(CounterBarSlot.FromMacro(macro))));
+
+            return list;
+        }
+
+        /// <summary>Lists the player's own scripts by path, so two with the same name can be told apart.</summary>
+        private List<ContextMenuItemEntry> ListScripts()
+        {
+            var list = new List<ContextMenuItemEntry>();
 
             foreach (ScriptFile script in ClassicUO.LegionScripting.LegionScripting.LoadedScripts)
                 list.Add(new ContextMenuItemEntry(script.RelativePath, () => SetSlot(CounterBarSlot.FromScript(script))));
