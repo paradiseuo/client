@@ -29,20 +29,42 @@ namespace ClassicUO.Game.Map
             (Felucca, 1484, 1582, "studded tunic"),
         };
 
+        // Pieces found by name anywhere in a box, corners included, for one whose name nothing else there shares.
+        private static readonly (int Map, int Left, int Top, int Right, int Bottom, string Name)[] _areas =
+        {
+            (Felucca, 5165, 1581, 5175, 1591, "brazier"), // under the arch on Terathan Keep Underground's pavilion
+        };
+
+        /// <summary>Whether a piece of the map is one the shard hides.</summary>
+        /// <param name="map">The map's number.</param>
+        /// <param name="x">The piece's tile, from west to east.</param>
+        /// <param name="y">The piece's tile, from north to south.</param>
+        /// <param name="graphic">The piece's art.</param>
+        /// <returns>True when it should never be drawn.</returns>
         public static bool Contains(int map, int x, int y, ushort graphic)
         {
             foreach ((int pieceMap, int pieceX, int pieceY, string name) in _pieces)
             {
-                if (x == pieceX && y == pieceY && map == pieceMap)
-                {
-                    string tileName = Client.Game.UO.FileManager.TileData.StaticData[graphic].Name;
+                if (x == pieceX && y == pieceY && map == pieceMap && IsNamed(graphic, name))
+                    return true;
+            }
 
-                    if (tileName != null && tileName.Contains(name, StringComparison.OrdinalIgnoreCase))
-                        return true;
-                }
+            foreach ((int areaMap, int left, int top, int right, int bottom, string name) in _areas)
+            {
+                bool inside = x >= left && x <= right && y >= top && y <= bottom && map == areaMap;
+
+                if (inside && IsNamed(graphic, name))
+                    return true;
             }
 
             return false;
+        }
+
+        private static bool IsNamed(ushort graphic, string name)
+        {
+            string tileName = Client.Game.UO.FileManager.TileData.StaticData[graphic].Name;
+
+            return tileName != null && tileName.Contains(name, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
