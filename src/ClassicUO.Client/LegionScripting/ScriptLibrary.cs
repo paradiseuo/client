@@ -2,10 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using ClassicUO.Configuration;
 using ClassicUO.Game;
@@ -14,17 +13,14 @@ using ClassicUO.Utility.Logging;
 
 namespace ClassicUO.LegionScripting;
 
-[JsonSerializable(typeof(ScriptLibrary.RepositoryTree))]
-internal partial class ScriptLibraryJsonContext : JsonSerializerContext { }
-
-/// <summary>Lists, fetches, and runs the scripts in the shard's public <c>macros</c> repository.</summary>
+/// <summary>Lists, fetches, and runs the scripts in the shard's public <c>scripts</c> repository.</summary>
 public static class ScriptLibrary
 {
     /// <summary>The GitHub repository that holds the scripts.</summary>
     public const string REPO = "paradiseuo/scripts";
 
-    // One request lists the whole repository. GitHub allows 60 an hour without an account, and text doesn't count.
-    private const string LIST_URL = $"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1";
+    // One small download lists every script with its text, which the descriptions come from.
+    private const string ARCHIVE_URL = $"https://codeload.github.com/{REPO}/zip/refs/heads/main";
     private const string TEXT_URL = $"https://raw.githubusercontent.com/{REPO}/main/";
     private const int MAX_COPIES = 1000;
 
@@ -44,6 +40,7 @@ public static class ScriptLibrary
     /// <param name="refresh">Whether to ask GitHub even when the list is recent.</param>
     /// <returns>The scripts, sorted by folder and then by name.</returns>
     /// <exception cref="HttpRequestException">GitHub couldn't be reached or refused the request.</exception>
+    /// <exception cref="InvalidDataException">GitHub's answer isn't an archive.</exception>
     public static async Task<List<LibraryEntry>> GetEntriesAsync(bool refresh = false)
     {
         List<LibraryEntry>? recent = _entries;
@@ -51,7 +48,8 @@ public static class ScriptLibrary
         if (!refresh && recent != null && DateTime.UtcNow - _listedAt < _listLifetime)
             return recent;
 
-        List<LibraryEntry> entries = ParseTree(await _httpClient.GetStringAsync(LIST_URL).ConfigureAwait(false));
+        byte[] archive = await _httpClient.GetByteArrayAsync(ARCHIVE_URL).ConfigureAwait(false);
+        List<LibraryEntry> entries = ReadArchive(new MemoryStream(archive));
         _entries = entries;
         _listedAt = DateTime.UtcNow;
 
@@ -133,37 +131,29 @@ public static class ScriptLibrary
         }
     }
 
-    /// <summary>Picks the scripts out of GitHub's listing of the repository.</summary>
-    /// <param name="json">GitHub's answer.</param>
+    /// <summary>Picks the scripts out of GitHub's archive of the repository, and reads what each one says about itself.</summary>
+    /// <param name="stream">The archive, with everything inside one folder.</param>
     /// <returns>The scripts, sorted by folder and then by name.</returns>
-    /// <exception cref="JsonException">The answer isn't a listing.</exception>
-    internal static List<LibraryEntry> ParseTree(string json)
+    /// <exception cref="InvalidDataException">The stream isn't an archive.</exception>
+    internal static List<LibraryEntry> ReadArchive(Stream stream)
     {
-        RepositoryTree? tree = JsonSerializer.Deserialize(json, ScriptLibraryJsonContext.Default.RepositoryTree);
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        var entries = new List<LibraryEntry>();
 
-        return (tree?.Tree ?? [])
-            .Where(file => file.Type == "blob")
-            .Select(file => LibraryEntry.FromPath(file.Path))
-            .OfType<LibraryEntry>()
+        foreach (ZipArchiveEntry file in archive.Entries)
+        {
+            string path = file.FullName[(file.FullName.IndexOf('/') + 1)..];
+
+            if (LibraryEntry.FromPath(path) is not { } entry)
+                continue;
+
+            using var reader = new StreamReader(file.Open());
+            entries.Add(entry.WithDescription(reader.ReadToEnd()));
+        }
+
+        return entries
             .OrderBy(entry => entry.Folder, StringComparer.OrdinalIgnoreCase)
             .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
-    }
-
-    /// <summary>GitHub's listing of a repository.</summary>
-    internal sealed class RepositoryTree
-    {
-        [JsonPropertyName("tree")]
-        public List<RepositoryEntry>? Tree { get; set; }
-    }
-
-    /// <summary>One file or folder in GitHub's listing.</summary>
-    internal sealed class RepositoryEntry
-    {
-        [JsonPropertyName("path")]
-        public string? Path { get; set; }
-
-        [JsonPropertyName("type")]
-        public string? Type { get; set; }
     }
 }

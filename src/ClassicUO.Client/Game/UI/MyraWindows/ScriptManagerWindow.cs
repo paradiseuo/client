@@ -9,6 +9,7 @@ using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
 using ClassicUO.Game.Managers.Hotkeys;
 using ClassicUO.Game.UI.Controls;
+using ClassicUO.Game.UI.Controls.ResizableComponents;
 using ClassicUO.Game.UI.Gumps;
 using ClassicUO.Game.UI.MyraWindows.Options.Tabs;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
@@ -37,11 +38,14 @@ public class ScriptManagerWindow : MyraControl
 
     public static ScriptManagerWindow Instance { get; private set; }
 
+    // Wide enough for a script's description beside its name.
+    private static readonly Point _defaultSize = new(900, 520);
+
     private readonly HashSet<string> _collapsedGroups = [];
     private bool _pendingReload = true;
     private string _searchFilter = "";
     private readonly ScriptLibraryList _library;
-    private readonly VerticalStackPanel _scriptListPanel = new() { Spacing = 2, Padding = new Thickness(2, 0, 2, 4) };
+    private readonly VerticalStackPanel _scriptListPanel = new() { Spacing = 2, Padding = new Thickness(2, 0, 8, 4) };
 
     // Tracks which group/subgroup the last context menu was invoked on
     private string _contextMenuGroup = "";
@@ -61,7 +65,7 @@ public class ScriptManagerWindow : MyraControl
                 
                 if (size.Value.Y <= 0)
                     size = new Point(size.Value.X, 100);
-                ProfileManager.CurrentProfile?.ScriptManagerWindowSize = size.Value;
+                ProfileManager.CurrentProfile?.ScriptsWindowSize = size.Value;
             }
         }),
         350
@@ -71,6 +75,8 @@ public class ScriptManagerWindow : MyraControl
     {
         Instance = this;
         CanBeSaved = true;
+        // Set before the content, which is wrapped for scrolling as it's added. Text wraps instead of scrolling sideways.
+        _rootWindow.Props.Resize.ScrollerMode = ScrollViewerMode.Vertical;
         _library = new ScriptLibraryList(RebuildScriptList, ShowContextMenu);
         Build();
         RestoreWindowState();
@@ -128,9 +134,11 @@ public class ScriptManagerWindow : MyraControl
     // back to auto-sizing / centering when a value has not been saved yet.
     private void RestoreWindowState()
     {
+        _rootWindow.Props.DefaultSize = _defaultSize;
+
         // Persist user-set size. Note we have to debounce here since the resize even can be raised on every game tick.
         _rootWindow.Props.InitialSizeStore = new Accessor<Point?>(
-            () => ProfileManager.CurrentProfile?.ScriptManagerWindowSize == Point.Zero ? null : ProfileManager.CurrentProfile?.ScriptManagerWindowSize,
+            () => ProfileManager.CurrentProfile?.ScriptsWindowSize == Point.Zero ? null : ProfileManager.CurrentProfile?.ScriptsWindowSize,
             size => _windowSizeDebounce.Invoke(size)
         );
 

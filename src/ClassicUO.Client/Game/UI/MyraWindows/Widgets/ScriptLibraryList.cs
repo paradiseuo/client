@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
+using ClassicUO.Game.UI.MyraWindows.Theme;
 using ClassicUO.LegionScripting;
 using ClassicUO.Utility.Logging;
 using Microsoft.Xna.Framework;
@@ -18,6 +19,9 @@ internal sealed class ScriptLibraryList : IDisposable
     // Keeps these categories apart from the player's own groups in the saved settings. No folder can have a colon on Windows.
     private const string FOLD_KEY_PREFIX = "library:";
     private const string INDENT = "   ";
+
+    /// <summary>How wide the buttons and the name are, so every description starts at the same place.</summary>
+    private const int NAME_WIDTH = 320;
 
     /// <summary>Saves whether the category that holds the skill categories is open, whatever its name is.</summary>
     private const string SKILL_TRAINING_KEY = "skill training";
@@ -75,7 +79,7 @@ internal sealed class ScriptLibraryList : IDisposable
 
     /// <summary>Adds the scripts to a panel, by category.</summary>
     /// <param name="panel">The panel to add to.</param>
-    /// <param name="searchFilter">Text that a script's name has to contain, or nothing for every script.</param>
+    /// <param name="searchFilter">Text that a script's name or purpose has to contain, or nothing for every script.</param>
     public void AddTo(VerticalStackPanel panel, string searchFilter)
     {
         if (_listFailed)
@@ -95,7 +99,8 @@ internal sealed class ScriptLibraryList : IDisposable
 
         string search = searchFilter.Trim();
         List<LibraryEntry> matches = _entries
-            .Where(entry => entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Where(entry => entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || entry.Purpose.Contains(search, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         (List<(string Name, List<LibraryEntry> Entries)> skills, List<(string Name, List<LibraryEntry> Entries)> others) =
@@ -212,7 +217,27 @@ internal sealed class ScriptLibraryList : IDisposable
             name.TextColor = Color.LightGreen;
 
         row.Widgets.Add(name);
-        panel.Widgets.Add(row);
+
+        var line = new MyraGrid { HorizontalAlignment = HorizontalAlignment.Stretch };
+        line.AddColumn(new Proportion(ProportionType.Pixels, NAME_WIDTH));
+        line.AddColumn(new Proportion(ProportionType.Fill));
+        line.AddWidget(row, 0, 0);
+        line.AddWidget(CreateDescription(entry), 0, 1);
+        panel.Widgets.Add(line);
+    }
+
+    /// <summary>What a script does, with how to use it on the line below.</summary>
+    private static VerticalStackPanel CreateDescription(LibraryEntry entry)
+    {
+        var lines = new VerticalStackPanel { VerticalAlignment = VerticalAlignment.Center };
+
+        if (entry.Purpose.Length > 0)
+            lines.Widgets.Add(new MyraLabel(entry.Purpose, MyraLabel.TextStyle.P));
+
+        if (entry.Directions.Length > 0)
+            lines.Widgets.Add(new MyraLabel(entry.Directions, MyraLabel.TextStyle.H5) { TextColor = MyraTheme.Current.DisabledText });
+
+        return lines;
     }
 
     /// <summary>Opens a script in the editor, where saving keeps the changes as a copy among the player's own.</summary>

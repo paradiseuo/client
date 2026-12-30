@@ -56,7 +56,7 @@ internal static class ProfileParts
         nameof(Profile.SkillProgressBarPosition),
         nameof(Profile.NearbyLootGumpHeight),
         nameof(Profile.ScriptManagerWindowPosition),
-        nameof(Profile.ScriptManagerWindowSize),
+        nameof(Profile.ScriptsWindowSize),
         nameof(Profile.OptionsWindowSize),
         nameof(Profile.WorldMapSpot),
         nameof(Profile.WorldMapWidth),
