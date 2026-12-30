@@ -849,7 +849,7 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public double TradeGumpScale { get; set => SetProperty(ref field, value); } = 1f;
         [JsonIgnore] public double ServerGumpScale { get; set => SetProperty(ref field, value); } = 1f;
         [JsonConverter(typeof(Point2Converter))] public Point ScriptManagerWindowPosition { get; set; } = Point.Zero;
-        [JsonConverter(typeof(Point2Converter))] public Point ScriptManagerWindowSize { get; set; } = Point.Zero;
+        [JsonConverter(typeof(Point2Converter))] public Point ScriptsWindowSize { get; set; } = Point.Zero;
         [JsonIgnore] public bool CandleFlickerLights { get; set; } = true;
         public bool LightningFlash { get; set; } = true;
         public string LastLoaded { get; set; }

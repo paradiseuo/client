@@ -3,7 +3,7 @@ using ClassicUO.Game;
 
 namespace ClassicUO.LegionScripting;
 
-/// <summary>A script that runs from text fetched from the <c>macros</c> repository, with no file on disk.</summary>
+/// <summary>A script that runs from text fetched from the <c>scripts</c> repository, with no file on disk.</summary>
 public class LibraryScriptFile : ScriptFile
 {
     private string _source = string.Empty;

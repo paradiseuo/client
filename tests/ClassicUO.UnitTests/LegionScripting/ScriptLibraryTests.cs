@@ -1,5 +1,7 @@
 #nullable enable
 
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using ClassicUO.LegionScripting;
 using FluentAssertions;
@@ -12,22 +14,49 @@ public class ScriptLibraryTests
     [Fact]
     public void ListsScriptsByFolderAndName()
     {
-        const string json = """
-            {"sha":"1","truncated":false,"tree":[
-                {"path":"README.md","type":"blob"},
-                {"path":".github","type":"tree"},
-                {"path":"Utility","type":"tree"},
-                {"path":"Utility/Auto Bandage.py","type":"blob"},
-                {"path":"Training","type":"tree"},
-                {"path":"Training/Mining.py","type":"blob"},
-                {"path":"Training/Anatomy.py","type":"blob"}
-            ]}
-            """;
+        using MemoryStream archive = Zip("README.md", ".github/check.py", "Utility/Kindling.py", "Training/Mining.py", "Training/Anatomy.py");
 
-        ScriptLibrary.ParseTree(json)
-            .Select(entry => $"{entry.Folder}: {entry.Name}")
+        ScriptLibrary.ReadArchive(archive)
+            .Select(entry => $"{entry.Folder}: {entry.Name}: {entry.Purpose}")
             .Should()
-            .Equal("Training: Anatomy", "Training: Mining", "Utility: Auto Bandage");
+            .Equal("Training: Anatomy: Works.", "Training: Mining: Works.", "Utility: Kindling: Works.");
+    }
+
+    [Fact]
+    public void ReadsWhatAScriptSaysAboutItself()
+    {
+        LibraryEntry entry = LibraryEntry.FromPath("Training/Mining.py")!
+            .WithDescription("# Mining\r\n#\r\n# Digs until\r\n# the ore runs out.\r\n#\r\n# Bring a shovel.\r\n#\r\n# More.\r\n\r\nimport API\r\n# Not this.");
+
+        entry.Purpose.Should().Be("Digs until the ore runs out.");
+        entry.Directions.Should().Be("Bring a shovel.");
+    }
+
+    [Fact]
+    public void AScriptWithoutADescriptionIsStillListed()
+    {
+        LibraryEntry entry = LibraryEntry.FromPath("Training/Mining.py")!.WithDescription("import API");
+
+        entry.Purpose.Should().BeEmpty();
+        entry.Directions.Should().BeEmpty();
+    }
+
+    private static MemoryStream Zip(params string[] paths)
+    {
+        var stream = new MemoryStream();
+
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (string path in paths)
+            {
+                using var writer = new StreamWriter(archive.CreateEntry($"scripts-main/{path}").Open());
+                writer.Write("# Name\n#\n# Works.\n");
+            }
+        }
+
+        stream.Position = 0;
+
+        return stream;
     }
 
     [Theory]

@@ -9,6 +9,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** The ping on the menu bar and in the network window comes back after the server goes quiet, instead of a dash until the next login
 * ***Fix:*** A few pieces built into the map no longer hide the server's own, or sink into their floor
 * ***Fix:*** The words on the paperdoll's buttons are sharp. The buttons were drawn a pixel smaller than their art, which blurred every letter
+* ***Change:*** The action bar lists scripts under Set script, apart from macros
+* ***New:*** The Scripts window is wide, and says what each shared script does and how to use it beside its name. Search looks through what they do as well as their names
 
 ## 12/29/26
 * ***Change:*** The brazier built into the map on Terathan Keep Underground's pavilion is hidden
