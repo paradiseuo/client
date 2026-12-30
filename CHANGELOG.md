@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/30/26
+* ***Fix:*** The words on the paperdoll's buttons are sharp. The buttons were drawn a pixel smaller than their art, which blurred every letter
+
 ## 12/29/26
 * ***Change:*** The brazier built into the map on Terathan Keep Underground's pavilion is hidden
 * ***Change:*** A light color that the server sets on an item wins over the one its art gives, so a crystal that glows green can glow red
