@@ -176,6 +176,9 @@ public class WorldMapGump : ResizableGump
     private Point? _navDest;
     private long _navDestSetTime;
     private List<Point> _navPath;
+
+    /// <summary>How solid the dashed lines around guard zones and along a route are.</summary>
+    private const float FAINT_LINE_OPACITY = 0.55f;
     private Action<int, int> _navStepFailedHandler;
 
     // End of the currently planned route (world coords + Z). Shift+Ctrl right-click extends
@@ -3436,12 +3439,6 @@ public class WorldMapGump : ResizableGump
             }
         }
 
-        if (_world.Player.Pathfinder.AutoWalking && World.Player.Pathfinder.PathSize > 0)
-        {
-            Point end = new(World.Player.Pathfinder.EndPoint.X, World.Player.Pathfinder.EndPoint.Y);
-            DrawLineToPlayer(batcher, end.X, end.Y, Color.Green, gX + halfWidth, gY + halfHeight);
-        }
-
         DrawMobile
         (
             batcher,
@@ -3901,31 +3898,10 @@ public class WorldMapGump : ResizableGump
             }
         }
 
-        Vector3 hueVector = ShaderHueTranslator.GetHueVector(0, false, 1f);
-        Texture2D pathTex = SolidColorTextureCache.GetTexture(new Color(220, 220, 220));
+        Vector3 hueVector = ShaderHueTranslator.GetHueVector(0, false, FAINT_LINE_OPACITY);
+        Texture2D pathTex = SolidColorTextureCache.GetTexture(Color.White);
 
-        // Draw path as a series of small dots along the route (capped at ~200 dots).
-        if (_navPath != null && _navPath.Count > 1)
-        {
-            int step = Math.Max(1, _navPath.Count / 200);
-            const int DOT = 2;
-            const int DOT_HALF = DOT / 2;
-
-            for (int i = 0; i < _navPath.Count; i += step)
-            {
-                Point p = _navPath[i];
-                if (!TryGetOffset(p.X, p.Y, out int psx, out int psy))
-                    continue;
-                Point prot = RotatePoint(psx, psy, Zoom, 1, _flipMap ? 45f : 0f);
-                int pdx = prot.X + x + width;
-                int pdy = prot.Y + y + height;
-
-                if (pdx < x || pdx > x + Width - 8 - DOT || pdy < y || pdy > y + Height - 8 - DOT)
-                    continue;
-
-                batcher.Draw(pathTex, new Rectangle(pdx - DOT_HALF, pdy - DOT_HALF, DOT, DOT), hueVector);
-            }
-        }
+        DrawNavPath(batcher, pathTex, hueVector, new Rectangle(x, y, Width - 8, Height - 8), x + width, y + height);
 
         // Destination marker (small square).
         if (!TryGetOffset(_navDest.Value.X, _navDest.Value.Y, out int sx, out int sy))
@@ -3935,13 +3911,64 @@ public class WorldMapGump : ResizableGump
         int drawX = rot.X + x + width;
         int drawY = rot.Y + y + height;
 
-        const int SIZE = 6;
+        const int SIZE = 4;
         const int HALF = SIZE / 2;
 
         if (drawX < x || drawX > x + Width - 8 - SIZE || drawY < y || drawY > y + Height - 8 - SIZE)
             return;
 
         batcher.Draw(pathTex, new Rectangle(drawX - HALF, drawY - HALF, SIZE, SIZE), hueVector);
+    }
+
+    /// <summary>Draws the route being walked as a faint dashed line, one pixel wide.</summary>
+    /// <param name="batcher">The batcher to draw with.</param>
+    /// <param name="texture">The color to draw with.</param>
+    /// <param name="hue">The hue to draw with.</param>
+    /// <param name="view">The part of the screen to stay inside.</param>
+    /// <param name="middleX">The middle of the map on the screen, from left to right.</param>
+    /// <param name="middleY">The middle of the map on the screen, from top to bottom.</param>
+    private void DrawNavPath(UltimaBatcher2D batcher, Texture2D texture, Vector3 hue, Rectangle view, int middleX, int middleY)
+    {
+        const int DASH_LENGTH = 5;
+        const int SPACING = 9;
+
+        if (_navPath == null)
+            return;
+
+        float rotation = _flipMap ? 45f : 0f;
+        Point? last = null;
+
+        for (int i = 0; i < _navPath.Count; i++)
+        {
+            if (!TryGetOffset(_navPath[i].X, _navPath[i].Y, out int offsetX, out int offsetY))
+            {
+                last = null;
+
+                continue;
+            }
+
+            Point next = RotatePoint(offsetX, offsetY, Zoom, 1, rotation);
+            next.X += middleX;
+            next.Y += middleY;
+
+            if (last is { } start && (view.Contains(start) || view.Contains(next)))
+            {
+                int length = Math.Max(Math.Abs(next.X - start.X), Math.Abs(next.Y - start.Y));
+
+                // Counted from the start of the route, so the dashes don't crawl along it as the map moves.
+                int traveled = (int)((i - 1) * Zoom);
+
+                for (int step = 0; step < length; step++)
+                {
+                    var pixel = new Point(start.X + (next.X - start.X) * step / length, start.Y + (next.Y - start.Y) * step / length);
+
+                    if ((traveled + step) % SPACING < DASH_LENGTH && view.Contains(pixel))
+                        batcher.Draw(texture, new Rectangle(pixel.X, pixel.Y, 1, 1), hue);
+                }
+            }
+
+            last = next;
+        }
     }
 
     private void DrawMulti
@@ -4071,9 +4098,7 @@ public class WorldMapGump : ResizableGump
     /// <param name="view">The part of the screen the map covers.</param>
     private void DrawGuardZones(UltimaBatcher2D batcher, Rectangle view)
     {
-        const float OPACITY = 0.55f;
-
-        Vector3 hue = ShaderHueTranslator.GetHueVector(0, false, OPACITY);
+        Vector3 hue = ShaderHueTranslator.GetHueVector(0, false, FAINT_LINE_OPACITY);
         Texture2D texture = SolidColorTextureCache.GetTexture(Color.White);
         var middle = new Vector2(view.Center.X, view.Center.Y);
         float angle = _flipMap ? Microsoft.Xna.Framework.MathHelper.ToRadians(45) : 0f;
