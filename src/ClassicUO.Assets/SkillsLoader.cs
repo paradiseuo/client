@@ -81,7 +81,8 @@ namespace ClassicUO.Assets
         {
             Index = index;
             Name = name;
-            HasAction = hasAction;
+            // The shard gives Musicianship a use of its own, which the game's files don't know about.
+            HasAction = hasAction || index == (int)HardCodedName.Musicanship;
         }
 
         public bool HasAction;

@@ -3,6 +3,9 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/29/26
+* ***New:*** Musicianship has a button in the skills window, for the server's new check of how a bard's songs would do against a creature
+* ***Change:*** The Bandage agent waits as long as a bandage takes on the shard, from Dexterity, in place of a delay or formula set by hand, and only bandages someone poisoned once the healer can cure
+* ***Removed:*** Chivalry, Faster Casting, Faster Cast Recovery, and the waits worked out from them in the Self Heal agent, which uses the shard's own casting times
 * ***Removed:*** Cooldown bars set off by messages, and their editor in the options. The buff bar shows how long effects last. A script can still make a bar of its own
 * ***Change:*** The shared scripts' skill categories are inside one category, Skill Training, which starts closed, so the list is only that and Utility until it's opened
 * ***Change:*** The options have small tabs in place of nine long pages, in groups: Playing, Windows, Screen, Sound and Chat, and Other. Hotkeys, filters, friends, graphic replacements, and the item database have tabs there, and most labels are plainer
