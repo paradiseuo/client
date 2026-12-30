@@ -144,6 +144,7 @@ namespace ClassicUO.Game.Map
                             staticObject.X = (ushort)(bx + sb.X);
                             staticObject.Y = (ushort)(by + sb.Y);
                             staticObject.Z = sb.Z;
+                            staticObject.IsRaised = RaisedMapPieces.Contains(map.Index, staticObject.X, staticObject.Y, sb.Color);
                             staticObject.UpdateScreenPosition();
 
                             if (TileMarkerManager.Instance.IsTileMarked(staticObject.X, staticObject.Y, map.Index, out ushort hue))
@@ -342,6 +343,11 @@ namespace ClassicUO.Game.Map
                     //{
                     //    priorityZ += 1;
                     //}
+
+                    goto default;
+
+                case Static { IsRaised: true }:
+                    priorityZ += RaisedMapPieces.RAISE;
 
                     goto default;
 

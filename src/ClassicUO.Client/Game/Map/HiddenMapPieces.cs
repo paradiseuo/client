@@ -15,6 +15,7 @@ namespace ClassicUO.Game.Map
         // Each is found by its tile and its name, so a floor under it stays.
         private static readonly (int Map, int X, int Y, string Name)[] _pieces =
         {
+            (Felucca, 1138, 2217, "lever"), // in the Hedge Maze, where the server's own lever moves
             (Felucca, 5172, 1589, "moongate"), // the Star Room's gate, in Terathan Keep Underground
 
             // The armor in Strength and Steel, in Britain: three pieces on the walls, then six in the case
