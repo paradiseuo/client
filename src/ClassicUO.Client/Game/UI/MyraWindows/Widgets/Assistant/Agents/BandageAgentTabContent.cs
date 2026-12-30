@@ -82,25 +82,7 @@ public static class BandageAgentTabContent
             )
         );
 
-        // Delay + HP threshold
-        var delayBox = new MyraInputBox
-        {
-            Text = profile.BandageAgentDelay.ToString(),
-            Tooltip = TazLang.Get("bandageagent_delay_tooltip"),
-            Width = 80,
-        };
-        delayBox.TextChangedByUser += (_, _) =>
-        {
-            if (int.TryParse(delayBox.Text, out int delay))
-            {
-                profile.BandageAgentDelay = Math.Clamp(delay, 50, 30000);
-                delayBox.Text = profile.BandageAgentDelay.ToString();
-            }
-        };
-        var delayRow = new HorizontalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
-        delayRow.Widgets.Add(delayBox);
-        delayRow.Widgets.Add(new MyraLabel(TazLang.Get("bandageagent_delay_label"), MyraLabel.TextStyle.P));
-
+        // HP threshold
         HorizontalStackPanel hpSlider = LabeledHorizontalSlider.SliderWithLabel(
             TazLang.Get("bandageagent_hpthreshold"),
             out _,
@@ -125,12 +107,6 @@ public static class BandageAgentTabContent
         // Timing mode checkboxes
         var timingRow = new HorizontalStackPanel { Spacing = MyraStyle.STANDARD_SPACING };
         timingRow.Widgets.Add(MyraCheckButton.CreateWithCallback(
-            profile.BandageAgentUseDexFormula,
-            b => profile.BandageAgentUseDexFormula = b,
-            TazLang.Get("bandageagent_usedexformula"),
-            TazLang.Get("bandageagent_usedexformula_tooltip")
-        ));
-        timingRow.Widgets.Add(MyraCheckButton.CreateWithCallback(
             profile.BandageAgentCheckForBuff,
             b => profile.BandageAgentCheckForBuff = b,
             TazLang.Get("bandageagent_usebandagebuff"),
@@ -144,7 +120,6 @@ public static class BandageAgentTabContent
         ));
 
         var timingContainer = new VisualContainer(new VisualContainerProps() { Orientation = Orientation.Vertical },
-            delayRow,
             journalLabel,
             journalMessageBox,
             timingRow

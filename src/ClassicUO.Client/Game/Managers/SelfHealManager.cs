@@ -122,25 +122,9 @@ namespace ClassicUO.Game.Managers
 
             public bool IsPoisoned => Client.Game?.UO?.World?.Player?.IsPoisoned ?? false;
 
-            // Recast (recovery) and cast-start grace are physical consequences of the spell school
-            // + FC/FCR, not free-form preferences, so we derive them from SelfHealTimings at runtime
-            // rather than a stored default. A stale stored grace (e.g. 800ms) can be shorter than the
-            // actual Cure cast (~0.75s + latency), which let the loop time out mid-cast and recast on
-            // top of the in-flight Cure (auto-fizzle). The formula always yields cast + a latency margin.
-            public long RecastDelayMs => Timings.recastDelayMs;
+            public long RecastDelayMs => SelfHealTimings.RECAST_DELAY_MS;
 
-            public long CastStartGraceMs => Timings.castStartGraceMs;
-
-            private static (int recastDelayMs, int castStartGraceMs) Timings
-            {
-                get
-                {
-                    Profile p = ProfileManager.CurrentProfile;
-                    if (p == null)
-                        return ((int)SelfHealStateMachine.DefaultRecastDelayMs, (int)SelfHealStateMachine.DefaultCastStartGraceMs);
-                    return SelfHealTimings.Compute(p.SelfHeal_UseChivalry, p.SelfHeal_FC, p.SelfHeal_FCR);
-                }
-            }
+            public long CastStartGraceMs => SelfHealTimings.CAST_START_GRACE_MS;
 
             public long CureVerifyMs
             {
@@ -159,13 +143,9 @@ namespace ClassicUO.Game.Managers
 
             public long LastCastFailedAt => SpellVisualRangeManager.Instance?.LastCastFailedTick ?? 0;
 
-            private static bool UseChivalry => ProfileManager.CurrentProfile?.SelfHeal_UseChivalry ?? false;
+            public int HealSpellId => SelfHealStateMachine.MageryHealSpellId;
 
-            public int HealSpellId =>
-                UseChivalry ? SelfHealStateMachine.ChivalryHealSpellId : SelfHealStateMachine.MageryHealSpellId;
-
-            public int CureSpellId =>
-                UseChivalry ? SelfHealStateMachine.ChivalryCureSpellId : SelfHealStateMachine.MageryCureSpellId;
+            public int CureSpellId => SelfHealStateMachine.MageryCureSpellId;
 
             public bool IsTargetingAfterCast
             {

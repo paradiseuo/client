@@ -98,7 +98,6 @@ internal static class ProfileParts
 
         // Healing, which depends on the character's skills
         nameof(Profile.EnableBandageAgent),
-        nameof(Profile.BandageAgentDelay),
         nameof(Profile.BandageAgentCheckForBuff),
         nameof(Profile.BandageAgentGraphic),
         nameof(Profile.BandageAgentUseNewPacket),
@@ -109,7 +108,6 @@ internal static class ProfileParts
         nameof(Profile.BandageAgentBandageFriends),
         nameof(Profile.BandageAgentBandageAllies),
         nameof(Profile.BandageAgentBandagePets),
-        nameof(Profile.BandageAgentUseDexFormula),
         nameof(Profile.BandageAgentDisableSelfHeal),
         nameof(Profile.BandageAgentTargetType),
         nameof(Profile.BandageAgentUseSelfCommand),

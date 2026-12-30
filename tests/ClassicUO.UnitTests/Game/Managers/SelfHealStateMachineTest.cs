@@ -268,26 +268,5 @@ namespace ClassicUO.UnitTests.Game.Managers
 
             env.Casts.Should().HaveCount(1);     // still waiting, no premature recast
         }
-
-        [Fact]
-        public void ChivalrySpellIds_CastCloseWoundsAndCleanseByFire()
-        {
-            var heal = new FakeEnv
-            {
-                HealSpellId = SelfHealStateMachine.ChivalryHealSpellId,
-                CureSpellId = SelfHealStateMachine.ChivalryCureSpellId,
-            };
-            new SelfHealStateMachine().Tick(heal, held: true);
-            heal.Casts.Should().ContainSingle().Which.Should().Be(SelfHealStateMachine.ChivalryHealSpellId); // Close Wounds
-
-            var cure = new FakeEnv
-            {
-                IsPoisoned = true,
-                HealSpellId = SelfHealStateMachine.ChivalryHealSpellId,
-                CureSpellId = SelfHealStateMachine.ChivalryCureSpellId,
-            };
-            new SelfHealStateMachine().Tick(cure, held: true);
-            cure.Casts.Should().ContainSingle().Which.Should().Be(SelfHealStateMachine.ChivalryCureSpellId); // Cleanse by Fire
-        }
     }
 }

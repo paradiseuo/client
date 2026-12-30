@@ -5,6 +5,7 @@ using ClassicUO.Network;
 using System;
 using System.Collections.Generic;
 using ClassicUO.Utility.Logging;
+using HardCodedName = ClassicUO.Assets.SkillEntry.HardCodedName;
 
 namespace ClassicUO.Game.Managers
 {
@@ -41,6 +42,9 @@ namespace ClassicUO.Game.Managers
         // buff as expired after this long so the agent can't get stuck never healing.
         private const long MAX_BANDAGE_BUFF_AGE_MS = 15_000;
 
+        // Slack on top of the ping, so the next bandage never goes out a moment before the last one ends.
+        private const int PING_MARGIN_MS = 10;
+
         public int PendingHealCount => _pendingHeals.Count;
         public int PendingInGlobalQueueCount => _enqueuedInGlobalQueue.Count;
 
@@ -48,14 +52,12 @@ namespace ClassicUO.Game.Managers
         private bool FriendBandagingEnabled => ProfileManager.CurrentProfile?.BandageAgentBandageFriends ?? false;
         private bool AllyBandagingEnabled => ProfileManager.CurrentProfile?.BandageAgentBandageAllies ?? false;
         private bool PetBandagingEnabled => ProfileManager.CurrentProfile?.BandageAgentBandagePets ?? false;
-        private int HealDelayMs => ProfileManager.CurrentProfile?.BandageAgentDelay ?? 3000;
         private bool CheckForBuff => ProfileManager.CurrentProfile?.BandageAgentCheckForBuff ?? false;
         private int HpPercentageThreshold => ProfileManager.CurrentProfile?.BandageAgentHPPercentage ?? 80;
         private bool UseOnPoisoned => ProfileManager.CurrentProfile?.BandageAgentCheckPoisoned ?? false;
         private bool CheckHidden => ProfileManager.CurrentProfile?.BandageAgentCheckHidden ?? false;
         private bool CheckInvul => ProfileManager.CurrentProfile?.BandageAgentCheckInvul ?? false;
         private bool HasBandagingBuff { get; set; } = false;
-        private bool UseDexFormula => ProfileManager.CurrentProfile?.BandageAgentUseDexFormula ?? false;
         private bool DisableSelfHeal => ProfileManager.CurrentProfile?.BandageAgentDisableSelfHeal ?? false;
         private bool UseJournalTrigger => ProfileManager.CurrentProfile?.BandageAgentUseJournalTrigger ?? false;
         private string JournalMessages => ProfileManager.CurrentProfile?.BandageAgentJournalMessages ?? "";
@@ -331,6 +333,10 @@ namespace ClassicUO.Game.Managers
             if (CheckHidden && mobile.IsHidden)
                 return false;
 
+            // A bandage on someone poisoned always tries to cure, so without the skills it's wasted
+            if (mobile.IsPoisoned && !CanCure(player, mobile))
+                return false;
+
             int currentHpPercentage = (int)((double)mobile.Hits / mobile.HitsMax * 100);
 
             // Check for poison status or HP threshold
@@ -427,10 +433,9 @@ namespace ClassicUO.Game.Managers
                 return false;
             }
 
-            if (UseDexFormula)
-                _nextBandageTime = Time.Ticks + GetDexHealingTime(isPlayer);
-            else
-                _nextBandageTime = Time.Ticks + (CheckForBuff ? AsyncNetClient.Socket.Statistics.Ping + 10 : HealDelayMs);
+            // With the buff to go by, the wait only has to cover the moment before the buff arrives.
+            int bandageTime = CheckForBuff ? 0 : BandageRules.GetTimeMs(World.Instance.Player.Dexterity, isPlayer);
+            _nextBandageTime = Time.Ticks + bandageTime + AsyncNetClient.Socket.Statistics.Ping + PING_MARGIN_MS;
 
             Log.Debug("Tried to heal someone");
 
@@ -440,18 +445,14 @@ namespace ClassicUO.Game.Managers
         }
 
         /// <summary>
-        /// This includes your last ping to be on the safe side
+        /// Whether the player has the skills for a bandage to cure this target: Healing and Anatomy for people,
+        /// Veterinary and Animal Lore for creatures.
         /// </summary>
-        /// <returns></returns>
-        private int GetDexHealingTime(bool self)
-        {
-            if (!IsEnabled) return 0;
+        private static bool CanCure(PlayerMobile player, Mobile target) => target == player || target.IsHuman
+            ? BandageRules.CanCure(SkillOf(player, HardCodedName.Healing), SkillOf(player, HardCodedName.Anatomy))
+            : BandageRules.CanCure(SkillOf(player, HardCodedName.Veterinary), SkillOf(player, HardCodedName.AnimalLore));
 
-            int diff = self ? World.Instance.Player.Dexterity / 20 : World.Instance.Player.Dexterity / 60;
-            int init = self ? 11 : 4;
-
-            return (int)(((init - diff) * 1000) + AsyncNetClient.Socket.Statistics.Ping + 10);
-        }
+        private static float SkillOf(PlayerMobile player, HardCodedName skill) => player.Skills[(int)skill].Value;
 
         /// <summary>
         /// Clears all pending healing requests
