@@ -29,7 +29,7 @@ public class ScriptManagerWindow : MyraControl
 {
     private const string SCRIPT_HEADER =
         "# See examples at" +
-        "\n#   https://github.com/paradiseuo/macros" +
+        "\n#   https://github.com/paradiseuo/scripts" +
         "\n# Or documentation at" +
         "\n#   https://github.com/paradiseuo/client/blob/main/src/ClassicUO.Client/LegionScripting/docs/LegionAPI.md";
 
