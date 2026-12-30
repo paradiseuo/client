@@ -8,7 +8,7 @@ using Xunit;
 
 namespace ClassicUO.UnitTests.Game.UI;
 
-/// <summary>Covers that a scaled button keeps every stroke of its letters the same width.</summary>
+/// <summary>Covers that a button's letters stay sharp at the normal scale, and keep even strokes at any other.</summary>
 public class PaperdollButtonArtTests
 {
     private const uint WHITE = 0xFFFFFFFF;
@@ -32,6 +32,25 @@ public class PaperdollButtonArtTests
             float ink = shades.Where((_, x) => (int)((x + 0.5f) / expected) / 3 == stroke).Sum();
             ink.Should().BeApproximately(expected, 0.02f);
         }
+    }
+
+    [Theory]
+    [InlineData(65, 22)]
+    [InlineData(64, 21)]
+    [InlineData(66, 23)]
+    public void AtTheNormalScaleEveryPictureKeepsItsOwnSize(int width, int height)
+    {
+        var button = new Point(65, 22);
+
+        PaperdollButtonArt.SizeOnScreen(new Point(width, height), button, button).Should().Be(new Point(width, height));
+    }
+
+    [Fact]
+    public void ABiggerPaperdollHasBiggerButtons()
+    {
+        var button = new Point(65, 22);
+
+        PaperdollButtonArt.SizeOnScreen(button, button, new Point(130, 44)).Should().Be(new Point(130, 44));
     }
 
     [Fact]

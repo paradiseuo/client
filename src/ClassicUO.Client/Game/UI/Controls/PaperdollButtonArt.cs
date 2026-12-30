@@ -64,11 +64,20 @@ public static class PaperdollButtonArt
         ['Y'] = ["##..##", "##..##", ".#..#.", ".####.", "..##..", "..##..", ".####."]
     };
 
+    /// <summary>The size of the files' blue buttons, for a button to use when they can't be read.</summary>
+    private static readonly Point _usualSize = new(65, 22);
+
     private static readonly Dictionary<string, Images> _cache = new();
     private static Point _cachedSize;
     private static Picture? _blank;
 
-    /// <summary>Gets a button's images at the size they're drawn, making them the first time.</summary>
+    /// <summary>
+    /// The size of a button at the paperdoll's normal scale: the art's own, so that it's drawn pixel for pixel. Even one
+    /// pixel less blurs every letter.
+    /// </summary>
+    public static Point ButtonSize => Load(_blueButtons[0]) is { } button ? new Point(button.Width, button.Height) : _usualSize;
+
+    /// <summary>Gets a button's images at the paperdoll's scale, making them the first time.</summary>
     /// <param name="word">The word on the button, in lowercase.</param>
     /// <param name="width">The button's width on screen.</param>
     /// <param name="height">The button's height on screen.</param>
@@ -126,11 +135,26 @@ public static class PaperdollButtonArt
         if (picture == null)
             return null;
 
-        var texture = new Texture2D(Client.Game.GraphicsDevice, _cachedSize.X, _cachedSize.Y);
-        texture.SetData(Resize(picture.Pixels, picture.Width, picture.Height, _cachedSize.X, _cachedSize.Y));
+        Point size = SizeOnScreen(new Point(picture.Width, picture.Height), ButtonSize, _cachedSize);
+        var texture = new Texture2D(Client.Game.GraphicsDevice, size.X, size.Y);
+        texture.SetData(Resize(picture.Pixels, picture.Width, picture.Height, size.X, size.Y));
 
         return texture;
     }
+
+    /// <summary>
+    /// How big to draw a picture. Only the paperdoll's scale changes its size, so a picture that isn't quite the size of
+    /// the others isn't squeezed to fit.
+    /// </summary>
+    /// <param name="picture">The picture's own size.</param>
+    /// <param name="button">A button's size at the paperdoll's normal scale.</param>
+    /// <param name="shown">A button's size at the paperdoll's scale now.</param>
+    /// <returns>The picture's size on screen.</returns>
+    internal static Point SizeOnScreen(Point picture, Point button, Point shown) => new
+    (
+        Math.Max(1, (int)Math.Round(picture.X * shown.X / (double)button.X)),
+        Math.Max(1, (int)Math.Round(picture.Y * shown.Y / (double)button.Y))
+    );
 
     /// <summary>
     /// Stretches or shrinks a picture by blending the pixels that each new pixel covers, in proportion. The graphics

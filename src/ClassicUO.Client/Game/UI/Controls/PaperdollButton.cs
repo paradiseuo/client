@@ -10,12 +10,6 @@ namespace ClassicUO.Game.UI.Controls;
 /// <summary>A button on the player's own paperdoll. <see cref="PaperdollButtonArt"/> makes its images.</summary>
 public class PaperdollButton : Control
 {
-    /// <summary>Width of every button image, in unscaled pixels.</summary>
-    public const int WIDTH = 64;
-
-    /// <summary>Height of every button image, in unscaled pixels.</summary>
-    public const int HEIGHT = 21;
-
     private readonly int _buttonId;
     private bool _isPressed;
     private string _word;
@@ -26,8 +20,9 @@ public class PaperdollButton : Control
     public PaperdollButton(int buttonId, string word)
     {
         _buttonId = buttonId;
-        Width = WIDTH;
-        Height = HEIGHT;
+        Point size = PaperdollButtonArt.ButtonSize;
+        Width = size.X;
+        Height = size.Y;
         AcceptMouseInput = true;
         CanMove = false;
         WantUpdateSize = false;
@@ -54,7 +49,9 @@ public class PaperdollButton : Control
             return false;
 
         Vector3 hue = ShaderHueTranslator.GetHueVector(0, false, Alpha, true);
-        batcher.Draw(texture, new Rectangle(x, y, Width, Height), texture.Bounds, hue);
+        int left = x + (Width - texture.Width) / 2;
+        int top = y + (Height - texture.Height) / 2;
+        batcher.Draw(texture, new Rectangle(left, top, texture.Width, texture.Height), texture.Bounds, hue);
 
         return base.Draw(batcher, x, y);
     }
