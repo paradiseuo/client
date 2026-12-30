@@ -34,6 +34,10 @@ namespace ClassicUO.Game.GameObjects
         }
 
         public bool IsVegetation;
+
+        /// <summary>Whether it's drawn over the floor it stands on, for a piece in <see cref="Map.RaisedMapPieces" />.</summary>
+        public bool IsRaised;
+
         public int Index;
 
         private bool _isLight;

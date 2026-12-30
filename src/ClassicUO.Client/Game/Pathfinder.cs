@@ -66,6 +66,12 @@ namespace ClassicUO.Game
         // by CleanupPathfinding at the start of every search.
         private static readonly Dictionary<(int x, int y), bool> _blockingMultiCache = new();
 
+        // The server lets this body through doors, as it does the dead.
+        private const ushort GHOST_LIKE_BODY = 0x03DB;
+
+        // How far above or below the player a door still counts.
+        private const int DOOR_REACH_Z = 15;
+
         public Point StartPoint => _startPoint;
         public Point EndPoint => _endPoint;
         public int PathSize => _path.Count;
@@ -698,6 +704,36 @@ namespace ClassicUO.Game
             }
         }
 
+        /// <summary>
+        /// Finds a door on a tile that would stop the player. Doors count as open ground when walking straight at them, since
+        /// they're used on the way, but the server refuses a diagonal step past the corner of one.
+        /// </summary>
+        /// <param name="x">The tile, from west to east.</param>
+        /// <param name="y">The tile, from north to south.</param>
+        /// <param name="z">The player's height.</param>
+        /// <returns>The door, or null when there's none, or when the player is a ghost and walks through them.</returns>
+        public Item FindDoor(int x, int y, sbyte z)
+        {
+            if (_world.Player.IsDead || _world.Player.Graphic == GHOST_LIKE_BODY)
+                return null;
+
+            // Walk the tile's linked list instead of scanning every item in the world.
+            GameObject obj = _world.Map.GetTile(x, y, false);
+
+            while (obj?.TPrevious != null)
+                obj = obj.TPrevious;
+
+            for (; obj != null; obj = obj.TNext)
+            {
+                bool isBlockingDoor = obj is Item item && item.ItemData.IsDoor && item.ItemData.IsImpassable;
+
+                if (isBlockingDoor && obj.Z - DOOR_REACH_Z <= z && obj.Z + DOOR_REACH_Z >= z)
+                    return (Item)obj;
+            }
+
+            return null;
+        }
+
         public bool CanWalk(ref Direction direction, ref int x, ref int y, ref sbyte z, bool dontChangeXY = false)
         {
             int newX = x;
@@ -707,6 +743,7 @@ namespace ClassicUO.Game
             if(!dontChangeXY) // if we dont want to change the xy, we can just use the current xy and direction
                 GetNewXY((byte)direction, ref newX, ref newY);
             bool passed = CalculateNewZ(newX, newY, ref newZ, (byte)direction);
+            bool isBesideDoor = false;
 
             if ((sbyte)direction % 2 != 0)
             {
@@ -719,7 +756,8 @@ namespace ClassicUO.Game
                         sbyte testZ = z;
                         byte testDir = (byte)(((byte)direction + _dirOffset[i]) % 8);
                         GetNewXY(testDir, ref testX, ref testY);
-                        passed = CalculateNewZ(testX, testY, ref testZ, testDir);
+                        isBesideDoor = FindDoor(testX, testY, z) != null;
+                        passed = !isBesideDoor && CalculateNewZ(testX, testY, ref testZ, testDir);
                     }
                 }
 
@@ -732,7 +770,9 @@ namespace ClassicUO.Game
                         newZ = z;
                         newDirection = (byte)(((byte)direction + _dirOffset[i]) % 8);
                         GetNewXY(newDirection, ref newX, ref newY);
-                        passed = CalculateNewZ(newX, newY, ref newZ, newDirection);
+
+                        // Brushing past a door slides along beside it, as with a wall, instead of turning into it.
+                        passed = !(isBesideDoor && FindDoor(newX, newY, z) != null) && CalculateNewZ(newX, newY, ref newZ, newDirection);
                     }
                 }
             }
@@ -1228,6 +1268,7 @@ namespace ClassicUO.Game
                 if (_pointIndex >= 0 && _pointIndex < _path.Count)
                 {
                     PathNode p = _path[_pointIndex];
+                    int pointIndex = _pointIndex;
 
                     _world.Player.GetEndPosition(out int x, out int y, out sbyte z, out Direction dir);
 
@@ -1238,6 +1279,14 @@ namespace ClassicUO.Game
 
                     if (!_world.Player.Walk((Direction)p.Direction, _run))
                     {
+                        // The same step is tried again once the door has moved.
+                        if (_world.Player.IsWaitingForDoor)
+                        {
+                            _pointIndex = pointIndex;
+
+                            return;
+                        }
+
                         // For computed paths (WorldMap nav), give the pathfinder a chance to replan
                         // around the blocked tile — likely a dynamic item not in statics.mul.
                         // Tear down first so the hook can safely issue a new StartComputedPath.

@@ -24,10 +24,9 @@ namespace ClassicUO.Configuration
         protected override JsonTypeInfo<GlobalSettingsSave> TypeInfo => ScopedSettingsJsonContext.DefaultToUse.GlobalSettingsSave;
 
         /// <summary>
-        /// When true, auto-open uses doors regardless of their open/closed state, so doors the
-        /// player walks past are toggled (opened or closed) instead of only opened.
+        /// When true, an open door that the player walks into closes out of the way. When false, it blocks like a wall.
         /// </summary>
-        [JsonIgnore] public bool AutoCloseDoors { get; set; }
+        [JsonIgnore] public bool AutoCloseDoors { get; set; } = true;
 
         /// <summary>
         /// When true, use the modern color picker gump for selecting hues.

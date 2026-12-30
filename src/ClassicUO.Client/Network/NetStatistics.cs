@@ -103,10 +103,8 @@ namespace ClassicUO.Network
 
         public void PingReceived(byte idx)
         {
-            if (_pingSource == PingSource.Disabled)
-            {
-                return;
-            }
+            // Nothing from an ICMP fallback may count against the source that just answered.
+            Interlocked.Exchange(ref _icmpResult, -1);
 
             // A reply proves the packet path works, so it is (once again) the primary source, and
             // nothing is left outstanding.
@@ -131,6 +129,11 @@ namespace ClassicUO.Network
                 return;
             }
 
+            SendPacketPing();
+        }
+
+        private void SendPacketPing()
+        {
             _startTickValue = Time.Ticks;
             socket.Send_Ping(_pingIdx);
             _pingIdx = (byte)((_pingIdx + 1) % _pings.Length);
@@ -142,7 +145,7 @@ namespace ClassicUO.Network
         /// </summary>
         public void SendPing()
         {
-            if (_pingSource == PingSource.Disabled || socket == null || !socket.IsConnected)
+            if (socket == null || !socket.IsConnected)
             {
                 return;
             }
@@ -167,8 +170,6 @@ namespace ClassicUO.Network
                 }
                 else
                 {
-                    _startTickValue = Time.Ticks;
-
                     // Only the first unanswered probe is stamped: repeated sends must not reset the
                     // age, otherwise a stall would sawtooth instead of climbing.
                     if (_pendingSinceTick == 0)
@@ -176,11 +177,15 @@ namespace ClassicUO.Network
                         _pendingSinceTick = Time.Ticks;
                     }
 
-                    socket.Send_Ping(_pingIdx);
-                    _pingIdx = (byte)((_pingIdx + 1) % _pings.Length);
+                    SendPacketPing();
+
                     return;
                 }
             }
+
+            // A restart, a long save, or a frozen window can silence the server for a while, so it's still asked, and its
+            // next answer brings the packet ping back.
+            SendPacketPing();
 
             if (_pingSource == PingSource.Icmp)
             {
