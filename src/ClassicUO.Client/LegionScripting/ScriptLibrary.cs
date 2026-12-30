@@ -21,7 +21,7 @@ internal partial class ScriptLibraryJsonContext : JsonSerializerContext { }
 public static class ScriptLibrary
 {
     /// <summary>The GitHub repository that holds the scripts.</summary>
-    public const string REPO = "paradiseuo/macros";
+    public const string REPO = "paradiseuo/scripts";
 
     // One request lists the whole repository. GitHub allows 60 an hour without an account, and text doesn't count.
     private const string LIST_URL = $"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1";

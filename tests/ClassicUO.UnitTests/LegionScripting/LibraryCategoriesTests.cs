@@ -12,7 +12,7 @@ namespace ClassicUO.UnitTests.LegionScripting;
 /// <summary>Covers how the shared scripts are sorted into the skills window's categories.</summary>
 public class LibraryCategoriesTests
 {
-    // Every training script in the macros repository.
+    // Every training script in the scripts repository.
     private static readonly string[] _trainingScripts =
     [
         "Alchemy", "Anatomy", "Animal Lore", "Archery", "Arms Lore",
