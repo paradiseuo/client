@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/30/26
+* ***Change:*** A person can glow the way a creature does, from an invisible light they wear, in the color of the light's hue
 * ***Change:*** The movement keys cancel a walk set on the map or with a click, as the mouse already did
 * ***Change:*** The route on the world map is a thin, faint dashed line, like the guard zones' outline, and the green line to its end is gone
 * ***Fix:*** Walking into an open door closes it out of the way, instead of shaking the character in place. Each door is used once and gets a moment to answer, and running diagonally past one slides along beside it

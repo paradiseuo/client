@@ -19,6 +19,9 @@ namespace ClassicUO.Game.GameObjects
     {
         private const int SIT_OFFSET_Y = 4;
 
+        // The invisible item that makes a creature glow.
+        private const ushort BODY_LIGHT = 0x1647;
+
         // How far above its feet a creature's glow is centered. Fixed, so the light doesn't bob with the animation.
         private const int GLOW_HEIGHT = 28;
         private const ushort SNAKE_GRAPHIC = 0x0034;
@@ -469,6 +472,14 @@ namespace ClassicUO.Game.GameObjects
 
                     if (IsDead && (layer == Layer.Hair || layer == Layer.Beard))
                     {
+                        continue;
+                    }
+
+                    // A light with no picture of its own is a glow from the body, whatever the body is.
+                    if (item.Graphic == BODY_LIGHT)
+                    {
+                        GameScene.Instance?.AddLight(this, item, drawX, drawY - (int)(GLOW_HEIGHT * Scale), true);
+
                         continue;
                     }
 
