@@ -1202,7 +1202,11 @@ namespace ClassicUO.Game.Scenes
                 {
                     StopFollowing();
 
-                    if (!_world.Player.Pathfinder.AutoWalking && (dir != facing || _movementKeys.CanStep))
+                    // The movement keys take over from a route, as the mouse does.
+                    if (_world.Player.Pathfinder.AutoWalking)
+                        _world.Player.Pathfinder.StopAutoWalk();
+
+                    if (dir != facing || _movementKeys.CanStep)
                     {
                         _world.Player.Walk(dir, currentProfile.RunWithMovementKeys, pauseAfterTurn: false, neverRun: Keyboard.Shift);
                     }

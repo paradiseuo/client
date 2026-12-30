@@ -3,6 +3,11 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/30/26
+* ***Change:*** The movement keys cancel a walk set on the map or with a click, as the mouse already did
+* ***Change:*** The route on the world map is a thin, faint dashed line, like the guard zones' outline, and the green line to its end is gone
+* ***Fix:*** Walking into an open door closes it out of the way, instead of shaking the character in place. Each door is used once and gets a moment to answer, and running diagonally past one slides along beside it
+* ***Fix:*** The ping on the menu bar and in the network window comes back after the server goes quiet, instead of a dash until the next login
+* ***Fix:*** A few pieces built into the map no longer hide the server's own, or sink into their floor
 * ***Fix:*** The words on the paperdoll's buttons are sharp. The buttons were drawn a pixel smaller than their art, which blurred every letter
 
 ## 12/29/26

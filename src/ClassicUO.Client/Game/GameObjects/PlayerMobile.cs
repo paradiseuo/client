@@ -60,6 +60,7 @@ namespace ClassicUO.Game.GameObjects
         public uint LastGumpID { get; set; }
 
         private readonly RunningBreath _breath = new();
+        private readonly DoorAttempts _doorAttempts = new();
 
         internal WalkerManager Walker { get; }
         public Pathfinder Pathfinder { get; }
@@ -363,7 +364,6 @@ namespace ClassicUO.Game.GameObjects
             // Record movement for script recording (only if position actually changed)
             ClassicUO.LegionScripting.ScriptRecorder.Instance.UpdatePlayerPosition(X, Y, IsRunning);
 
-            TryOpenDoors();
             TryOpenCorpses();
 
             EventSink.InvokeOnPositionChanged(this, new PositionChangedArgs(new Microsoft.Xna.Framework.Vector3(X, Y, Z)));
@@ -421,130 +421,43 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        protected override void OnDirectionChanged()
-        {
-            base.OnDirectionChanged();
-            TryOpenDoors();
-        }
+        /// <summary>Whether a step is being held until the door it runs into answers.</summary>
+        public bool IsWaitingForDoor => _doorAttempts.IsWaiting(Time.Ticks);
 
-        private void TryOpenDoors()
+        /// <summary>
+        /// Uses the door on a tile the player is about to enter: a closed one opens, and an open one closes out of the way.
+        /// The player already faces the tile, so the server uses that same door.
+        /// </summary>
+        /// <param name="x">The tile, from west to east.</param>
+        /// <param name="y">The tile, from north to south.</param>
+        /// <param name="z">The height the player would stand at.</param>
+        /// <returns>Whether to take the step now. A step the door would block is held, never sent and refused.</returns>
+        private bool TryPassDoor(int x, int y, sbyte z)
         {
-            if (!World.Player.IsDead && ProfileManager.CurrentProfile.AutoOpenDoors
-                && (ProfileManager.CurrentProfile.AutoOpenDoorsIfHidden || !IsHidden))
+            Profile profile = ProfileManager.CurrentProfile;
+            Item door = Pathfinder.FindDoor(x, y, z);
+
+            if (door == null)
             {
-                int x = X, y = Y, z = Z;
-                Pathfinder.GetNewXY((byte)Direction, ref x, ref y);
+                _doorAttempts.Clear();
 
-                // Send_OpenDoor toggles the door server-side. Skip already-open doors to avoid
-                // closing one the player (or a script) deliberately left open, unless the global
-                // auto-close setting is enabled, which uses the door regardless of its state.
-                bool closeOpenDoors = ProfileManager.GlobalSettings.AutoCloseDoors;
-
-                // Walk the tile's linked list instead of scanning every item in the world.
-                GameObject obj = World.Map.GetTile(x, y, false);
-
-                while (obj?.TPrevious != null)
-                {
-                    obj = obj.TPrevious;
-                }
-
-                for (; obj != null; obj = obj.TNext)
-                {
-                    if (obj is Item door && door.ItemData.IsDoor && door.Z - 15 <= z && door.Z + 15 >= z
-                        && (closeOpenDoors || !DoorData.IsOpenDoor(door.Graphic)))
-                    {
-                        GameActions.OpenDoor();
-                    }
-                }
-            }
-        }
-
-        // Block walking into a door when auto open is off to avoid spamming the server with
-        // walk requests that get denied and cause the client to bounce back. Open doors are
-        // blocked too because the client's notion of a door's state may not match the server's.
-        // While the smooth-door (pathfinding) setting is on, closed doors are exempt since they
-        // are opened as part of the approach instead.
-        private bool IsBlockedByDoor(int startX, int startY, int x, int y, sbyte z)
-        {
-            if (TileHasDoor(x, y, z))
-            {
                 return true;
             }
 
-            // A diagonal step cuts across the corner shared by two tiles, and the server
-            // rejects it when either flanking tile blocks. Mirror that here so a door
-            // beside the path still stops the diagonal.
-            if (startX != x && startY != y)
-            {
-                return IsFlankingDoorBlocked(startX, y, z) || IsFlankingDoorBlocked(x, startY, z);
-            }
+            if (!profile.AutoOpenDoors || IsHidden && !profile.AutoOpenDoorsIfHidden)
+                return !profile.BlockDoorMovement;
 
-            return false;
-        }
+            bool isOpen = DoorData.IsOpenDoor(door.Graphic);
 
-        private bool TileHasDoor(int x, int y, sbyte z)
-        {
-            Profile profile = ProfileManager.CurrentProfile;
+            if (isOpen && !ProfileManager.GlobalSettings.AutoCloseDoors)
+                return !profile.BlockDoorMovement;
 
-            if (!profile.BlockDoorMovement || profile.AutoOpenDoors || IsDead)
-            {
-                return false;
-            }
+            (bool use, bool step) = _doorAttempts.Push(door.Serial, door.Graphic, isOpen, Time.Ticks);
 
-            return FindDoorOnTile(x, y, z, out _);
-        }
+            if (use)
+                GameActions.OpenDoor();
 
-        // Auto-open only ever touches the tile the player is facing, so a door beside a
-        // diagonal path is never handled there. An open door still blocks the corner the
-        // server checks, so when auto-close is on, shut it right before the step so the walk
-        // can go through; otherwise fall back to the block-walking option.
-        private bool IsFlankingDoorBlocked(int x, int y, sbyte z)
-        {
-            Profile profile = ProfileManager.CurrentProfile;
-
-            if (profile.AutoOpenDoors && !IsDead)
-            {
-                if (FindDoorOnTile(x, y, z, out Item door))
-                {
-                    if (ProfileManager.GlobalSettings.AutoCloseDoors && DoorData.IsOpenDoor(door.Graphic))
-                    {
-                        AsyncNetClient.Socket.Send_DoubleClick(door.Serial);
-                        return false;
-                    }
-
-                    return profile.BlockDoorMovement;
-                }
-
-                return false;
-            }
-
-            return TileHasDoor(x, y, z);
-        }
-
-        // Walk the tile's linked list instead of scanning every item in the world.
-        private bool FindDoorOnTile(int x, int y, sbyte z, out Item door)
-        {
-            Profile profile = ProfileManager.CurrentProfile;
-            door = null;
-
-            GameObject obj = World.Map.GetTile(x, y, false);
-
-            while (obj?.TPrevious != null)
-            {
-                obj = obj.TPrevious;
-            }
-
-            for (; obj != null; obj = obj.TNext)
-            {
-                if (obj is Item d && d.ItemData.IsDoor && d.Z - 15 <= z && d.Z + 15 >= z
-                    && (!profile.SmoothDoors || DoorData.IsOpenDoor(d.Graphic)))
-                {
-                    door = d;
-                    return true;
-                }
-            }
-
-            return false;
+            return step;
         }
 
         public override void Destroy()
@@ -892,7 +805,7 @@ namespace ClassicUO.Game.GameObjects
                     direction = newDir;
                 }
 
-                if (IsBlockedByDoor(startX, startY, x, y, z) && (x != startX || y != startY || z != startZ))
+                if ((x != startX || y != startY || z != startZ) && !TryPassDoor(x, y, z))
                 {
                     return false;
                 }
@@ -1100,7 +1013,7 @@ namespace ClassicUO.Game.GameObjects
                 direction = newDir;
             }
 
-            if (IsBlockedByDoor(startX, startY, x, y, z) && (x != startX || y != startY || z != startZ))
+            if ((x != startX || y != startY || z != startZ) && !TryPassDoor(x, y, z))
             {
                 return false;
             }
