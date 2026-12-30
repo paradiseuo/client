@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/29/26
+* ***Change:*** A light color that the server sets on an item wins over the one its art gives, so a crystal that glows green can glow red
 * ***New:*** Musicianship has a button in the skills window, for the server's new check of how a bard's songs would do against a creature
 * ***Change:*** The Bandage agent waits as long as a bandage takes on the shard, from Dexterity, in place of a delay or formula set by hand, and only bandages someone poisoned once the healer can cure
 * ***Removed:*** Chivalry, Faster Casting, Faster Cast Recovery, and the waits worked out from them in the Self Heal agent, which uses the shard's own casting times
