@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/30/26
+* ***Change:*** Of two opposite movement keys held together, such as A and D, the one pressed last wins, and letting go of it goes back to the other. W and A used to win every time
 * ***Change:*** The movement keys cancel a walk set on the map or with a click, as the mouse already did
 * ***Change:*** The route on the world map is a thin, faint dashed line, like the guard zones' outline, and the green line to its end is gone
 * ***Fix:*** Walking into an open door closes it out of the way, instead of shaking the character in place. Each door is used once and gets a moment to answer, and running diagonally past one slides along beside it

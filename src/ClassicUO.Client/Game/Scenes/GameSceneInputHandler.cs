@@ -28,6 +28,8 @@ namespace ClassicUO.Game.Scenes
             _boatIsMoving;
         private readonly bool[] _flags = new bool[5];
         private readonly MovementKeyFilter _movementKeys = new MovementKeyFilter();
+        private readonly OpposingKeys _upOrDown = new OpposingKeys();
+        private readonly OpposingKeys _leftOrRight = new OpposingKeys();
         private uint _holdMouse2secOverItemTime;
         private bool _isMouseLeftDown;
         private bool _isSelectionActive;

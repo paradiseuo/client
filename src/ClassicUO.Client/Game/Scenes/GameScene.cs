@@ -1188,13 +1188,12 @@ namespace ClassicUO.Game.Scenes
 
             if (!MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
             {
-                Direction held = DirectionHelper.DirectionFromKeyboardArrows(
-                    _flags[0],
-                    _flags[2],
-                    _flags[1],
-                    _flags[3]
-                );
-                bool usesOneKey = (_flags[0] || _flags[2]) != (_flags[1] || _flags[3]);
+                bool up = _flags[0], down = _flags[2], left = _flags[1], right = _flags[3];
+                _upOrDown.Resolve(ref up, ref down);
+                _leftOrRight.Resolve(ref left, ref right);
+
+                Direction held = DirectionHelper.DirectionFromKeyboardArrows(up, down, left, right);
+                bool usesOneKey = (up || down) != (left || right);
                 Direction facing = _world.InGame ? _world.Player.FacingAfterSteps : Direction.NONE;
                 Direction dir = _movementKeys.Update(held, usesOneKey, facing, Time.Ticks);
 
