@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 12/31/26
+* ***Fix:*** When the server asks several questions in a row, as for a town crier's message, answering one with Enter no longer cancels the next
 * ***Change:*** The Scripts, Macros, and Agents windows say what they are for in their title bars, and the Options window says it is a work in progress
 * ***Change:*** The Looter always opens at its smallest height, for every character, and its Set Loot Bag button is now Set Bag
 * ***Change:*** The Scripts window always sorts scripts into the default skill groups, whatever groups a player has made in the skills window

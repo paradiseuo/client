@@ -21,6 +21,10 @@ public class PromptPopupWindow : MyraControl
     private readonly Action<string> _onSubmit;
     private readonly Action _onCancel;
 
+    // A window sees a key that was already down as pressed, so one opened by the Enter that answered the last
+    // question would answer itself with nothing, which cancels it.
+    private bool _ignoreEnter = IsEnterDown();
+
     /// <summary>
     /// Creates a reusable text prompt popup.
     /// </summary>
@@ -85,7 +89,7 @@ public class PromptPopupWindow : MyraControl
         _inputBox = new MyraInputBox { Width = 300, HintText = hintText, Text = defaultValue ?? string.Empty };
         _inputBox.KeyDown += (s, e) =>
         {
-            if (e.Data == Microsoft.Xna.Framework.Input.Keys.Enter)
+            if (e.Data == Microsoft.Xna.Framework.Input.Keys.Enter && !_ignoreEnter)
             {
                 Submit();
             }
@@ -107,6 +111,18 @@ public class PromptPopupWindow : MyraControl
         UIManager.KeyboardFocusControl = this;
         _inputBox.SetKeyboardFocus();
     }
+
+    /// <inheritdoc />
+    public override void Update()
+    {
+        if (_ignoreEnter && !IsEnterDown())
+            _ignoreEnter = false;
+
+        base.Update();
+    }
+
+    private static bool IsEnterDown() =>
+        Microsoft.Xna.Framework.Input.Keyboard.GetState().IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Enter);
 
     private void Submit()
     {
