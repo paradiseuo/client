@@ -81,8 +81,6 @@ public class WorldMapGump : ResizableGump
     /// <summary>The narrowest the window gets, which is also its smallest preset.</summary>
     private const int MIN_WIDTH = 320;
 
-    /// <summary>The window's preset sizes in pixels, all 16:9, from small to extra large.</summary>
-
     /// <summary>How far the mouse has to move with the right button held before a click becomes a drag.</summary>
     private const int PAN_THRESHOLD = 5;
 

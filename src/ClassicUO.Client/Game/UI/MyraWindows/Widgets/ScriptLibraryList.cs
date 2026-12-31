@@ -156,8 +156,9 @@ internal sealed class ScriptLibraryList : IDisposable
         return row;
     }
 
-    /// <summary>Reads the skills window's categories, which players can rearrange.</summary>
-    // Always the default groups, since a player's own groups in the skills window are only for that window.
+    /// <summary>
+    /// The default skill groups, whatever a player has made of theirs, since those are only for the skills window.
+    /// </summary>
     private static List<(string Name, HashSet<int> Skills)> GetSkillGroups() =>
         DefaultSkillGroups.All
             .Select(group => (TazLang.Get(group.NameKey), group.Skills.Select(skill => (int)skill).ToHashSet()))
