@@ -5,6 +5,9 @@ All notable changes to the ParadiseUO client are recorded here.
 ## 12/31/26
 * ***Change:*** The Scripts, Macros, and Agents windows say what they are for in their title bars, and the Options window says it is a work in progress
 * ***Change:*** The Looter always opens at its smallest height, for every character, and its Set Loot Bag button is now Set Bag
+* ***Change:*** The Scripts window always sorts scripts into the default skill groups, whatever groups a player has made in the skills window
+* ***Change:*** Groups a player makes in the skills window go on top of the list instead of the bottom
+* ***Removed:*** The world map's Options menu, with map sizes, the web map, zones, and the rest of it. Follow player and Tilt map moved to the main menu
 * ***Fix:*** Logging out near someone whose size the server sets no longer crashes the client
 
 ## 12/30/26

@@ -82,7 +82,6 @@ public class WorldMapGump : ResizableGump
     private const int MIN_WIDTH = 320;
 
     /// <summary>The window's preset sizes in pixels, all 16:9, from small to extra large.</summary>
-    private static readonly Point[] _mapSizes = { new(MIN_WIDTH, 180), new(480, 270), new(640, 360), new(960, 540) };
 
     /// <summary>How far the mouse has to move with the right button held before a click becomes a drag.</summary>
     private const int PAN_THRESHOLD = 5;
@@ -499,23 +498,13 @@ public class WorldMapGump : ResizableGump
 
         _options["show_sextant_coordinates"] = new ContextMenuItemEntry(TazLang.Get("show_sextant_coordinates"), () => { _showSextantCoordinates = !_showSextantCoordinates; }, true, _showSextantCoordinates);
 
-        _options["sextant_base_coordinates"] = new ContextMenuItemEntry(TazLang.Get("map_sextant_base_location", "Set sextant base coordinates"), OpenSextantBaseOptions);
-
         _options["show_mouse_coordinates"] = new ContextMenuItemEntry(TazLang.Get("show_mouse_coordinates"), () => { _showMouseCoordinates = !_showMouseCoordinates; }, true, _showMouseCoordinates);
-
-        _options["allow_positional_target"] = new ContextMenuItemEntry(
-            TazLang.Get("allow_positional_targeting"), () => { _allowPositionalTarget = !_allowPositionalTarget; SaveSettings(); }, true, _allowPositionalTarget
-        );
 
         _options["markers_manager"] = new ContextMenuItemEntry(TazLang.Get("map_menu_markers_manager", "Markers manager"),
             () => MarkersManagerWindow.Show(World)
         );
 
         _options["add_marker_on_player"] = new ContextMenuItemEntry(TazLang.Get("add_marker_on_player"), () => AddMarkerOnPlayer());
-
-        _options["open_web_map"] = new ContextMenuItemEntry(TazLang.Get("map_open_web_map", "Open web map (browser)"), GameActions.OpenWorldMapWebWindow);
-
-        _options["enhanced_map"] = new ContextMenuItemEntry(TazLang.Get("enhancedmap_open_settings", "EnhancedMap settings"), EnhancedMapManager.OpenSettingsWindow);
 
         if (EnhancedMapManager.Instance.CanSendAlert)
         {
@@ -539,61 +528,10 @@ public class WorldMapGump : ResizableGump
             _options["send_alert"] = sendAlert;
         }
 
-        _options["auto_start_web_map"] = new ContextMenuItemEntry(TazLang.Get("map_auto_start_web_map", "Auto start web map"), () =>
-        {
-            ProfileManager.CurrentProfile.WebMapAutoStart = !ProfileManager.CurrentProfile.WebMapAutoStart;
-            if (!MapWebServerManager.Instance.IsRunning)
-                _ = MapWebServerManager.Instance.Start();
-
-        }, true, ProfileManager.CurrentProfile.WebMapAutoStart);
-
         _options["close_map"] = new ContextMenuItemEntry(TazLang.Get("map_close", "Close map"), Dispose);
 
         _options["show_grid_if_zoomed"] = new ContextMenuItemEntry(TazLang.Get("grid_if_zoomed"), () => { _showGridIfZoomed = !_showGridIfZoomed; SaveSettings(); }, true, _showGridIfZoomed);
 
-        _options["reset_map_cache"] = new ContextMenuItemEntry(TazLang.Get("reset_maps_cache"), () =>
-        {
-            if(Directory.Exists(_mapsCachePath))
-                Directory.GetFiles(_mapsCachePath, "*.png").ForEach(s => File.Delete(s));
-        }, false);
-    }
-
-    /// <summary>
-    /// Opens a quick options window for editing the base X,Y map coordinates (Lord British's throne,
-    /// i.e. 0° 0'N 0° 0'E) used to anchor sextant coordinate conversions. Values are persisted to the
-    /// current profile so every conversion (map display, go-to, web map) shares the same origin.
-    /// </summary>
-    private void OpenSextantBaseOptions()
-    {
-        string title = TazLang.Get("map_sextant_base_title", "Sextant Base Coordinates");
-
-        var existing = QuickOptionsWindow.GetExisting(title);
-        if (existing != null)
-        {
-            existing.CenterInScreen();
-            existing.BringOnTop();
-            return;
-        }
-
-        Profile profile = ProfileManager.CurrentProfile;
-        if (profile == null)
-            return;
-
-        var w = new QuickOptionsWindow(title);
-
-        w.AddLabel(TazLang.Get("map_sextant_base_desc", "Base map X,Y used to convert sextant coordinates (0° 0'N 0° 0'E)."));
-
-        w.AddInput(TazLang.Get("map_sextant_base_x", "Base X:"), profile.WorldMapSextantBaseX.ToString(), v =>
-        {
-            if (int.TryParse(v, out int x))
-                profile.WorldMapSextantBaseX = x;
-        }, 100, inputFilter: MyraInputBox.DigitInputFilter);
-
-        w.AddInput(TazLang.Get("map_sextant_base_y", "Base Y:"), profile.WorldMapSextantBaseY.ToString(), v =>
-        {
-            if (int.TryParse(v, out int y))
-                profile.WorldMapSextantBaseY = y;
-        }, 100, inputFilter: MyraInputBox.DigitInputFilter);
     }
 
     /// <summary>
@@ -662,57 +600,6 @@ public class WorldMapGump : ResizableGump
     /// </summary>
     public void ClearGoToMarker() => _gotoMarker = null;
 
-    private ContextMenuItemEntry BuildZoneOptionsMenu()
-    {
-        var zoneOptions = new ContextMenuItemEntry(TazLang.Get("map_menu_zones", "Zones"));
-
-        zoneOptions.Add(new ContextMenuItemEntry(TazLang.Get("map_zone_reload"), () => { LoadZones(); BuildContextMenu(); }));
-        zoneOptions.Add(new ContextMenuItemEntry(""));
-
-        if (_zoneSets.ZoneSetDict.Count < 1)
-        {
-            zoneOptions.Add(new ContextMenuItemEntry(TazLang.Get("map_zone_none")));
-        }
-        else
-        {
-            foreach (KeyValuePair<string, ZoneSet> entry in _zoneSets.ZoneSetDict)
-            {
-                string filename = entry.Key;
-                ZoneSet zoneSet = entry.Value;
-
-                zoneOptions.Add
-                (
-                    new ContextMenuItemEntry
-                    (
-                        zoneSet.NiceFileName,
-                        () =>
-                        {
-                            zoneSet.Hidden = !zoneSet.Hidden;
-
-                            if (!zoneSet.Hidden)
-                            {
-                                string hiddenFile = _hiddenZoneFiles.FirstOrDefault(x => x.Equals(filename));
-
-                                if (!string.IsNullOrEmpty(hiddenFile))
-                                {
-                                    _hiddenZoneFiles.Remove(hiddenFile);
-                                }
-                            }
-                            else
-                            {
-                                _hiddenZoneFiles.Add(filename);
-                            }
-                        },
-                        true,
-                        !entry.Value.Hidden
-                    )
-                );
-            }
-        }
-
-        return zoneOptions;
-    }
-
     public override void CloseWithRightClick()
     {
         if (!Keyboard.Ctrl)
@@ -746,7 +633,9 @@ public class WorldMapGump : ResizableGump
         AddMapsMenu();
         ContextMenu.Add(BuildMarkersMenu());
         ContextMenu.Add(BuildShowMenu());
-        ContextMenu.Add(BuildMapOptionsMenu());
+        ContextMenu.Add(_options["follow_player"]);
+        AddFollowMenu();
+        ContextMenu.Add(_options["flip_map"]);
         ContextMenu.Add(_options["close_map"]);
     }
 
@@ -796,91 +685,11 @@ public class WorldMapGump : ResizableGump
         return menu;
     }
 
-    private ContextMenuItemEntry BuildMapOptionsMenu()
-    {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_options", "Options"));
-
-        menu.Add(_options["follow_player"]);
-        AddFollowMenu(menu);
-        menu.Add(_options["flip_map"]);
-        menu.Add(BuildMapSizeMenu());
-        menu.Add(BuildResizeCornerMenu());
-        menu.Add(BuildTtfFontMenu());
-        menu.Add(BuildZoneOptionsMenu());
-        menu.Add(BuildWebMapMenu());
-        menu.Add(BuildSeparator());
-        menu.Add(_options["allow_positional_target"]);
-        menu.Add(_options["sextant_base_coordinates"]);
-        menu.Add(_options["reset_map_cache"]);
-
-        return menu;
-    }
-
-    private ContextMenuItemEntry BuildMapSizeMenu()
-    {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_size", "Map size"));
-        int current = _isFullscreen ? _preFullscreenBounds.Width : Width;
-
-        string[] names =
-        [
-            TazLang.Get("map_size_small", "Small"),
-            TazLang.Get("map_size_medium", "Medium"),
-            TazLang.Get("map_size_large", "Large"),
-            TazLang.Get("map_size_extra_large", "Extra large")
-        ];
-
-        for (int i = 0; i < _mapSizes.Length; i++)
-        {
-            Point size = _mapSizes[i];
-            menu.Add(new ContextMenuItemEntry(names[i], () => SetMapSize(size), true, size.X == current));
-        }
-
-        return menu;
-    }
-
-    private ContextMenuItemEntry BuildResizeCornerMenu()
-    {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_resize_handle", "Handle position"));
-
-        void AddCorner(ResizeCorner corner, string name) => menu.Add
-        (
-            new ContextMenuItemEntry
-            (
-                name,
-                () =>
-                {
-                    SetHandleCorner(corner);
-                    ProfileManager.CurrentProfile.WorldMapHandleCorner = (int)corner;
-                    BuildContextMenu();
-                },
-                true,
-                HandleCorner == corner
-            )
-        );
-
-        AddCorner(ResizeCorner.TopLeft, TazLang.Get("map_corner_top_left", "Top left"));
-        AddCorner(ResizeCorner.TopRight, TazLang.Get("map_corner_top_right", "Top right"));
-        AddCorner(ResizeCorner.BottomLeft, TazLang.Get("map_corner_bottom_left", "Bottom left"));
-        AddCorner(ResizeCorner.BottomRight, TazLang.Get("map_corner_bottom_right", "Bottom right"));
-
-        return menu;
-    }
-
-    private ContextMenuItemEntry BuildWebMapMenu()
-    {
-        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_web_map", "Web map"));
-        menu.Add(_options["open_web_map"]);
-        menu.Add(_options["auto_start_web_map"]);
-        menu.Add(_options["enhanced_map"]);
-
-        return menu;
-    }
-
     /// <summary>Adds a list of party members in sight to center the map on, when there are any.</summary>
-    private void AddFollowMenu(ContextMenuItemEntry parent)
+    private void AddFollowMenu()
     {
         if (following != null && following != World.Player)
-            parent.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
+            ContextMenu.Add(new ContextMenuItemEntry(TazLang.Get("map_follow_yourself", "Follow yourself"), () => following = null));
 
         if (World.Party == null || World.Party.Leader == 0)
             return;
@@ -901,7 +710,7 @@ public class WorldMapGump : ResizableGump
         }
 
         if (menu.Items.Count > 0)
-            parent.Add(menu);
+            ContextMenu.Add(menu);
     }
 
     private ContextMenuItemEntry BuildToggleMarkersMenu()
@@ -1585,56 +1394,6 @@ public class WorldMapGump : ResizableGump
 
                 break;
         }
-    }
-
-    /// <summary>
-    /// Builds the "TTF fonts" context menu. When a TTF font is selected every name and marker
-    /// is rendered through TextBox (TrueType) instead of the sprite-font DrawString methods.
-    /// The top of the menu holds a size increase/decrease submenu.
-    /// </summary>
-    private ContextMenuItemEntry BuildTtfFontMenu()
-    {
-        var ttfEntry = new ContextMenuItemEntry(TazLang.Get("map_menu_font", "Font"));
-
-        ttfEntry.Add(new ContextMenuItemEntry(string.Format(TazLang.Get("map_font_larger", "Larger (now {0})"), _ttfFontSize), () => AdjustTtfFontSize(2)));
-        ttfEntry.Add(new ContextMenuItemEntry(TazLang.Get("map_font_smaller", "Smaller"), () => AdjustTtfFontSize(-2)));
-
-        ttfEntry.Add(new ContextMenuItemEntry(""));
-
-        (string[] fontNames, _) = TrueTypeLoader.Instance.GetSortedFontNames();
-
-        foreach (string fontName in fontNames)
-        {
-            string name = fontName;
-            ttfEntry.Add(new ContextMenuItemEntry(name, () => SetTtfFont(name), true, string.Equals(_ttfFont, name, StringComparison.Ordinal)));
-        }
-
-        return ttfEntry;
-    }
-
-    private void SetTtfFont(string fontName)
-    {
-        fontName ??= string.Empty;
-
-        if (string.Equals(_ttfFont, fontName, StringComparison.Ordinal))
-            return;
-
-        _ttfFont = fontName;
-        PurgeTtfTextBoxes(true); // Cached boxes are baked with the old font, drop them all.
-        SaveSettings();
-    }
-
-    private void AdjustTtfFontSize(int delta)
-    {
-        int newSize = Math.Clamp(_ttfFontSize + delta, TTF_FONT_SIZE_MIN, TTF_FONT_SIZE_MAX);
-
-        if (newSize == _ttfFontSize)
-            return;
-
-        _ttfFontSize = newSize;
-        PurgeTtfTextBoxes(true); // Size is baked into the layout, drop and rebuild on demand.
-        SaveSettings();
-        BuildContextMenu(); // Refresh the "Font size: X" label.
     }
 
     /// <summary>
@@ -4981,17 +4740,6 @@ public class WorldMapGump : ResizableGump
         int width = Math.Max(MIN_WIDTH, Math.Max(size.X, size.Y * 16 / 9));
 
         return new Point(width, width * 9 / 16);
-    }
-
-    private void SetMapSize(Point size)
-    {
-        if (_isFullscreen)
-            ToggleFullscreen();
-
-        ApplySize(size.X, size.Y);
-        PlaceIfNeverMoved();
-        SetInScreen();
-        SaveSettings();
     }
 
     private void ToggleFullscreen()

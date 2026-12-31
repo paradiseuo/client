@@ -74,9 +74,5 @@ internal static class EnterWorld
 
         AsyncNetClient.Socket.Send_ToPlugins_AllSkills();
         AsyncNetClient.Socket.Send_ToPlugins_AllSpells();
-
-        if (ProfileManager.CurrentProfile != null && ProfileManager.CurrentProfile.WebMapAutoStart &&
-            !MapWebServerManager.Instance.IsRunning)
-            _ = MapWebServerManager.Instance.Start();
     }
 }
