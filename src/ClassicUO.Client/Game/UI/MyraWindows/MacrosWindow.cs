@@ -9,7 +9,7 @@ namespace ClassicUO.Game.UI.MyraWindows;
 /// <summary>Builds and edits macros, the lists of actions that a key or a button sets off.</summary>
 public class MacrosWindow : MyraControl
 {
-    public MacrosWindow() : base(TazLang.Get("macroswindow_title", "Macros"))
+    public MacrosWindow() : base(TazLang.Get("macroswindow_title", "Macros - Short action sequences designed for keybinding"))
     {
         CanBeSaved = true;
         SetRootContent(MacrosContent.Build(this));

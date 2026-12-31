@@ -11,7 +11,7 @@ public class AgentsWindow : MyraControl
 {
     private readonly MyraTabControl _tabs = AgentTab.Build();
 
-    public AgentsWindow() : base(TazLang.Get("agentswindow_title", "Agents"))
+    public AgentsWindow() : base(TazLang.Get("agentswindow_title", "Agents - Passive tools to interact with the world"))
     {
         CanBeSaved = true;
         SetRootContent(_tabs);

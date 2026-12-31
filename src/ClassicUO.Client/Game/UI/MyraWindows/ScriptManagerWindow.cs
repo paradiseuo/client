@@ -71,7 +71,7 @@ public class ScriptManagerWindow : MyraControl
         350
     );
 
-    public ScriptManagerWindow() : base(TazLang.Get("scriptmanager_title", "Scripts"))
+    public ScriptManagerWindow() : base(TazLang.Get("scriptmanager_title", "Scripts - Tools to automate complicated tasks like skill training"))
     {
         Instance = this;
         CanBeSaved = true;
