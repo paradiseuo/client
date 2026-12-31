@@ -4,6 +4,7 @@ All notable changes to the ParadiseUO client are recorded here.
 ---
 ## 12/31/26
 * ***Change:*** The Scripts, Macros, and Agents windows say what they are for in their title bars, and the Options window says it is a work in progress
+* ***Change:*** The Looter always opens at its smallest height, for every character, and its Set Loot Bag button is now Set Bag
 * ***Fix:*** Logging out near someone whose size the server sets no longer crashes the client
 
 ## 12/30/26

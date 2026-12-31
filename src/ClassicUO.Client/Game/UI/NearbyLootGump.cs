@@ -63,7 +63,7 @@ namespace ClassicUO.Game.UI
             AcceptKeyboardInput = true;
             CanCloseWithRightClick = true;
             Width = WIDTH;
-            Height = ProfileManager.CurrentProfile.NearbyLootGumpHeight;
+            Height = MIN_HEIGHT; // Always opens at its smallest. A size dragged out lasts until it's closed.
 
             if (_lastLocation == default)
             {
@@ -90,7 +90,7 @@ namespace ClassicUO.Game.UI
                 }
             };
 
-            var bagButton = new NiceButton(LOOT_BUTTON_WIDTH, 0, LOOT_BUTTON_WIDTH, BUTTON_HEIGHT, ButtonAction.Default, "Set Loot Bag");
+            var bagButton = new NiceButton(LOOT_BUTTON_WIDTH, 0, LOOT_BUTTON_WIDTH, BUTTON_HEIGHT, ButtonAction.Default, "Set Bag");
             bagButton.MouseUp += (sender, e) =>
             {
                 if (e.Button != MouseButtonType.Left) return;
@@ -256,8 +256,6 @@ namespace ClassicUO.Game.UI
                     Height = _dragStartH + steps;
                     if (Height < MIN_HEIGHT)
                         Height = MIN_HEIGHT;
-                    ProfileManager.CurrentProfile.NearbyLootGumpHeight = Height;
-
 
                     _scrollArea.UpdateHeight(Height - _lootButton.Y - _lootButton.Height);
                     _alphaBg.Height = Height;
