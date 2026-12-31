@@ -634,6 +634,7 @@ public class WorldMapGump : ResizableGump
         ContextMenu.Add(_options["follow_player"]);
         AddFollowMenu();
         ContextMenu.Add(_options["flip_map"]);
+        ContextMenu.Add(BuildResizeCornerMenu());
         ContextMenu.Add(_options["close_map"]);
     }
 
@@ -679,6 +680,34 @@ public class WorldMapGump : ResizableGump
         menu.Add(_options["show_mouse_coordinates"]);
         menu.Add(_options["show_sextant_coordinates"]);
         menu.Add(_options["show_grid_if_zoomed"]);
+
+        return menu;
+    }
+
+    private ContextMenuItemEntry BuildResizeCornerMenu()
+    {
+        var menu = new ContextMenuItemEntry(TazLang.Get("map_menu_resize_handle", "Handle position"));
+
+        void AddCorner(ResizeCorner corner, string name) => menu.Add
+        (
+            new ContextMenuItemEntry
+            (
+                name,
+                () =>
+                {
+                    SetHandleCorner(corner);
+                    ProfileManager.CurrentProfile.WorldMapHandleCorner = (int)corner;
+                    BuildContextMenu();
+                },
+                true,
+                HandleCorner == corner
+            )
+        );
+
+        AddCorner(ResizeCorner.TopLeft, TazLang.Get("map_corner_top_left", "Top left"));
+        AddCorner(ResizeCorner.TopRight, TazLang.Get("map_corner_top_right", "Top right"));
+        AddCorner(ResizeCorner.BottomLeft, TazLang.Get("map_corner_bottom_left", "Bottom left"));
+        AddCorner(ResizeCorner.BottomRight, TazLang.Get("map_corner_bottom_right", "Bottom right"));
 
         return menu;
     }
