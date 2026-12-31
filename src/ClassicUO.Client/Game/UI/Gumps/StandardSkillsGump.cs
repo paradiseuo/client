@@ -293,11 +293,11 @@ namespace ClassicUO.Game.UI.Gumps
                     Name = TazLang.Get("new_group")
                 };
 
-                World.SkillsGroupManager.Add(g);
+                World.SkillsGroupManager.AddOnTop(g);
 
                 var control = new SkillsGroupControl(this, g, 3, 3);
-                _skillsControl.Add(control);
-                _container.Add(control);
+                _skillsControl.Insert(0, control);
+                _container.Insert(0, control);
                 control.IsMinimized = !g.IsMaximized;
 
                 _container.ReArrangeChildren();
@@ -773,7 +773,7 @@ namespace ClassicUO.Game.UI.Gumps
                 {
                     if (_gump.World.SkillsGroupManager.Remove(_group) && RootParent is StandardSkillsGump gump)
                     {
-                        SkillsGroupControl first = gump._skillsControl[0];
+                        SkillsGroupControl first = gump._skillsControl.Find(c => c._group == _gump.World.SkillsGroupManager.Fallback);
 
                         while (_box.Children.Count != 0)
                         {

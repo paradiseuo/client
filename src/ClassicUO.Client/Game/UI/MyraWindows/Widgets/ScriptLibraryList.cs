@@ -156,23 +156,13 @@ internal sealed class ScriptLibraryList : IDisposable
         return row;
     }
 
-    /// <summary>Reads the skills window's categories, which players can rearrange.</summary>
-    private static List<(string Name, HashSet<int> Skills)> GetSkillGroups()
-    {
-        var groups = new List<(string Name, HashSet<int> Skills)>();
-
-        foreach (SkillsGroup group in World.Instance?.SkillsGroupManager?.Groups ?? [])
-        {
-            var skills = new HashSet<int>();
-
-            for (int i = 0; i < group.Count; i++)
-                skills.Add(group.GetSkill(i));
-
-            groups.Add((group.Name, skills));
-        }
-
-        return groups;
-    }
+    /// <summary>
+    /// The default skill groups, whatever a player has made of theirs, since those are only for the skills window.
+    /// </summary>
+    private static List<(string Name, HashSet<int> Skills)> GetSkillGroups() =>
+        DefaultSkillGroups.All
+            .Select(group => (TazLang.Get(group.NameKey), group.Skills.Select(skill => (int)skill).ToHashSet()))
+            .ToList();
 
     private static bool IsFolded(string foldKey) =>
         LegionScripting.LegionScripting.LScriptSettings.GroupCollapsed.GetValueOrDefault(FOLD_KEY_PREFIX + foldKey, true);

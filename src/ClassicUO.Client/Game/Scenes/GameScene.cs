@@ -269,7 +269,6 @@ namespace ClassicUO.Game.Scenes
             HotKeyRegistrar.RegisterAll();
             ScriptHotkeysManager.RegisterAll();
             SelfHealManager.Load();
-            EnhancedMapManager.Instance.Start();
             if(ProfileManager.CurrentProfile.EnableCaveBorder)
                 StaticFilters.ApplyCaveTileBorder();
         }

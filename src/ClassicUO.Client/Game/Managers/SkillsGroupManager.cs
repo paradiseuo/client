@@ -8,6 +8,7 @@ using ClassicUO.Utility.Logging;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 
@@ -183,9 +184,19 @@ namespace ClassicUO.Game.Managers
 
         public void Add(SkillsGroup g) => Groups.Add(g);
 
+        /// <summary>Adds a group the player made, above every other.</summary>
+        public void AddOnTop(SkillsGroup g) => Groups.Insert(0, g);
+
+        /// <summary>The group that takes a deleted group's skills: the first default one, which can't be deleted.</summary>
+        public SkillsGroup Fallback => Groups.Find(g => !IsCustom(g)) ?? Groups[^1];
+
+        private static bool IsCustom(SkillsGroup group) => DefaultSkillGroups.All.All(d => TazLang.Get(d.NameKey) != group.Name);
+
         public bool Remove(SkillsGroup g)
         {
-            if (Groups[0] == g)
+            SkillsGroup fallback = Fallback;
+
+            if (fallback == g)
             {
                 Renderer.Camera camera = Client.Game.Scene.Camera;
 
@@ -201,7 +212,7 @@ namespace ClassicUO.Game.Managers
             }
 
             Groups.Remove(g);
-            g.TransferTo(Groups[0]);
+            g.TransferTo(fallback);
 
             return true;
         }
@@ -270,6 +281,11 @@ namespace ClassicUO.Game.Managers
                     g.Sort();
                     Add(g);
                 }
+
+                // Groups the player made go on top, even those saved from when they went at the bottom.
+                List<SkillsGroup> ordered = Groups.OrderByDescending(IsCustom).ToList();
+                Groups.Clear();
+                Groups.AddRange(ordered);
             }
         }
 

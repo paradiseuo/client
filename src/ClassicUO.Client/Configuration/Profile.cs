@@ -832,7 +832,6 @@ namespace ClassicUO.Configuration
         public bool EnableAutoLootProgressBar { get; set => SetProperty(ref field, value); } = true;
         [Obsolete("Remove after 10/12/26")]
         public bool UseWASDInsteadArrowKeys { get; set => SetProperty(ref field, value); }
-        public int NearbyLootGumpHeight { get; set => SetProperty(ref field, value); } = NearbyLootGump.MIN_HEIGHT;
         [JsonIgnore] public bool ForceTooltipsOnOldClients { get; set => SetProperty(ref field, value); } = false;
         [Obsolete("Remove after 10/12/26")]
         public ushort TurnDelay { get; set => SetProperty(ref field, value); } = 80;

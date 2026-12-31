@@ -9,6 +9,7 @@ using ClassicUO.Game.ScreenDecorations.Manager;
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Game.UI.Controls.ResizableComponents;
 using ClassicUO.Game.UI.MyraWindows.Options.Pages;
+using ClassicUO.Game.UI.MyraWindows.Theme;
 using ClassicUO.Game.UI.MyraWindows.Widgets.Assistant;
 using ClassicUO.Game.UI.MyraWindows.Widgets;
 using ClassicUO.Game.UI.MyraWindows.Widgets.Search;
@@ -479,15 +480,22 @@ public class OptionsWindow : MyraControl
 
         foreach (OptionCategory category in _categories)
         {
+            ButtonBase2 button = GetCategoryButton(category.Label);
+
             if (category.Group != null)
             {
                 categoryPanel.Widgets.Add(new MyraLabel(category.Group, MyraLabel.TextStyle.H3)
                 {
-                    Margin = new Thickness(0, categoryPanel.Widgets.Count == 0 ? 0 : RAIL_GROUP_GAP, 0, 0)
+                    // Dimmer than the tabs, since it can't be clicked.
+                    TextColor = MyraTheme.Current.DisabledText,
+                    Margin = new Thickness(0, categoryPanel.Widgets.Count == 0 ? 0 : RAIL_GROUP_GAP, 0, RAIL_SPACING)
                 });
+
+                // A tab's top line is the bottom line of the tab above, which the first of a group doesn't have.
+                button.BorderThickness = new Thickness(0, 1, 1, 1);
             }
 
-            categoryPanel.Widgets.Add(GetCategoryButton(category.Label));
+            categoryPanel.Widgets.Add(button);
         }
 
         SetRootContent(_mainArea);

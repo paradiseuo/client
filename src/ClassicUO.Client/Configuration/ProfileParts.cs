@@ -54,7 +54,6 @@ internal static class ProfileParts
         nameof(Profile.LastTargetHealthBarPos),
         nameof(Profile.AdvancedSkillsGumpHeight),
         nameof(Profile.SkillProgressBarPosition),
-        nameof(Profile.NearbyLootGumpHeight),
         nameof(Profile.ScriptManagerWindowPosition),
         nameof(Profile.ScriptsWindowSize),
         nameof(Profile.OptionsWindowSize),
