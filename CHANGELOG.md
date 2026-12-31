@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 12/31/26
+* ***Fix:*** Logging out near someone whose size the server sets no longer crashes the client
+
 ## 12/30/26
 * ***Change:*** Of two opposite movement keys held together, such as A and D, the one pressed last wins, and letting go of it goes back to the other. W and A used to win every time
 * ***Change:*** The movement keys cancel a walk set on the map or with a click, as the mouse already did

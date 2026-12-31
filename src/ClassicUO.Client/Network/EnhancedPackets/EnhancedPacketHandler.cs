@@ -79,6 +79,10 @@ public class EnhancedPacketHandler
     /// </summary>
     private static void MobileScale(World world, ref StackDataReader p, int version)
     {
+        // The server can still be sending these while the player logs out, as with every other mobile update.
+        if (world.Player == null)
+            return;
+
         uint serial = p.ReadUInt32BE();
         ushort graphic = p.ReadUInt16BE();
         ushort x = p.ReadUInt16BE();
