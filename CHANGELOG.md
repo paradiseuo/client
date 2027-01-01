@@ -7,6 +7,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***New:*** War mode, opening the chat line, and the previous and next message can be put on other keys, or turned off. They start on Tab, Enter, Ctrl Q, and Ctrl W
 * ***Fix:*** Typing [ for a command, or another character that starts a kind of speech, opens the chat line on any keyboard, even where it takes AltGr
 * ***Change:*** Target Self starts on the key under Escape on any keyboard, for new accounts
+* ***Change:*** The game's own messages are in normal English, such as "You are too encumbered to move." Old English is left to the people who talk
 
 ## 12/31/26
 * ***Fix:*** The game is always in English. On a computer set to French, German, or another language that Ultima Online comes in, most of its text used to follow
