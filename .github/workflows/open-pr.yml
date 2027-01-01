@@ -2,6 +2,7 @@ name: Open-PR
 
 # Opens a pull request into main for any newly pushed branch that does not have one yet.
 # The title comes from the branch's first commit and the description from all of its commit messages.
+# A branch with a commit by anyone but the server manager is refused.
 # It's assigned to the person who merges it, so it shows in the Pull requests tab of the GitHub app.
 on:
   push:
@@ -17,6 +18,26 @@ jobs:
     if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check who made the commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # Every commit has to be by the server manager, and credit nobody else. GitHub itself commits merges made on the site.
+          bad=$(gh api "repos/$REPO/compare/main...$BRANCH" --jq '
+            .commits[]
+            | select(
+                (.commit.author.name | IN("Administrator", "chloroken") | not)
+                or (.commit.committer.name | IN("Administrator", "chloroken", "GitHub") | not)
+                or (.commit.message | test("^(co-authored-by|signed-off-by|generated (with|by)) *:?"; "im")))
+            | "\(.sha[0:7]) by \(.commit.author.name): \(.commit.message | split("\n")[0])"')
+          if [ -n "$bad" ]; then
+            echo "$bad"
+            echo "::error::These commits aren't under the server manager's name, so no pull request was opened."
+            exit 1
+          fi
+
       - name: Open a pull request if the branch has none
         env:
           GH_TOKEN: ${{ github.token }}
