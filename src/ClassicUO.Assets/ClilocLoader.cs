@@ -107,6 +107,7 @@ namespace ClassicUO.Assets
 
             ReadCliloc(path);
             ClanWording.Apply(_entries);
+            PlainMessages.Apply(_entries);
 
             ReadOurs();
         }
