@@ -120,7 +120,7 @@ namespace ClassicUO.Game.UI.Gumps
         private string HotkeyId(int index) => $"{HotkeyPrefix}{index}";
 
         /// <summary>A cell's name in the list of hotkeys, where the cells are in a group named after their bar.</summary>
-        private static string HotkeyDisplayName(int index) => TazLang.Get("actionbar_cell", "Cell {0}", [(index + 1).ToString()]);
+        private static string HotkeyDisplayName(int index) => TazLang.GetEx("actionbar_cell", "Cell {0}", [(index + 1).ToString()]);
 
         /// <summary>Current binding for a cell, or an empty binding when unset.</summary>
         public HotkeyBinding GetCellHotkey(int index) => HotKeys.Get(HotkeyId(index))?.Binding?.Clone() ?? new HotkeyBinding();
