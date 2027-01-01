@@ -162,6 +162,9 @@ namespace ClassicUO.Game.Managers.Hotkeys
         public static bool IsPressed(string id, bool allowAdditionalModifiers = true)
             => _entries.TryGetValue(id, out HotKeyEntry entry) && entry.IsPressed(allowAdditionalModifiers);
 
+        /// <summary>Whether the player's file has a binding for <paramref name="id"/>, even an empty one.</summary>
+        internal static bool IsSaved(string id) => _saved.ContainsKey(id);
+
         /// <summary>All entries currently registered this session.</summary>
         public static IEnumerable<HotKeyEntry> AllRegistered() => _entries.Values.Where(e => e.Registered);
 
@@ -195,7 +198,7 @@ namespace ClassicUO.Game.Managers.Hotkeys
 
             foreach (HotKeyEntry entry in _entries.Values)
             {
-                if (!entry.Registered)
+                if (!entry.Registered || !entry.SavesDefault && entry.IsDefault)
                     continue;
                 file.Entries.Add(ToDto(entry));
             }

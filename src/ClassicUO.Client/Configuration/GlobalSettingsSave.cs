@@ -66,7 +66,8 @@ namespace ClassicUO.Configuration
         public HashSet<int> FilteredMusic { get; set => SetProperty(ref field, value); } = new HashSet<int>();
 
         /// <summary>
-        /// When true, WASD moves the character instead of the arrow keys, and chat needs Enter before typing.
+        /// False for a player who chose the arrow keys alone when it was one or the other. No option changes it now:
+        /// it only says which movement keys they start with in the hotkeys.
         /// </summary>
         public bool UseWASDInsteadArrowKeys { get; set => SetProperty(ref field, value); } = true;
         public bool SingleClickIconUse { get; set => SetProperty(ref field, value); }

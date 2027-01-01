@@ -44,6 +44,15 @@ namespace ClassicUO.Game.Managers.Hotkeys
         /// </summary>
         internal bool IgnoresGlobalDisable { get; set; }
 
+        /// <summary>
+        /// When false, this hotkey isn't written out while it has its default, so a default that depends on the
+        /// keyboard's layout is worked out again each time instead of staying what it was on the first day.
+        /// </summary>
+        internal bool SavesDefault { get; set; } = true;
+
+        /// <summary>True while this hotkey is on and has its default binding.</summary>
+        internal bool IsDefault => Enabled && Binding != null && Binding.Matches(Default);
+
         public HotKeyEntry(string id, string name, HotkeyBinding defaults, string category)
         {
             Id = id;

@@ -325,7 +325,6 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public int CorpseOpenOptions { get; set => SetProperty(ref field, value); } = 3;
         [JsonIgnore] public bool AutoOpenOwnCorpse { get; set => SetProperty(ref field, value); } = true;
         [JsonIgnore] public bool DisableDefaultHotkeys { get; set => SetProperty(ref field, value); }
-        [JsonIgnore] public bool DisableArrowBtn { get; set => SetProperty(ref field, value); }
         public bool DisableTabBtn { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public bool DisableCtrlQWBtn { get; set => SetProperty(ref field, value); }
         public bool DisableAutoMove { get; set => SetProperty(ref field, value); }

@@ -1183,11 +1183,9 @@ namespace ClassicUO.Game.Scenes
             Profiler.ExitContext("Actions");
 
             Profiler.EnterContext("Movement");
-            bool useWASD = ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys;
-
-            if (!MoveCharacterByMouseInput() && (!currentProfile.DisableArrowBtn || useWASD) && !MoveCharByController())
+            if (!MoveCharacterByMouseInput() && !MoveCharByController())
             {
-                bool up = _flags[0], down = _flags[2], left = _flags[1], right = _flags[3];
+                bool up = IsMovementHeld(0), left = IsMovementHeld(1), down = IsMovementHeld(2), right = IsMovementHeld(3);
                 _upOrDown.Resolve(ref up, ref down);
                 _leftOrRight.Resolve(ref left, ref right);
 
