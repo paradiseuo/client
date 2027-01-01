@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 01/01/27
+* ***New:*** The menu bar has Help again, left of Options. It opens the game's help menu, for reaching staff or getting unstuck
 * ***New:*** The menu bar has Hotkeys, a window with every key that does something, in groups: movement, combat, chat, each action bar's cells, macros, scripts, and the rest. A key that two things share is pointed out, with both names. It was a tab in the options
 * ***New:*** War mode, opening the chat line, and the previous and next message can be put on other keys, or turned off. They start on Tab, Enter, Ctrl Q, and Ctrl W
 * ***Fix:*** Typing [ for a command, or another character that starts a kind of speech, opens the chat line on any keyboard, even where it takes AltGr
