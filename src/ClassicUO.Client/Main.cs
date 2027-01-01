@@ -88,29 +88,10 @@ namespace ClassicUO
             ReadSettingsFromArgs(args);
             SimpleAccountManager.UpgradeStoredPasswords();
 
-            if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.Language))
-            {
-                Log.Trace("language is not set. Trying to get the OS language.");
-                try
-                {
-                    Settings.GlobalSettings.Language = CultureInfo.InstalledUICulture.ThreeLetterWindowsLanguageName;
-
-                    if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.Language))
-                    {
-                        Log.Warn("cannot read the OS language. Rolled back to ENU");
-
-                        Settings.GlobalSettings.Language = "ENU";
-                    }
-
-                    Log.Trace($"language set: '{Settings.GlobalSettings.Language}'");
-                }
-                catch
-                {
-                    Log.Warn("cannot read the OS language. Rolled back to ENU");
-
-                    Settings.GlobalSettings.Language = "ENU";
-                }
-            }
+            // The shard is written in English. Following the computer's language loaded the French, German, and
+            // other text that Ultima Online installs with, which mixed two languages and left out our own wording.
+            // Set every time, so a language saved by an earlier version is replaced.
+            Settings.GlobalSettings.Language = "ENU";
 
             if (string.IsNullOrWhiteSpace(Settings.GlobalSettings.UltimaOnlineDirectory))
             {
@@ -463,28 +444,6 @@ namespace ClassicUO
                                     if (byte.TryParse(hex, NumberStyles.HexNumber, null, out byte res2))
                                         PacketLogger.Default.LogPacketId.Add(res2);
                                 }
-                            }
-
-                            break;
-
-                        case "language":
-
-                            switch (value?.ToUpperInvariant())
-                            {
-                                case "RUS": Settings.GlobalSettings.Language = "RUS"; break;
-                                case "FRA": Settings.GlobalSettings.Language = "FRA"; break;
-                                case "DEU": Settings.GlobalSettings.Language = "DEU"; break;
-                                case "ESP": Settings.GlobalSettings.Language = "ESP"; break;
-                                case "JPN": Settings.GlobalSettings.Language = "JPN"; break;
-                                case "KOR": Settings.GlobalSettings.Language = "KOR"; break;
-                                case "PTB": Settings.GlobalSettings.Language = "PTB"; break;
-                                case "ITA": Settings.GlobalSettings.Language = "ITA"; break;
-                                case "CHT": Settings.GlobalSettings.Language = "CHT"; break;
-                                default:
-
-                                    Settings.GlobalSettings.Language = "ENU";
-                                    break;
-
                             }
 
                             break;
