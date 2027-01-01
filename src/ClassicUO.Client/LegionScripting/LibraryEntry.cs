@@ -11,6 +11,9 @@ namespace ClassicUO.LegionScripting;
 /// <param name="FileName">Its file name, extension included.</param>
 public sealed record LibraryEntry(string Path, string Folder, string FileName)
 {
+    /// <summary>What every <see cref="Id"/> starts with.</summary>
+    public const string ID_PREFIX = $"{ScriptLibrary.REPO}::";
+
     private const string EXTENSION = ".py";
 
     /// <summary>What it does, in a sentence, or nothing when the script doesn't say.</summary>
@@ -18,6 +21,15 @@ public sealed record LibraryEntry(string Path, string Folder, string FileName)
 
     /// <summary>How to use it, in a few sentences, or nothing when the script doesn't say.</summary>
     public string Directions { get; init; } = string.Empty;
+
+    /// <summary>The script's text.</summary>
+    public string Source { get; init; } = string.Empty;
+
+    /// <summary>The name, what it does, and how to use it, for a tooltip.</summary>
+    public string Tooltip { get; init; } = string.Empty;
+
+    /// <summary>What a bar's cell or a hotkey saves to find the script again. A player's own script never starts like it.</summary>
+    public string Id => ID_PREFIX + Path;
 
     /// <summary>The name players see.</summary>
     public string Name => FileName[..^EXTENSION.Length];
@@ -46,7 +58,7 @@ public sealed record LibraryEntry(string Path, string Folder, string FileName)
     /// what it does, how to use it, and anything else.
     /// </summary>
     /// <param name="source">The script's text.</param>
-    /// <returns>The same entry, with its description.</returns>
+    /// <returns>The same entry, with its text and description.</returns>
     public LibraryEntry WithDescription(string source)
     {
         var paragraphs = new List<string>();
@@ -67,10 +79,15 @@ public sealed record LibraryEntry(string Path, string Folder, string FileName)
             isInParagraph = text.Length > 0;
         }
 
+        string purpose = paragraphs.ElementAtOrDefault(1) ?? string.Empty;
+        string directions = paragraphs.ElementAtOrDefault(2) ?? string.Empty;
+
         return this with
         {
-            Purpose = paragraphs.ElementAtOrDefault(1) ?? string.Empty,
-            Directions = paragraphs.ElementAtOrDefault(2) ?? string.Empty
+            Source = source,
+            Purpose = purpose,
+            Directions = directions,
+            Tooltip = string.Join('\n', new[] { Name, purpose, directions }.Where(text => text.Length > 0))
         };
     }
 

@@ -27,7 +27,10 @@ public class CounterBarSlot
     /// <summary>Macro name when <see cref="Type"/> is <see cref="CounterBarSlotType.Macro"/>.</summary>
     public string MacroName { get; set; }           // Type == Macro
 
-    /// <summary>Stable relative id (ScriptFile.RelativePath) when <see cref="Type"/> is <see cref="CounterBarSlotType.Script"/>.</summary>
+    /// <summary>
+    /// Stable relative id (ScriptFile.RelativePath) when <see cref="Type"/> is <see cref="CounterBarSlotType.Script"/>,
+    /// or the <see cref="LibraryEntry.Id"/> of a shared script.
+    /// </summary>
     public string ScriptId { get; set; }            // Type == Script
 
     /// <summary>Skill index (matches <see cref="GameActions.UseSkill"/>) when <see cref="Type"/> is <see cref="CounterBarSlotType.Skill"/>.</summary>
@@ -61,13 +64,16 @@ public class CounterBarSlot
 
     /// <summary>True when this is a script slot whose script is currently running.</summary>
     [JsonIgnore]
-    public bool IsScriptRunning => Type == CounterBarSlotType.Script && (ResolvedScript?.IsPlaying ?? false);
+    public bool IsScriptRunning => Type == CounterBarSlotType.Script
+        && (ScriptLibrary.IsShared(ScriptId)
+            ? ScriptLibrary.Find(ScriptId) is { } entry && ScriptLibrary.IsPlaying(entry)
+            : ResolvedScript?.IsPlaying ?? false);
 
     /// <summary>Friendly name for a script slot: the resolved file name, else the id's basename.</summary>
     [JsonIgnore]
-    public string ScriptDisplayName =>
-        ResolvedScript?.FileName ??
-        (string.IsNullOrEmpty(ScriptId) ? string.Empty : System.IO.Path.GetFileName(ScriptId));
+    public string ScriptDisplayName => ScriptLibrary.IsShared(ScriptId)
+        ? ScriptLibrary.GetName(ScriptId)
+        : ResolvedScript?.FileName ?? (string.IsNullOrEmpty(ScriptId) ? string.Empty : System.IO.Path.GetFileName(ScriptId));
 
     /// <summary>Friendly name for a skill slot, resolved from the skill data files, or empty.</summary>
     [JsonIgnore]
@@ -168,6 +174,15 @@ public class CounterBarSlot
         return new CounterBarSlot { Type = CounterBarSlotType.Script, ScriptId = script.RelativePath };
     }
 
+    /// <summary>Creates a slot for a shared script, or an empty slot when <paramref name="entry"/> is null.</summary>
+    public static CounterBarSlot FromLibrary(LibraryEntry entry)
+    {
+        if (entry == null)
+            return Empty();
+
+        return new CounterBarSlot { Type = CounterBarSlotType.Script, ScriptId = entry.Id };
+    }
+
     /// <summary>Creates an ability slot for the primary (<paramref name="primary"/> true) or secondary ability.</summary>
     public static CounterBarSlot FromAbility(bool primary) => new CounterBarSlot { Type = CounterBarSlotType.Ability, AbilityPrimary = primary };
 
@@ -219,6 +234,10 @@ public class CounterBarSlot
                     GameActions.UsePrimaryAbility(world);
                 else
                     GameActions.UseSecondaryAbility(world);
+                break;
+
+            case CounterBarSlotType.Script when ScriptLibrary.IsShared(ScriptId):
+                ScriptLibrary.Toggle(ScriptId);
                 break;
 
             case CounterBarSlotType.Script:
@@ -307,7 +326,7 @@ public class CounterBarSlot
                 break;
 
             case CounterBarSlotType.Script:
-                text = ScriptDisplayName;
+                text = ScriptLibrary.IsShared(ScriptId) && ScriptLibrary.Find(ScriptId) is { } entry ? entry.Tooltip : ScriptDisplayName;
                 return !string.IsNullOrEmpty(text);
 
             case CounterBarSlotType.Skill:

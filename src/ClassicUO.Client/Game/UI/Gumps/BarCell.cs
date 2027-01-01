@@ -99,7 +99,7 @@ namespace ClassicUO.Game.UI.Gumps
             menu.Add(TazLang.Get("spellbar_setspell"), ListCircles());
             menu.Add(TazLang.Get("spellbar_setskill"), ListSkills());
             AddIfAny(menu, TazLang.Get("spellbar_setmacro"), ListMacros());
-            AddIfAny(menu, TazLang.Get("actionbar_setscript", "Set script"), ListScripts());
+            menu.Add(TazLang.Get("actionbar_setscript", "Set script"), ListScripts());
             AddIfAny(menu, TazLang.Get("counterbar_setdressagent"), ListOutfits());
             menu.Add(TazLang.Get("counterbar_sethotkey"), SetHotkey);
             menu.Add(TazLang.Get("counterbar_setcellcolor"), () => RGBColorPickerGump.Open(CellColor, SetCellColor));
@@ -368,13 +368,53 @@ namespace ClassicUO.Game.UI.Gumps
             return list;
         }
 
-        /// <summary>Lists the player's own scripts by path, so two with the same name can be told apart.</summary>
+        /// <summary>Lists the shared scripts in the same groups as the Scripts window, then the player's own.</summary>
         private List<ContextMenuItemEntry> ListScripts()
         {
             var list = new List<ContextMenuItemEntry>();
 
+            if (ScriptLibrary.Entries is { } shared)
+            {
+                (List<(string Name, List<LibraryEntry> Entries)> skills, List<(string Name, List<LibraryEntry> Entries)> others) =
+                    LibraryCategories.Sort(shared);
+
+                if (skills.Count > 0)
+                    list.Add(new ContextMenuItemEntry(TazLang.Get("scriptlibrary_skill_training", "Skill Training")) { Items = ListCategories(skills) });
+
+                list.AddRange(ListCategories(others));
+            }
+
+            var own = new ContextMenuItemEntry(TazLang.Get("scriptmanager_nogroup", "My Scripts"));
+
+            // By path, so two with the same name can be told apart.
             foreach (ScriptFile script in ClassicUO.LegionScripting.LegionScripting.LoadedScripts)
-                list.Add(new ContextMenuItemEntry(script.RelativePath, () => SetSlot(CounterBarSlot.FromScript(script))));
+                own.Add(new ContextMenuItemEntry(script.RelativePath, () => SetSlot(CounterBarSlot.FromScript(script))));
+
+            if (own.Items.Count > 0)
+                list.Add(own);
+
+            if (list.Count == 0)
+            {
+                ScriptLibrary.Preload();
+                list.Add(new ContextMenuItemEntry(TazLang.Get("scriptlibrary_loading", "Loading scripts...")));
+            }
+
+            return list;
+        }
+
+        private List<ContextMenuItemEntry> ListCategories(List<(string Name, List<LibraryEntry> Entries)> categories)
+        {
+            var list = new List<ContextMenuItemEntry>();
+
+            foreach ((string name, List<LibraryEntry> entries) in categories)
+            {
+                var category = new ContextMenuItemEntry(name);
+
+                foreach (LibraryEntry entry in entries)
+                    category.Add(new ContextMenuItemEntry(entry.Name, () => SetSlot(CounterBarSlot.FromLibrary(entry))));
+
+                list.Add(category);
+            }
 
             return list;
         }

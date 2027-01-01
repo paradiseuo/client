@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
+using ClassicUO.Game.UI.Gumps;
 using ClassicUO.Game.UI.MyraWindows.Theme;
 using ClassicUO.LegionScripting;
 using ClassicUO.Utility.Logging;
@@ -28,7 +29,6 @@ internal sealed class ScriptLibraryList : IDisposable
 
     private readonly Action _rebuild;
     private readonly Action<(string Label, Action Action)[]> _showMenu;
-    private readonly HashSet<string> _fetching = [];
 
     private List<LibraryEntry>? _entries;
     private bool _listFailed;
@@ -70,7 +70,8 @@ internal sealed class ScriptLibraryList : IDisposable
                 if (_isDisposed)
                     return;
 
-                _entries = entries ?? _entries;
+                // What was kept from last time still runs when GitHub can't be reached.
+                _entries = entries ?? ScriptLibrary.Entries ?? _entries;
                 _listFailed = entries == null;
                 _rebuild();
             });
@@ -104,7 +105,7 @@ internal sealed class ScriptLibraryList : IDisposable
             .ToList();
 
         (List<(string Name, List<LibraryEntry> Entries)> skills, List<(string Name, List<LibraryEntry> Entries)> others) =
-            LibraryCategories.Sort(matches, GetSkillGroups());
+            LibraryCategories.Sort(matches);
 
         // A search shows its matches even in a category that was closed.
         bool isSearching = search.Length > 0;
@@ -156,14 +157,6 @@ internal sealed class ScriptLibraryList : IDisposable
         return row;
     }
 
-    /// <summary>
-    /// The default skill groups, whatever a player has made of theirs, since those are only for the skills window.
-    /// </summary>
-    private static List<(string Name, HashSet<int> Skills)> GetSkillGroups() =>
-        DefaultSkillGroups.All
-            .Select(group => (TazLang.Get(group.NameKey), group.Skills.Select(skill => (int)skill).ToHashSet()))
-            .ToList();
-
     private static bool IsFolded(string foldKey) =>
         LegionScripting.LegionScripting.LScriptSettings.GroupCollapsed.GetValueOrDefault(FOLD_KEY_PREFIX + foldKey, true);
 
@@ -194,12 +187,14 @@ internal sealed class ScriptLibraryList : IDisposable
 
         row.Widgets.Add(new MyraButton("...", () => _showMenu(
         [
-            (TazLang.Get("scriptlibrary_view", "View"), () => Fetch(entry, text => View(entry, text))),
-            (TazLang.Get("scriptlibrary_save_copy", "Save a Copy"), () => Fetch(entry, text => ScriptLibrary.SaveCopy(entry.FileName, text)))
+            (TazLang.Get("scriptmanager_putonbar", "Put on Action Bar"), () => ActionBarGump.PutInEmptyCell(CounterBarSlot.FromLibrary(entry))),
+            (ScriptHotkeyWindow.GetMenuLabel(entry.Id), () => new ScriptHotkeyWindow(entry.Id, entry.Name, entry.Path)),
+            (TazLang.Get("scriptlibrary_view", "View"), () => View(entry)),
+            (TazLang.Get("scriptlibrary_save_copy", "Save a Copy"), () => ScriptLibrary.SaveCopy(entry.FileName, entry.Source))
         ])));
         row.Widgets.Add(isPlaying
             ? new MyraButton(TazLang.Get("scriptmanager_stopbutton", "Stop"), () => ScriptLibrary.Stop(entry))
-            : new MyraButton(TazLang.Get("scriptmanager_playbutton", "Play"), () => Fetch(entry, text => ScriptLibrary.Play(entry, text))));
+            : new MyraButton(TazLang.Get("scriptmanager_playbutton", "Play"), () => ScriptLibrary.Play(entry)));
 
         var name = new MyraLabel(entry.Name, MyraLabel.TextStyle.P);
 
@@ -232,53 +227,10 @@ internal sealed class ScriptLibraryList : IDisposable
 
     /// <summary>Opens a script in the editor, where saving keeps the changes as a copy among the player's own.</summary>
     /// <param name="entry">The script to open.</param>
-    /// <param name="text">Its text.</param>
-    private static void View(LibraryEntry entry, string text)
+    private static void View(LibraryEntry entry)
     {
         var script = new LibraryScriptFile(World.Instance, entry);
-        script.SetSource(text);
+        script.SetSource(entry.Source);
         _ = new ScriptEditorWindow(script);
-    }
-
-    /// <summary>Fetches a script's current text and hands it over on the main thread.</summary>
-    /// <param name="entry">The script to fetch. A second request for it is ignored until the first one ends.</param>
-    /// <param name="onFetched">What to do with the text.</param>
-    private void Fetch(LibraryEntry entry, Action<string> onFetched)
-    {
-        if (!_fetching.Add(entry.Path))
-            return;
-
-        Task.Run(async () =>
-        {
-            string? text = null;
-
-            try
-            {
-                text = await ScriptLibrary.GetSourceAsync(entry);
-            }
-            catch (Exception e)
-            {
-                Log.Error($"Couldn't fetch {entry.Path}: {e.Message}");
-            }
-
-            MainThreadQueue.EnqueueAction(() =>
-            {
-                _fetching.Remove(entry.Path);
-
-                if (_isDisposed)
-                    return;
-
-                if (text != null)
-                    onFetched(text);
-                else
-                {
-                    GameActions.Print(
-                        World.Instance,
-                        TazLang.GetEx("scriptlibrary_fetch_failed", "Couldn't reach GitHub to load {0}.", [entry.Name]),
-                        Constants.HUE_ERROR
-                    );
-                }
-            });
-        });
     }
 }

@@ -175,6 +175,31 @@ namespace ClassicUO.Game.UI.Gumps
             return bar;
         }
 
+        /// <summary>Puts an action in the first empty cell of the oldest bar that has one, and says where it went.</summary>
+        /// <param name="slot">The action.</param>
+        public static void PutInEmptyCell(CounterBarSlot slot)
+        {
+            foreach (ActionBarGump bar in UIManager.Gumps.OfType<ActionBarGump>().Where(bar => !bar.IsDisposed).OrderBy(bar => bar.BarId))
+            {
+                ActionItem[] items = bar.GetControls<ActionItem>();
+                int index = Array.FindIndex(items, item => !item.HasAction && item.Graphic == 0);
+
+                if (index < 0)
+                    continue;
+
+                items[index].SetSlot(slot);
+                GameActions.Print(bar.World, TazLang.GetEx("actionbar_put", "{0} is in cell {1} of the action bar.", [slot.SlotLabel, (index + 1).ToString()]));
+
+                return;
+            }
+
+            GameActions.Print(
+                World.Instance,
+                TazLang.Get("actionbar_full", "No action bar has an empty cell. Right-click one to clear a cell or add more."),
+                Constants.HUE_ERROR
+            );
+        }
+
         private static string NormalizeName(string name) =>
             string.IsNullOrWhiteSpace(name) ? TazLang.Get("actionbar_defaultname", "Action Bar") : name.Trim();
 

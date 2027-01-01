@@ -15,6 +15,9 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** Logging out near someone whose size the server sets no longer crashes the client
 * ***New:*** The movement keys can be changed, on the options' Hotkeys tab. Each direction has two, so WASD and the arrow keys both work at once, and the option to choose between them is gone
 * ***Fix:*** The movement keys start out in the same place on any keyboard, such as ZQSD on AZERTY
+* ***New:*** Set script, on the action bar's menu, lists the shared scripts in the same groups as the Scripts window. Pressing the cell starts the script, and pressing it again stops it
+* ***New:*** A shared script's menu in the Scripts window has Put on Action Bar and Set Hotkey
+* ***Change:*** The shared scripts load at login and are kept for next time, so they start at once and work when GitHub can't be reached
 
 ## 12/30/26
 * ***Change:*** Of two opposite movement keys held together, such as A and D, the one pressed last wins, and letting go of it goes back to the other. W and A used to win every time

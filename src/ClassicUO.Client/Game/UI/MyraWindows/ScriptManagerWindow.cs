@@ -445,11 +445,12 @@ public class ScriptManagerWindow : MyraControl
             RebuildScriptList();
         }));
 
-        HotkeyBinding scriptHotkey = ScriptHotkeysManager.GetBinding(script);
-        string hotkeyLabel = scriptHotkey.IsEmpty
-            ? TazLang.Get("scriptmanager_sethotkey", "Set Hotkey")
-            : TazLang.Get("scriptmanager_sethotkey_bound", [scriptHotkey.Describe()]);
-        items.Add((hotkeyLabel, () => new ScriptHotkeyWindow(script)));
+        items.Add((TazLang.Get("scriptmanager_putonbar", "Put on Action Bar"), () => ActionBarGump.PutInEmptyCell(CounterBarSlot.FromScript(script))));
+        items.Add((ScriptHotkeyWindow.GetMenuLabel(script.RelativePath), () => new ScriptHotkeyWindow(
+            script.RelativePath,
+            Path.GetFileNameWithoutExtension(script.FileName),
+            script.RelativePath
+        )));
         items.Add((TazLang.Get("scriptmanager_createmacrobutton", "Create Macro Button"), () =>
         {
             var mm = MacroManager.TryGetMacroManager(World.Instance);
