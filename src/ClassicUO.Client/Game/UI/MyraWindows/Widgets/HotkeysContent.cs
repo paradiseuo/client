@@ -20,9 +20,16 @@ namespace ClassicUO.Game.UI.MyraWindows.Widgets;
 /// </summary>
 internal sealed class HotkeysContent
 {
-    private const int TABLE_WIDTH = 640;
-    private const int TABLE_HEIGHT = 420;
     private const int COLUMN_COUNT = 6;
+
+    /// <summary>How many columns hold text, from the left: the name, the key, and what else uses it.</summary>
+    private const int TEXT_COLUMN_COUNT = 3;
+
+    private const int KEY_COLUMN_WIDTH = 120;
+    private const int CONFLICT_COLUMN_WIDTH = 170;
+
+    /// <summary>Kept clear on the table's right, for the scroll bar.</summary>
+    private const int SCROLL_BAR_SPACE = 20;
 
     private sealed record HotkeyRow(string Group, string Name, Func<HotkeyBinding> GetBinding, Action<HotkeyBinding> Apply)
     {
@@ -35,6 +42,9 @@ internal sealed class HotkeysContent
     }
 
     private readonly VerticalStackPanel _list = new() { Spacing = 1 };
+    private readonly ScrollViewer _scroller;
+    private readonly int[] _fittedWidths = new int[TEXT_COLUMN_COUNT];
+    private MyraGrid? _grid;
     private HotkeyCaptureWindow? _capture;
     private string _shown = string.Empty;
 
@@ -49,15 +59,41 @@ internal sealed class HotkeysContent
             )
         };
 
-        Root = new VerticalStackPanel { Spacing = 6 };
-        Root.Widgets.Add(resetAll);
-        Root.Widgets.Add(new ScrollViewer { Width = TABLE_WIDTH, Height = TABLE_HEIGHT, Content = _list });
+        _scroller = new ScrollViewer { ShowHorizontalScrollBar = false, Content = _list };
+
+        Root = new MyraGrid { RowSpacing = 6 };
+        Root.AddColumn(new Proportion(ProportionType.Fill));
+        Root.AddRow();
+        Root.AddRow(new Proportion(ProportionType.Fill));
+        Root.AddWidget(resetAll, 0, 0);
+        Root.AddWidget(_scroller, 1, 0);
 
         Refresh();
     }
 
     /// <summary>The widget that holds everything.</summary>
-    public VerticalStackPanel Root { get; }
+    public MyraGrid Root { get; }
+
+    /// <summary>
+    /// Fits the table to the space it has. Cheap when nothing changed, so it can run every tick: the widths it goes by
+    /// are only known once Myra has laid the window out.
+    /// </summary>
+    public void FitToSpace()
+    {
+        if (_grid == null || _scroller.Bounds.Width <= SCROLL_BAR_SPACE)
+            return;
+
+        int tableWidth = _scroller.Bounds.Width - SCROLL_BAR_SPACE;
+
+        if (_grid.Width != tableWidth)
+        {
+            _grid.Width = tableWidth;
+            return; // The columns have their new widths after the next layout.
+        }
+
+        for (int column = 0; column < TEXT_COLUMN_COUNT; column++)
+            FitLabels(_grid, column);
+    }
 
     /// <summary>Rebuilds the table if a hotkey changed, here or anywhere else.</summary>
     public void Refresh()
@@ -81,22 +117,45 @@ internal sealed class HotkeysContent
         _capture = null;
     }
 
+    // Myra measures a row as if each label had the whole table's width, so one that wraps gets the height of a single
+    // line and loses the rest. Holding labels to their column's width gives the row its true height.
+    private void FitLabels(MyraGrid grid, int column)
+    {
+        int width = grid.GetColumnWidth(column);
+
+        if (width <= 0 || width == _fittedWidths[column])
+            return;
+
+        _fittedWidths[column] = width;
+
+        foreach (Widget widget in grid.Widgets)
+        {
+            if (widget is MyraLabel && Grid.GetColumn(widget) == column && Grid.GetColumnSpan(widget) == 1)
+                widget.MaxWidth = width;
+        }
+    }
+
     private void Build(List<HotkeyRow> rows)
     {
         _list.Widgets.Clear();
+        Array.Clear(_fittedWidths);
 
         // Taken once, since each is compared with all the others.
         List<(HotkeyRow Row, HotkeyBinding Binding)> bindings = rows.Select(row => (row, row.GetBinding())).ToList();
 
-        var grid = new MyraGrid { Width = TABLE_WIDTH - 20 };
+        var grid = new MyraGrid { Width = _grid?.Width };
         grid.SetupWithHeaders(
-            GridColumnInfo.Fill(TazLang.Get("hotkeyswindow_col_name", "Name"), 4),
-            GridColumnInfo.Fill(TazLang.Get("hotkeyswindow_col_key", "Key"), 2),
-            GridColumnInfo.Fill(TazLang.Get("hotkeyswindow_col_conflict", "Also Used By"), 3),
+            GridColumnInfo.Fill(TazLang.Get("hotkeyswindow_col_name", "Name")),
+            GridColumnInfo.Auto(TazLang.Get("hotkeyswindow_col_key", "Key")),
+            GridColumnInfo.Auto(TazLang.Get("hotkeyswindow_col_conflict", "Also Used By")),
             GridColumnInfo.Auto(string.Empty),
             GridColumnInfo.Auto(string.Empty),
             GridColumnInfo.Auto(TazLang.Get("hotkeyswindow_col_on", "On"))
         );
+
+        // The name takes all the width that's left, so a wider window makes only that column wider.
+        grid.ColumnsProportions[1] = new Proportion(ProportionType.Pixels, KEY_COLUMN_WIDTH);
+        grid.ColumnsProportions[2] = new Proportion(ProportionType.Pixels, CONFLICT_COLUMN_WIDTH);
 
         string? group = null;
         int line = 1;
@@ -140,6 +199,7 @@ internal sealed class HotkeysContent
             line++;
         }
 
+        _grid = grid;
         _list.Widgets.Add(grid);
     }
 
