@@ -57,6 +57,7 @@ internal static class ProfileParts
         nameof(Profile.ScriptManagerWindowPosition),
         nameof(Profile.ScriptsWindowSize),
         nameof(Profile.OptionsWindowSize),
+        nameof(Profile.HotkeysWindowSize),
         nameof(Profile.WorldMapSpot),
         nameof(Profile.WorldMapWidth),
         nameof(Profile.WorldMapHeight),

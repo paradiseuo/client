@@ -481,6 +481,7 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public bool DisableAutoFollowAlt { get; set => SetProperty(ref field, value); } = false;
         [JsonConverter(typeof(Point2Converter))] public Point ResizeJournalSize { get; set => SetProperty(ref field, value); } = new(410, 350);
         [JsonConverter(typeof(NullablePoint2Converter))] public Point? OptionsWindowSize { get; set => SetProperty(ref field, value); }
+        [JsonConverter(typeof(NullablePoint2Converter))] public Point? HotkeysWindowSize { get; set => SetProperty(ref field, value); }
         [JsonIgnore] public SearchInlineMode OptionsSearchInlineMode { get; set => SetProperty(ref field, value); } = SearchInlineMode.Balanced;
         [JsonIgnore] public bool OptionsSearchShowAttribution { get; set => SetProperty(ref field, value); }
         public bool FollowingMode { get; set => SetProperty(ref field, value); } = false;
