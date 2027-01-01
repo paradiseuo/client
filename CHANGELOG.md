@@ -13,6 +13,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Removed:*** The world map's Options menu, with map sizes, the web map, zones, and the rest of it. Follow player, Tilt map, and Handle position moved to the main menu
 * ***Change:*** The names over each group of tabs in the options are dimmer than the tabs, and the first tab under each has the top line it was missing
 * ***Fix:*** Logging out near someone whose size the server sets no longer crashes the client
+* ***New:*** The movement keys can be changed, on the options' Hotkeys tab. Each direction has two, so WASD and the arrow keys both work at once, and the option to choose between them is gone
+* ***Fix:*** The movement keys start out in the same place on any keyboard, such as ZQSD on AZERTY
 
 ## 12/30/26
 * ***Change:*** Of two opposite movement keys held together, such as A and D, the one pressed last wins, and letting go of it goes back to the other. W and A used to win every time

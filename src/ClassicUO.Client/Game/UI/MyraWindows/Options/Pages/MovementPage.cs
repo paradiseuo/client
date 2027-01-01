@@ -31,11 +31,6 @@ internal static class MovementPage
                 )
             ),
             Option.Checkbox(
-                TazLang.Get("mog_movementtab_usewasdmovement"),
-                new Accessor<bool>(() => ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys),
-                search: new SearchMetadata(TazLang.Get("mog_movementtab_usewasdmovement"), Keywords: [TazLang.Get("mog_kw_wasd"), TazLang.Get("mog_kw_keyboard")])
-            ),
-            Option.Checkbox(
                 TazLang.Get("mog_misctab_experimental_disablerightleftclickautomove"),
                 new Accessor<bool>(() => profile.DisableAutoMove),
                 search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disablerightleftclickautomove"),

@@ -669,12 +669,6 @@ internal static partial class HiddenOptions
                     Keywords: [TazLang.Get("mog_kw_hotkey"), TazLang.Get("mog_kw_disable")])
             ),
             Option.Checkbox(
-                TazLang.Get("mog_misctab_experimental_disablearrowsnumlockarrowsplayermovement"),
-                new Accessor<bool>(() => profile.DisableArrowBtn),
-                search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disablearrowsnumlockarrowsplayermovement"),
-                    Keywords: [TazLang.Get("mog_kw_arrow"), TazLang.Get("mog_kw_movement")])
-            ),
-            Option.Checkbox(
                 TazLang.Get("mog_misctab_experimental_disablectrlqwmessagehistory"),
                 new Accessor<bool>(() => profile.DisableCtrlQWBtn),
                 search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disablectrlqwmessagehistory"),

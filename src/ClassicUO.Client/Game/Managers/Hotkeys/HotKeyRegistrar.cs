@@ -50,6 +50,7 @@ namespace ClassicUO.Game.Managers.Hotkeys
         /// <summary>Register all systems' hotkeys. Safe to call again on profile switch.</summary>
         public static void RegisterAll()
         {
+            MovementHotkeys.Register(ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys, MovementHotkeys.GetKeyAt);
             RegisterGlobal();
             RegisterGridContainer();
             RegisterWorld();

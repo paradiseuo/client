@@ -28,6 +28,7 @@ namespace ClassicUO.Game.Scenes
             _boatIsMoving;
         private readonly bool[] _flags = new bool[5];
         private readonly MovementKeyFilter _movementKeys = new MovementKeyFilter();
+        private readonly MovementHotkeys _movementHotkeys = new MovementHotkeys();
         private readonly OpposingKeys _upOrDown = new OpposingKeys();
         private readonly OpposingKeys _leftOrRight = new OpposingKeys();
         private uint _holdMouse2secOverItemTime;
@@ -1624,31 +1625,7 @@ namespace ClassicUO.Game.Scenes
                 {
                     if (string.IsNullOrEmpty(UIManager.SystemChat.TextBoxControl.Text) && ProfileManager.CurrentProfile != null && ProfileManager.GlobalSettings != null)
                     {
-                        bool wasd = ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys && !UIManager.SystemChat.IsActive;
-
-                        SDL.SDL_Keycode[] wasdKeys = { SDL.SDL_Keycode.SDLK_W, SDL.SDL_Keycode.SDLK_A, SDL.SDL_Keycode.SDLK_S, SDL.SDL_Keycode.SDLK_D };
-                        SDL.SDL_Keycode[] arrowKeys = { SDL.SDL_Keycode.SDLK_UP, SDL.SDL_Keycode.SDLK_LEFT, SDL.SDL_Keycode.SDLK_DOWN, SDL.SDL_Keycode.SDLK_RIGHT };
-
-                        SDL.SDL_Keycode[] keys = wasd ? wasdKeys : arrowKeys;
-
-                        bool disableArrowKeys = ProfileManager.CurrentProfile.DisableArrowBtn && !wasd;
-
-                        if (!disableArrowKeys)
-                        {
-                            for (int i = 0; i < keys.Length; i++)
-                            {
-                                if (key == keys[i])
-                                {
-                                    _flags[i] = true;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (!ProfileManager.CurrentProfile.DisableArrowBtn)
-                        {
-                            SetNumpadMovementFlags(key, true);
-                        }
+                        SetMovementFlags(_movementHotkeys.Press(key, e.mod), true);
                     }
                 }
             }
@@ -1769,27 +1746,7 @@ namespace ClassicUO.Game.Scenes
                 }
             }
 
-            bool wasd = ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys && !UIManager.SystemChat.IsActive;
-
-            SDL.SDL_Keycode[] wasdKeys = { SDL.SDL_Keycode.SDLK_W, SDL.SDL_Keycode.SDLK_A, SDL.SDL_Keycode.SDLK_S, SDL.SDL_Keycode.SDLK_D };
-            SDL.SDL_Keycode[] arrowKeys = { SDL.SDL_Keycode.SDLK_UP, SDL.SDL_Keycode.SDLK_LEFT, SDL.SDL_Keycode.SDLK_DOWN, SDL.SDL_Keycode.SDLK_RIGHT };
-
-            SDL.SDL_Keycode[] keys = wasd ? wasdKeys : arrowKeys;
-
-            bool disableArrowKeys = ProfileManager.CurrentProfile.DisableArrowBtn && !wasd;
-
-            if (!disableArrowKeys)
-                for (int i = 0; i < keys.Length; i++)
-                {
-                    if (key == keys[i])
-                    {
-                        _flags[i] = false;
-                        break;
-                    }
-                }
-
-            if (!ProfileManager.CurrentProfile.DisableArrowBtn)
-                SetNumpadMovementFlags(key, false);
+            SetMovementFlags(_movementHotkeys.Release(key), false);
 
             if (
                 key == SDL.SDL_Keycode.SDLK_TAB
@@ -1837,40 +1794,17 @@ namespace ClassicUO.Game.Scenes
             }
         }
 
-        private void SetNumpadMovementFlags(SDL.SDL_Keycode key, bool pressed)
+        private void SetMovementFlags(MoveDirections directions, bool pressed)
         {
-            switch (key)
+            for (int i = 0; i < MovementHotkeys.DIRECTION_COUNT; i++)
             {
-                case SDL.SDL_Keycode.SDLK_KP_8:
-                    _flags[0] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_2:
-                    _flags[2] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_4:
-                    _flags[1] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_6:
-                    _flags[3] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_7:
-                    _flags[0] = pressed;
-                    _flags[1] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_9:
-                    _flags[0] = pressed;
-                    _flags[3] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_1:
-                    _flags[2] = pressed;
-                    _flags[1] = pressed;
-                    break;
-                case SDL.SDL_Keycode.SDLK_KP_3:
-                    _flags[2] = pressed;
-                    _flags[3] = pressed;
-                    break;
+                if ((directions & (MoveDirections)(1 << i)) != 0)
+                    _flags[i] = pressed;
             }
         }
+
+        private bool IsMovementHeld(int direction) =>
+            _flags[direction] || CanExecuteMacro() && MovementHotkeys.IsButtonHeld(direction);
 
         private bool CanExecuteMacro() => UIManager.KeyboardFocusControl == UIManager.SystemChat.TextBoxControl
                     && UIManager.SystemChat.Mode >= ChatMode.Default;
