@@ -21,7 +21,8 @@ public static class PlainMessages
         [1005561] = "You are a criminal and cannot escape so easily.",
         [1005564] = "You cannot flee during the heat of battle!",
         [1010395] = "The veil of death in this area is too strong and resists your efforts to restore life.",
-        [1049665] = "<div align=center>Will you sanctify the resurrection of:</div>"
+        [1049665] = "<div align=center>Will you sanctify the resurrection of:</div>",
+        [1062049] = "Do you wish to step into the moongate? Continue to enter the gate, Cancel to stay here"
     };
 
     /// <summary>Replaces the messages, leaving any the files lack.</summary>
