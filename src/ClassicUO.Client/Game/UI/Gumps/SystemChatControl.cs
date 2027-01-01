@@ -224,6 +224,13 @@ namespace ClassicUO.Game.UI.Gumps
 
         public void ToggleChatVisibility() => IsActive = !IsActive;
 
+        /// <summary>Opens the line, ready for a new message.</summary>
+        public void Open()
+        {
+            Mode = ChatMode.Default;
+            IsActive = true;
+        }
+
         private void ChatOnMessageReceived(object sender, MessageEventArgs e)
         {
             if (e.TextType == TextType.CLIENT)
@@ -492,85 +499,14 @@ namespace ClassicUO.Game.UI.Gumps
 
         public override void OnKeyDown(SDL.SDL_Keycode key, SDL.SDL_Keymod mod)
         {
+            if (IsActive && TryShowOldMessage(key, mod))
+            {
+                Client.Game.IgnoreNextTextInput();
+                return;
+            }
+
             switch (key)
             {
-                case SDL.SDL_Keycode.SDLK_Q when HotKeys.IsPressed(HotKeyRegistrar.ChatHistoryModId) && !ProfileManager.CurrentProfile.DisableCtrlQWBtn:
-
-                    GameScene scene = Client.Game.GetScene<GameScene>();
-
-                    if (scene == null)
-                    {
-                        return;
-                    }
-
-                    if (_gump.World.Macros.FindMacro(key, false, true, false) != null)
-                    {
-                        return;
-                    }
-
-                    if (!IsActive)
-                    {
-                        return;
-                    }
-
-                    // Can't go back if we're already at the oldest message
-                    if (_messageHistoryIndex <= 0)
-                    {
-                        _messageHistoryIndex = 0;
-                        return;
-                    }
-
-                    _messageHistoryIndex--;
-
-                    Mode = _messageHistory[_messageHistoryIndex].Item1;
-
-                    TextBoxControl.SetText(_messageHistory[_messageHistoryIndex].Item2);
-
-                    break;
-
-                case SDL.SDL_Keycode.SDLK_W when HotKeys.IsPressed(HotKeyRegistrar.ChatHistoryModId) && !ProfileManager.CurrentProfile.DisableCtrlQWBtn:
-
-                    scene = Client.Game.GetScene<GameScene>();
-
-                    if (scene == null)
-                    {
-                        return;
-                    }
-
-                    if (_gump.World.Macros.FindMacro(key, false, true, false) != null)
-                    {
-                        return;
-                    }
-
-                    if (!IsActive)
-                    {
-                        return;
-                    }
-
-                    // Can't go forward if we're already past the newest message
-                    if (_messageHistoryIndex >= _messageHistory.Count)
-                    {
-                        _messageHistoryIndex = _messageHistory.Count;
-                        return;
-                    }
-
-                    if (_messageHistoryIndex < _messageHistory.Count - 1)
-                    {
-                        _messageHistoryIndex++;
-
-                        Mode = _messageHistory[_messageHistoryIndex].Item1;
-
-                        TextBoxControl.SetText(_messageHistory[_messageHistoryIndex].Item2);
-                    }
-                    else
-                    {
-                        // At the newest message, go to empty state
-                        _messageHistoryIndex = _messageHistory.Count;
-                        TextBoxControl.ClearText();
-                    }
-
-                    break;
-
                 case SDL.SDL_Keycode.SDLK_BACKSPACE when !Keyboard.Ctrl && !Keyboard.Alt && !Keyboard.Shift && string.IsNullOrEmpty(TextBoxControl.Text):
                     Mode = ChatMode.Default;
 
@@ -592,6 +528,39 @@ namespace ClassicUO.Game.UI.Gumps
 
                     break;
             }
+        }
+
+        private bool TryShowOldMessage(SDL.SDL_Keycode key, SDL.SDL_Keymod mod)
+        {
+            bool isPrevious = HotKeys.Get(HotKeyRegistrar.ChatPreviousId)?.IsFor(key, mod) == true;
+
+            if (!isPrevious && HotKeys.Get(HotKeyRegistrar.ChatNextId)?.IsFor(key, mod) != true)
+                return false;
+
+            // A macro on the same key comes first.
+            if (_gump.World.Macros.FindMacro(key, Keyboard.Alt, Keyboard.Ctrl, Keyboard.Shift) != null)
+                return false;
+
+            int index = Math.Clamp(_messageHistoryIndex + (isPrevious ? -1 : 1), 0, _messageHistory.Count);
+
+            // At either end there's nothing else to show.
+            if (index == _messageHistoryIndex)
+                return true;
+
+            _messageHistoryIndex = index;
+
+            if (_messageHistoryIndex < _messageHistory.Count)
+            {
+                Mode = _messageHistory[_messageHistoryIndex].Item1;
+                TextBoxControl.SetText(_messageHistory[_messageHistoryIndex].Item2);
+            }
+            else if (!isPrevious)
+            {
+                // Past the newest message is an empty line.
+                TextBoxControl.ClearText();
+            }
+
+            return true;
         }
 
         public override void OnKeyboardReturn(int textID, string text)

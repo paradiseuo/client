@@ -10,7 +10,7 @@ namespace ClassicUO.LegionScripting
     /// Bridges Legion scripts onto the central <see cref="HotKeys"/> registry. Each bound script is a
     /// normal <see cref="HotKeyEntry"/> (id <c>lscript:&lt;relativePath&gt;</c>) so dispatch, conflict
     /// detection and binding persistence are all handled by the shared hotkey system (and the binding
-    /// shows up in the central Hotkeys tab). Keyboard, mouse-button and controller-button bindings all
+    /// shows up in the Hotkeys window). Keyboard, mouse-button and controller-button bindings all
     /// fire the entry's OnPressed callback, dispatched centrally by <see cref="HotKeys"/>.
     ///
     /// Which scripts have a hotkey is recorded per-profile in <see cref="Profile.ScriptHotkeys"/> (by
@@ -20,7 +20,8 @@ namespace ClassicUO.LegionScripting
     internal static class ScriptHotkeysManager
     {
         private const string IdPrefix = "lscript:";
-        private const string Category = "Scripts";
+        /// <summary>The name of their group in the list of hotkeys.</summary>
+        internal const string Category = "Scripts";
 
         /// <summary>
         /// Re-register a hotkey entry for every tracked script, pruning any whose script no longer

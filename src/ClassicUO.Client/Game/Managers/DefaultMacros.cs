@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ClassicUO.Common.Enums;
@@ -18,9 +19,11 @@ internal static class DefaultMacros
     private const string TOGGLE_OPTIONS = "Toggle Options";
 
     /// <summary>Creates a fresh copy of each macro.</summary>
-    public static List<Macro> Create() =>
+    /// <param name="keyAt">Gives the key at a place on the keyboard, for the one that's a place and not a letter.</param>
+    public static List<Macro> Create(Func<SDL.SDL_Scancode, SDL.SDL_Keycode> keyAt) =>
     [
-        Build(TARGET_SELF, SDL.SDL_Keycode.SDLK_GRAVE, new MacroObject(MacroType.TargetSelf, MacroSubType.MSC_NONE)),
+        // Under Escape on any layout.
+        Build(TARGET_SELF, keyAt(SDL.SDL_Scancode.SDL_SCANCODE_GRAVE), new MacroObject(MacroType.TargetSelf, MacroSubType.MSC_NONE)),
 
         // Selecting also sets the last target. The Set Last Target action would ask for one with a cursor.
         Build(

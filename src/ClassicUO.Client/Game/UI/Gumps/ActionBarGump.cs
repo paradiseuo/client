@@ -36,9 +36,7 @@ namespace ClassicUO.Game.UI.Gumps
         private const int MAX_DIMENSION = 30;
 
         /// <summary>Prefix shared by every cell hotkey id of every action bar (the bar id follows).</summary>
-        private const string HotkeyIdPrefix = "actionbar:";
-
-        private const string HotkeyCategory = "Bar";
+        internal const string HotkeyIdPrefix = "actionbar:";
 
         private AlphaBlendControl _background;
         /// <summary>White.</summary>
@@ -121,8 +119,8 @@ namespace ClassicUO.Game.UI.Gumps
 
         private string HotkeyId(int index) => $"{HotkeyPrefix}{index}";
 
-        /// <summary>Display name for one of this bar's cell hotkeys in the central hotkeys list.</summary>
-        private string HotkeyDisplayName(int index) => $"{_name}: {index + 1}";
+        /// <summary>A cell's name in the list of hotkeys, where the cells are in a group named after their bar.</summary>
+        private static string HotkeyDisplayName(int index) => TazLang.GetEx("actionbar_cell", "Cell {0}", [(index + 1).ToString()]);
 
         /// <summary>Current binding for a cell, or an empty binding when unset.</summary>
         public HotkeyBinding GetCellHotkey(int index) => HotKeys.Get(HotkeyId(index))?.Binding?.Clone() ?? new HotkeyBinding();
@@ -141,7 +139,7 @@ namespace ClassicUO.Game.UI.Gumps
                 return;
             }
 
-            HotKeyEntry entry = HotKeys.Register(id, HotkeyDisplayName(index), new HotkeyBinding(), HotkeyCategory, () => GetActionItem(index)?.ActivateFromHotkey());
+            HotKeyEntry entry = HotKeys.Register(id, HotkeyDisplayName(index), new HotkeyBinding(), _name, () => GetActionItem(index)?.ActivateFromHotkey());
             entry.Binding = binding.Clone();
         }
 
@@ -274,10 +272,9 @@ namespace ClassicUO.Game.UI.Gumps
                 CenterNameLabel();
             }
 
-            // Keep the central hotkey list's labels in sync with the new name.
             foreach (HotKeyEntry entry in HotKeys.AllRegistered().ToArray())
-                if (entry.Id.StartsWith(HotkeyPrefix, StringComparison.Ordinal) && int.TryParse(entry.Id.AsSpan(HotkeyPrefix.Length), out int index))
-                    entry.Name = HotkeyDisplayName(index);
+                if (entry.Id.StartsWith(HotkeyPrefix, StringComparison.Ordinal))
+                    entry.Category = _name;
         }
 
         public void AddRow() => SetLayout(_rectSize, _rows + 1, _columns);

@@ -26,7 +26,8 @@ internal sealed class MovementHotkeys
     /// <summary>How many directions there are, in the order of <see cref="MoveDirections"/>.</summary>
     public const int DIRECTION_COUNT = 4;
 
-    private const string CATEGORY = "Movement";
+    /// <summary>The name of their group in the list of hotkeys.</summary>
+    public const string CATEGORY = "Movement";
     private const string SECOND_KEY = ".second";
 
     private static readonly (string Id, string Name, SDL.SDL_Scancode Main, SDL.SDL_Scancode Second)[] _directions =
@@ -118,6 +119,7 @@ internal sealed class MovementHotkeys
         return entry;
     }
 
+    // Extra modifiers don't matter, since Shift walks.
     private static MoveDirections Find(SDL.SDL_Keycode key, SDL.SDL_Keymod mod)
     {
         var found = MoveDirections.None;
@@ -127,9 +129,9 @@ internal sealed class MovementHotkeys
             string id = _directions[i].Id;
             var direction = (MoveDirections)(1 << i);
 
-            if (IsOn(HotKeys.Get(id), key, mod))
+            if (HotKeys.Get(id)?.IsFor(key, mod, true) == true)
                 found |= direction;
-            else if (IsOn(HotKeys.Get(id + SECOND_KEY), key, mod) && !IsTaken(key, mod))
+            else if (HotKeys.Get(id + SECOND_KEY)?.IsFor(key, mod, true) == true && !IsTaken(key, mod))
                 found |= direction;
         }
 
@@ -140,12 +142,6 @@ internal sealed class MovementHotkeys
 
         return numberPad != MoveDirections.None && !IsTaken(key, mod) ? numberPad : MoveDirections.None;
     }
-
-    // Extra modifiers don't matter, since Shift walks.
-    private static bool IsOn(HotKeyEntry? entry, SDL.SDL_Keycode key, SDL.SDL_Keymod mod) =>
-        entry is { Enabled: true, Binding: { HasKey: true, HasMouseButton: false, HasController: false, WheelScroll: false } binding }
-        && binding.Key == key
-        && (mod & binding.Mod) == binding.Mod;
 
     /// <summary>
     /// Whether another hotkey does something on this key. The second keys and the number pad give way to it, so a

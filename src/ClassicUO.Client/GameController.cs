@@ -47,6 +47,10 @@ namespace ClassicUO
         private SDL_EventFilter _filter;
 
         private bool _ignoreNextTextInput;
+
+        /// <summary>Keeps the key that was just pressed from being typed, for one that did something instead.</summary>
+        internal void IgnoreNextTextInput() => _ignoreNextTextInput = true;
+
         private bool _pendingMouseMotion;
         private readonly float[] _intervalFixedUpdate = new float[2];
         private double _totalElapsed, _currentFpsTime;
@@ -1014,6 +1018,7 @@ namespace ClassicUO
 
                     if (!string.IsNullOrEmpty(s))
                     {
+                        (Scene as GameScene)?.OpenChatFor(s);
                         UIManager.KeyboardFocusControl?.InvokeTextInput(s);
                         Scene.OnTextInput(s);
                     }

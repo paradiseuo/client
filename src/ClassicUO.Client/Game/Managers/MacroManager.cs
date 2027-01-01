@@ -117,7 +117,7 @@ namespace ClassicUO.Game.Managers
 
                 Clear();
 
-                foreach (Macro macro in DefaultMacros.Create())
+                foreach (Macro macro in DefaultMacros.Create(Hotkeys.MovementHotkeys.GetKeyAt))
                     PushToBack(macro);
 
                 Save();

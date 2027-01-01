@@ -326,7 +326,6 @@ namespace ClassicUO.Configuration
         [JsonIgnore] public bool AutoOpenOwnCorpse { get; set => SetProperty(ref field, value); } = true;
         [JsonIgnore] public bool DisableDefaultHotkeys { get; set => SetProperty(ref field, value); }
         public bool DisableTabBtn { get; set => SetProperty(ref field, value); }
-        [JsonIgnore] public bool DisableCtrlQWBtn { get; set => SetProperty(ref field, value); }
         public bool DisableAutoMove { get; set => SetProperty(ref field, value); }
         public bool EnableDragSelect { get; set => SetProperty(ref field, value); }
         public int DragSelectModifierKey { get; set => SetProperty(ref field, value); } // 0 = none, 1 = control, 2 = shift, 3 = alt
@@ -1622,6 +1621,11 @@ namespace ClassicUO.Configuration
                     break;
                 case "ClassicUO.Game.UI.MyraWindows.AssistantWindow":
                     break; // Gone since 2026-12-29: its agents have a window, and the rest is in the options.
+                case "ClassicUO.Game.UI.MyraWindows.HotkeysWindow":
+                    var hotkeys = new HotkeysWindow();
+                    hotkeys.Load(xml);
+                    UIManager.Add(hotkeys);
+                    break;
                 case "ClassicUO.Game.UI.MyraWindows.MacrosWindow":
                     var macros = new MacrosWindow();
                     macros.Load(xml);

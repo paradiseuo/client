@@ -165,6 +165,11 @@ namespace ClassicUO.Game.Managers.Hotkeys
         /// <summary>Whether the player's file has a binding for <paramref name="id"/>, even an empty one.</summary>
         internal static bool IsSaved(string id) => _saved.ContainsKey(id);
 
+        /// <summary>The binding the player's file has for <paramref name="id"/>, even one that nothing registers anymore.</summary>
+        /// <param name="id">The hotkey's id.</param>
+        /// <returns>The binding, or null if the file has none.</returns>
+        internal static HotkeyBinding GetSaved(string id) => _saved.TryGetValue(id, out HotkeyEntryDto dto) ? FromDto(dto) : null;
+
         /// <summary>All entries currently registered this session.</summary>
         public static IEnumerable<HotKeyEntry> AllRegistered() => _entries.Values.Where(e => e.Registered);
 
@@ -210,10 +215,13 @@ namespace ClassicUO.Game.Managers.Hotkeys
         /// Edge-triggered dispatch for action hotkeys. Called from the game scene input handler
         /// (already focus-gated and DisableHotkeys-gated). Hold-style consumers do not use this.
         /// </summary>
-        public static void HandleKeyDown(SDL.SDL_Keycode key, SDL.SDL_Keymod mod, bool repeat)
+        /// <returns>True if the key is for one of them, even when it's held and so does nothing more.</returns>
+        public static bool HandleKeyDown(SDL.SDL_Keycode key, SDL.SDL_Keymod mod, bool repeat)
         {
-            if (repeat || key == SDL.SDL_Keycode.SDLK_UNKNOWN)
-                return;
+            if (key == SDL.SDL_Keycode.SDLK_UNKNOWN)
+                return false;
+
+            bool isFound = false;
 
             SDL.SDL_Keymod n = HotkeyUtil.NormalizeMods(mod);
 
@@ -230,9 +238,16 @@ namespace ClassicUO.Game.Managers.Hotkeys
                 if (b == null || !b.HasKey || b.HasMouseButton || b.HasController || b.WheelScroll)
                     continue;
 
-                if (b.Key == key && b.Mod == n)
+                if (b.Key != key || b.Mod != n)
+                    continue;
+
+                isFound = true;
+
+                if (!repeat)
                     entry.OnPressed.Invoke();
             }
+
+            return isFound;
         }
 
         // Mouse and controller button bindings have no keyboard dispatch, so route their raw

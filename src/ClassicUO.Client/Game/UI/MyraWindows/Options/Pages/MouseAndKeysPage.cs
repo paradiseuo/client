@@ -49,12 +49,6 @@ internal static class MouseAndKeysPage
                 TazLang.Get("mog_combattab_combat_holdtabforcombat"),
                 new Accessor<bool>(() => profile.HoldDownKeyTab),
                 search: new SearchMetadata(TazLang.Get("mog_combattab_combat_holdtabforcombat"), Keywords: [TazLang.Get("mog_kw_tab")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_misctab_experimental_disabletabtogglewarmode"),
-                new Accessor<bool>(() => profile.DisableTabBtn),
-                search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disabletabtogglewarmode"),
-                    Keywords: [TazLang.Get("mog_kw_tab"), TazLang.Get("mog_kw_warmode")])
             )
         );
     }

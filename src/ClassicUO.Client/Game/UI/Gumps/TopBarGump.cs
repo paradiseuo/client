@@ -143,6 +143,7 @@ namespace ClassicUO.Game.UI.Gumps
             AddActionButton(ref startX, TazLang.Get("topbargump_looter", "Looter"), () => Toggle(UIManager.GetGump<NearbyLootGump>(), () => UIManager.Add(new NearbyLootGump(World))), TOOLS_HUE);
             AddActionButton(ref startX, TazLang.Get("topbargump_scripts", "Scripts"), () => Toggle(UIManager.GetGump<ScriptManagerWindow>(), ScriptManagerWindow.Show), TOOLS_HUE);
             AddActionButton(ref startX, TazLang.Get("topbargump_macros", "Macros"), () => Toggle(UIManager.GetGump<MacrosWindow>(), MacrosWindow.Show), TOOLS_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_hotkeys", "Hotkeys"), () => Toggle(UIManager.GetGump<HotkeysWindow>(), HotkeysWindow.Show), TOOLS_HUE);
             AddActionButton(ref startX, TazLang.Get("topbargump_agents", "Agents"), () => Toggle(UIManager.GetGump<AgentsWindow>(), AgentsWindow.Show), TOOLS_HUE);
             _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump, CLIENT_HUE);
             _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump, CLIENT_HUE);
