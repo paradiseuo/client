@@ -19,7 +19,7 @@ public class DefaultMacrosTests
     [InlineData("Toggle Options", SDL.SDL_Keycode.SDLK_ESCAPE, MacroType.ToggleGump)]
     public void Create_BindsEachMacroToItsKeyAndActions(string name, SDL.SDL_Keycode key, params MacroType[] actions)
     {
-        Macro macro = DefaultMacros.Create().Single(m => m.Name == name);
+        Macro macro = DefaultMacros.Create(Qwerty).Single(m => m.Name == name);
 
         macro.Key.Should().Be(key);
         (macro.Alt || macro.Ctrl || macro.Shift).Should().BeFalse();
@@ -32,7 +32,7 @@ public class DefaultMacrosTests
     [InlineData("Toggle Paperdoll", MacroSubType.Paperdoll)]
     [InlineData("Toggle Options", MacroSubType.Configuration)]
     public void Create_AimsTheFirstActionAtTheRightThing(string name, MacroSubType expected) =>
-        ActionsOf(DefaultMacros.Create().Single(m => m.Name == name)).First().SubCode.Should().Be(expected);
+        ActionsOf(DefaultMacros.Create(Qwerty).Single(m => m.Name == name)).First().SubCode.Should().Be(expected);
 
     [Fact]
     public void Update_SwapsTheKeysTheFirstAccountsStartedWith()
@@ -77,4 +77,11 @@ public class DefaultMacrosTests
         for (var action = (MacroObject)macro.Items; action != null; action = (MacroObject)action.Next)
             yield return action;
     }
+
+    [Fact]
+    public void Create_PutsTargetSelfUnderEscapeOnAnyLayout() =>
+        DefaultMacros.Create(_ => SDL.SDL_Keycode.SDLK_CARET).Single(m => m.Name == "Target Self").Key.Should().Be(SDL.SDL_Keycode.SDLK_CARET);
+
+    private static SDL.SDL_Keycode Qwerty(SDL.SDL_Scancode place) =>
+        place == SDL.SDL_Scancode.SDL_SCANCODE_GRAVE ? SDL.SDL_Keycode.SDLK_GRAVE : SDL.SDL_Keycode.SDLK_UNKNOWN;
 }

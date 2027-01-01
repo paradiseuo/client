@@ -24,6 +24,9 @@ namespace ClassicUO.Game.Scenes
 {
     public partial class GameScene
     {
+        /// <summary>What a message can start with to be a command or a kind of speech, such as an emote.</summary>
+        private const string CHAT_OPENERS = @"[/\|-;:.!";
+
         private bool _boatRun,
             _boatIsMoving;
         private readonly bool[] _flags = new bool[5];
@@ -36,6 +39,7 @@ namespace ClassicUO.Game.Scenes
         private bool _isSelectionActive;
         private Direction _lastBoatDirection;
         private bool _requestedWarMode;
+        private SDL.SDL_Keycode _warModeKey = SDL.SDL_Keycode.SDLK_UNKNOWN;
         private bool _rightMousePressed,
             _continueRunning;
         private Point _selectionStart,
@@ -1421,6 +1425,16 @@ namespace ClassicUO.Game.Scenes
                 return;
             }
 
+            if (!e.repeat && IsWarModeKey(key, e.mod))
+                PressWarModeKey(key);
+
+            if (!UIManager.SystemChat.IsActive && !IsEnter(key) && IsOpenChatKey(key, e.mod))
+            {
+                UIManager.SystemChat.Open();
+                Client.Game.IgnoreNextTextInput();
+                return;
+            }
+
             switch (key)
             {
                 case SDL.SDL_Keycode.SDLK_ESCAPE:
@@ -1433,69 +1447,18 @@ namespace ClassicUO.Game.Scenes
 
                     break;
 
-                case SDL.SDL_Keycode.SDLK_TAB when !ProfileManager.CurrentProfile.DisableTabBtn:
-
-                    if (ProfileManager.CurrentProfile.HoldDownKeyTab)
-                    {
-                        if (!_requestedWarMode)
-                        {
-                            _requestedWarMode = true;
-
-                            if (!_world.Player.InWarMode)
-                            {
-                                AsyncNetClient.Socket.Send_ChangeWarMode(true);
-                            }
-                        }
-                    }
-
-                    break;
-
-                // chat system activation
-
-                case SDL.SDL_Keycode.SDLK_1 when Keyboard.Shift: // !
-                case SDL.SDL_Keycode.SDLK_BACKSLASH when Keyboard.Shift: // \
-
-                    if (
-                        ProfileManager.CurrentProfile.ActivateChatAfterEnter
-                        && ProfileManager.CurrentProfile.ActivateChatAdditionalButtons
-                        && !UIManager.SystemChat.IsActive
-                    )
-                    {
-                        UIManager.SystemChat.IsActive = true;
-                    }
-
-                    break;
-
-                case SDL.SDL_Keycode.SDLK_EXCLAIM: // !
-                case SDL.SDL_Keycode.SDLK_SEMICOLON: // ;
-                case SDL.SDL_Keycode.SDLK_COLON: // :
-                case SDL.SDL_Keycode.SDLK_SLASH: // /
-                case SDL.SDL_Keycode.SDLK_BACKSLASH: // \
-                case SDL.SDL_Keycode.SDLK_PERIOD: // .
-                case SDL.SDL_Keycode.SDLK_KP_PERIOD: // .
-                case SDL.SDL_Keycode.SDLK_LEFTBRACKET: // [
-                case SDL.SDL_Keycode.SDLK_MINUS: // -
-                case SDL.SDL_Keycode.SDLK_KP_MINUS: // -
-                    if (
-                        ProfileManager.CurrentProfile.ActivateChatAfterEnter
-                        && ProfileManager.CurrentProfile.ActivateChatAdditionalButtons
-                        && !UIManager.SystemChat.IsActive
-                    )
-                    {
-                        if (!Keyboard.Shift && !Keyboard.Alt && !Keyboard.Ctrl)
-                        {
-                            UIManager.SystemChat.IsActive = true;
-                        }
-                        else if (Keyboard.Shift && key == SDL.SDL_Keycode.SDLK_SEMICOLON)
-                        {
-                            UIManager.SystemChat.IsActive = true;
-                        }
-                    }
-
-                    break;
-
+                // Enter always sends a message, whatever the hotkey that opens the line.
                 case SDL.SDL_Keycode.SDLK_RETURN:
                 case SDL.SDL_Keycode.SDLK_KP_ENTER:
+
+                    if (!UIManager.SystemChat.IsActive)
+                    {
+                        if (!IsOpenChatKey(key, e.mod))
+                            break;
+
+                        UIManager.SystemChat.Open();
+                        return;
+                    }
 
                     if (UIManager.KeyboardFocusControl == UIManager.SystemChat.TextBoxControl)
                     {
@@ -1533,7 +1496,7 @@ namespace ClassicUO.Game.Scenes
             if (CanExecuteMacro())
             {
                 SelfHealManager.HandleKeyDown(key, e.mod, e.repeat);
-                ClassicUO.Game.Managers.Hotkeys.HotKeys.HandleKeyDown(key, e.mod, e.repeat);
+                bool isUsed = HotKeys.HandleKeyDown(key, e.mod, e.repeat);
 
                 Macro macro = _world.Macros.FindMacro(
                     key,
@@ -1625,9 +1588,15 @@ namespace ClassicUO.Game.Scenes
                 {
                     if (string.IsNullOrEmpty(UIManager.SystemChat.TextBoxControl.Text) && ProfileManager.CurrentProfile != null && ProfileManager.GlobalSettings != null)
                     {
-                        SetMovementFlags(_movementHotkeys.Press(key, e.mod), true);
+                        MoveDirections directions = _movementHotkeys.Press(key, e.mod);
+                        SetMovementFlags(directions, true);
+                        isUsed |= directions != MoveDirections.None;
                     }
                 }
+
+                // A hotkey on a character such as / does its own thing, and doesn't open the chat line.
+                if (isUsed || macro != null)
+                    Client.Game.IgnoreNextTextInput();
             }
 
             if (key != SDL.SDL_Keycode.SDLK_UNKNOWN)
@@ -1748,24 +1717,8 @@ namespace ClassicUO.Game.Scenes
 
             SetMovementFlags(_movementHotkeys.Release(key), false);
 
-            if (
-                key == SDL.SDL_Keycode.SDLK_TAB
-                && !ProfileManager.CurrentProfile.DisableTabBtn
-            )
-            {
-                if (ProfileManager.CurrentProfile.HoldDownKeyTab)
-                {
-                    if (_requestedWarMode)
-                    {
-                        AsyncNetClient.Socket.Send_ChangeWarMode(false);
-                        _requestedWarMode = false;
-                    }
-                }
-                else
-                {
-                    GameActions.ToggleWarMode(_world.Player);
-                }
-            }
+            if (key == _warModeKey)
+                ReleaseWarModeKey();
 
             NameOverHeadManager.RegisterKeyUp(key);
         }
@@ -1791,6 +1744,76 @@ namespace ClassicUO.Game.Scenes
                         ExecuteMacro(mac);
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Opens the chat line when a character that starts a kind of speech or a command is typed, so that it's in the
+        /// line. Keyboards have these on different keys, and some only with AltGr.
+        /// </summary>
+        /// <param name="text">What was typed.</param>
+        internal void OpenChatFor(string text)
+        {
+            SystemChatControl chat = UIManager.SystemChat;
+            Profile profile = ProfileManager.CurrentProfile;
+
+            if (chat == null || chat.IsActive || UIManager.KeyboardFocusControl != chat.TextBoxControl
+                || profile is not { ActivateChatAfterEnter: true, ActivateChatAdditionalButtons: true })
+            {
+                return;
+            }
+
+            SDL.SDL_Keymod mod = SDL.SDL_GetModState();
+
+            // AltGr types some of these. Windows reports it as Ctrl and the right Alt, and Linux as the right Alt alone.
+            bool isForHotkey = (mod & SDL.SDL_Keymod.SDL_KMOD_LALT) != 0
+                || (mod & SDL.SDL_Keymod.SDL_KMOD_CTRL) != 0 && (mod & SDL.SDL_Keymod.SDL_KMOD_ALT) == 0;
+
+            if (!isForHotkey && text.Length == 1 && CHAT_OPENERS.Contains(text[0]))
+                chat.Open();
+        }
+
+        private static bool IsEnter(SDL.SDL_Keycode key) => key is SDL.SDL_Keycode.SDLK_RETURN or SDL.SDL_Keycode.SDLK_KP_ENTER;
+
+        // The number pad's Enter goes with the other one.
+        private static bool IsOpenChatKey(SDL.SDL_Keycode key, SDL.SDL_Keymod mod) =>
+            IsFor(HotKeyRegistrar.ChatOpenId, key, mod)
+            || key == SDL.SDL_Keycode.SDLK_KP_ENTER && IsFor(HotKeyRegistrar.ChatOpenId, SDL.SDL_Keycode.SDLK_RETURN, mod);
+
+        // Only Tab can't be part of a message.
+        private static bool IsWarModeKey(SDL.SDL_Keycode key, SDL.SDL_Keymod mod) =>
+            (key == SDL.SDL_Keycode.SDLK_TAB || !UIManager.SystemChat.IsActive)
+            && IsFor(HotKeyRegistrar.WarModeId, key, mod);
+
+        // Shift walks, so it may be held too.
+        private static bool IsFor(string id, SDL.SDL_Keycode key, SDL.SDL_Keymod mod) =>
+            HotKeys.Get(id) is { } hotkey && (hotkey.IsFor(key, mod) || hotkey.IsFor(key, mod & ~SDL.SDL_Keymod.SDL_KMOD_SHIFT));
+
+        private void PressWarModeKey(SDL.SDL_Keycode key)
+        {
+            _warModeKey = key;
+
+            if (!ProfileManager.CurrentProfile.HoldDownKeyTab || _requestedWarMode)
+                return;
+
+            _requestedWarMode = true;
+
+            if (!_world.Player.InWarMode)
+                AsyncNetClient.Socket.Send_ChangeWarMode(true);
+        }
+
+        private void ReleaseWarModeKey()
+        {
+            _warModeKey = SDL.SDL_Keycode.SDLK_UNKNOWN;
+
+            if (!ProfileManager.CurrentProfile.HoldDownKeyTab)
+            {
+                GameActions.ToggleWarMode(_world.Player);
+            }
+            else if (_requestedWarMode)
+            {
+                AsyncNetClient.Socket.Send_ChangeWarMode(false);
+                _requestedWarMode = false;
             }
         }
 

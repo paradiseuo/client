@@ -287,8 +287,8 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Display name for a cell's hotkey in the central hotkeys list.</summary>
         private static string HotkeyDisplayName(int index) => TazLang.Get("counterbar_slot", new[] { (index + 1).ToString() });
 
-        private const string HotkeyIdPrefix = "counterbar:";
-        private const string HotkeyCategory = "Bar";
+        internal const string HotkeyIdPrefix = "counterbar:";
+        private const string HotkeyCategory = "Counter Bar";
 
         private static string HotkeyId(int index) => HotkeyIdPrefix + index;
 

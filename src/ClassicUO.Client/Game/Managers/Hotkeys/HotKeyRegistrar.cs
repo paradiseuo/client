@@ -1,4 +1,6 @@
+using System;
 using ClassicUO.Configuration;
+using SDL3;
 
 namespace ClassicUO.Game.Managers.Hotkeys
 {
@@ -10,6 +12,9 @@ namespace ClassicUO.Game.Managers.Hotkeys
     /// </summary>
     public static class HotKeyRegistrar
     {
+        internal const string COMBAT_CATEGORY = "Combat";
+        internal const string CHAT_CATEGORY = "Chat";
+
         #region Global
         public const string GlobalToggleId = "global.togglehotkeys";
         #endregion
@@ -21,8 +26,17 @@ namespace ClassicUO.Game.Managers.Hotkeys
         public const string GridCompareId = "grid.compareequipped";
         #endregion
 
+        #region Combat
+        public const string WarModeId = "combat.warmode";
+        #endregion
+
         #region Chat
-        public const string ChatHistoryModId = "chat.historymodifier";
+        public const string ChatOpenId = "chat.open";
+        public const string ChatPreviousId = "chat.previous";
+        public const string ChatNextId = "chat.next";
+
+        /// <summary>Held the modifier for Q and W, before the previous and next message had hotkeys of their own.</summary>
+        private const string OLD_CHAT_HISTORY_ID = "chat.historymodifier";
         #endregion
 
         #region Gumps
@@ -51,6 +65,7 @@ namespace ClassicUO.Game.Managers.Hotkeys
         public static void RegisterAll()
         {
             MovementHotkeys.Register(ProfileManager.GlobalSettings.UseWASDInsteadArrowKeys, MovementHotkeys.GetKeyAt);
+            RegisterCombat();
             RegisterGlobal();
             RegisterGridContainer();
             RegisterWorld();
@@ -61,9 +76,68 @@ namespace ClassicUO.Game.Managers.Hotkeys
 
         private static void RegisterChat()
         {
-            // The keys are fixed (Q = previous, W = next); this rebinds the modifier held with them.
-            ContextModifier(ChatHistoryModId, "Message-history modifier (with Q/W)", Modifier(ctrl: true), "Chat");
+            HotkeyBinding historyModifier = HotKeys.GetSaved(OLD_CHAT_HISTORY_ID) ?? Modifier(ctrl: true);
+
+            HandledKey(ChatOpenId, "Open the chat line", new HotkeyBinding { Key = SDL.SDL_Keycode.SDLK_RETURN }, CHAT_CATEGORY, OpenChat);
+            HandledKey(ChatPreviousId, "Previous message", WithKey(historyModifier, SDL.SDL_Keycode.SDLK_Q), CHAT_CATEGORY);
+            HandledKey(ChatNextId, "Next message", WithKey(historyModifier, SDL.SDL_Keycode.SDLK_W), CHAT_CATEGORY);
         }
+
+        private static void RegisterCombat()
+        {
+            HotKeyEntry entry = HandledKey(
+                WarModeId,
+                "Switch war mode",
+                new HotkeyBinding { Key = SDL.SDL_Keycode.SDLK_TAB },
+                COMBAT_CATEGORY,
+                () => ToggleWarMode()
+            );
+
+            // An option turned Tab off before it was a hotkey.
+            if (ProfileManager.CurrentProfile?.DisableTabBtn == true && !HotKeys.IsSaved(WarModeId))
+                entry.Enabled = false;
+        }
+
+        private static void ToggleWarMode()
+        {
+            if (World.Instance?.Player is { } player)
+                GameActions.ToggleWarMode(player);
+        }
+
+        private static void OpenChat()
+        {
+            if (UIManager.SystemChat is { IsActive: false } chat)
+                chat.Open();
+        }
+
+        /// <summary>
+        /// Registers a hotkey whose keys are handled where the press arrives, such as the chat line, since more than the
+        /// key decides what it does. Turning all hotkeys off leaves these on.
+        /// </summary>
+        /// <param name="id">The hotkey's id.</param>
+        /// <param name="name">What it's called in the list.</param>
+        /// <param name="binding">Its default.</param>
+        /// <param name="category">Its group in the list.</param>
+        /// <param name="onButton">What a mouse or controller button bound to it does.</param>
+        /// <returns>The hotkey.</returns>
+        private static HotKeyEntry HandledKey(string id, string name, HotkeyBinding binding, string category, Action onButton = null)
+        {
+            HotKeyEntry entry = null;
+
+            entry = HotKeys.Register(id, name, binding, category, () =>
+            {
+                if (entry.Binding?.HasKey != true)
+                    onButton?.Invoke();
+            });
+            entry.IgnoresGlobalDisable = true;
+
+            return entry;
+        }
+
+        // Without a modifier, a letter couldn't be typed in chat anymore.
+        private static HotkeyBinding WithKey(HotkeyBinding modifier, SDL.SDL_Keycode key) => modifier.HasModifiers
+            ? new HotkeyBinding(key, modifier.Mod)
+            : new HotkeyBinding();
 
         private static void RegisterGumps()
         {

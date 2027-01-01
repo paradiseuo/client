@@ -17,7 +17,7 @@ public static class SelfHealTabContent
         Profile profile = ProfileManager.CurrentProfile;
 
         // The self-heal hotkey now lives in the central registry; this row edits the same entry
-        // surfaced in the Hotkeys tab. Mirror writes back to the legacy Profile fields so the
+        // surfaced in the Hotkeys window. Mirror writes back to the legacy Profile fields so the
         // import seed stays consistent.
         HotKeyEntry entry = HotKeys.Get(SelfHealManager.SelfHealHotkeyId) ?? SelfHealManager.RegisterHotkey();
 

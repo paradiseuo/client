@@ -1,4 +1,5 @@
 using System;
+using SDL3;
 
 namespace ClassicUO.Game.Managers.Hotkeys
 {
@@ -22,7 +23,7 @@ namespace ClassicUO.Game.Managers.Hotkeys
         public bool Enabled { get; set; } = true;
 
         /// <summary>
-        /// When false, this hotkey is excluded from conflict detection in the Hotkeys tab — it neither
+        /// When false, this hotkey is excluded from conflict detection in the Hotkeys window — it neither
         /// reports conflicts nor counts as a conflict for others. Use for context modifiers where the
         /// same binding in different situations does not actually clash (e.g. grid / gump modifiers).
         /// </summary>
@@ -66,6 +67,21 @@ namespace ClassicUO.Game.Managers.Hotkeys
             => Enabled
                && (IgnoresGlobalDisable || !HotKeys.GloballyDisabled)
                && Binding != null && Binding.IsPressed(allowAdditionalModifiers);
+
+        /// <summary>Whether a key press is for this hotkey. For the ones that are handled where the press arrives.</summary>
+        /// <param name="key">The key.</param>
+        /// <param name="mod">The modifiers held with it.</param>
+        /// <param name="allowAdditionalModifiers">Whether it still counts with more modifiers held than it has.</param>
+        /// <returns>True if it is. Turning all hotkeys off makes no difference.</returns>
+        internal bool IsFor(SDL.SDL_Keycode key, SDL.SDL_Keymod mod, bool allowAdditionalModifiers = false)
+        {
+            if (!Enabled || Binding is not { HasKey: true, HasMouseButton: false, HasController: false, WheelScroll: false } || Binding.Key != key)
+                return false;
+
+            mod = HotkeyUtil.NormalizeMods(mod);
+
+            return allowAdditionalModifiers ? (mod & Binding.Mod) == Binding.Mod : mod == Binding.Mod;
+        }
 
         public void ResetToDefault() => Binding = Default.Clone();
 

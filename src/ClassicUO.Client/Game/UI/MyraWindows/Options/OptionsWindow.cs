@@ -354,7 +354,6 @@ public class OptionsWindow : MyraControl
         AddGroup(TazLang.Get("options_group_playing", "Playing"));
         AddOptionSource(TazLang.Get("options_tab_movement", "Movement"), MovementPage.GetContent());
         AddOptionSource(TazLang.Get("options_tab_mouseandkeys", "Mouse and Keys"), MouseAndKeysPage.GetContent(), CategorySynonyms("optsearch_tab_mouseandkeys"));
-        AddOptionSource(TazLang.Get("options_tab_hotkeys", "Hotkeys"), HotkeysPage.GetContent(), CategorySynonyms("optsearch_tab_hotkeys"));
         AddOptionSource(TazLang.Get("options_tab_combat", "Combat"), CombatPage.GetContent(), CategorySynonyms("optsearch_tab_combat"));
         AddOptionSource(TazLang.Get("options_tab_spells", "Spells"), SpellsPage.GetContent(), CategorySynonyms("optsearch_tab_spells"));
         AddGroup(TazLang.Get("options_group_windows", "Windows"));
@@ -1239,7 +1238,6 @@ public class OptionsWindow : MyraControl
     public override void Dispose()
     {
         _highlight.Cancel();
-        HotkeysTabContent.Cleanup();
         ScreenOverlayManager.Instance.ClearPreview();
         base.Dispose();
         GC.SuppressFinalize(this);

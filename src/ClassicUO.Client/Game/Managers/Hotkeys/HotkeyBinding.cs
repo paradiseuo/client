@@ -80,7 +80,7 @@ namespace ClassicUO.Game.Managers.Hotkeys
 
         /// <summary>
         /// True when the two bindings would be triggered by the same input. Used for conflict
-        /// detection in the Hotkeys tab. Empty bindings never conflict.
+        /// detection in the Hotkeys window. Empty bindings never conflict.
         /// </summary>
         public bool Matches(HotkeyBinding other)
         {

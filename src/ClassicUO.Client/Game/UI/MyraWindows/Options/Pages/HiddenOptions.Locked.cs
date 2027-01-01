@@ -667,12 +667,6 @@ internal static partial class HiddenOptions
                 new Accessor<bool>(() => profile.DisableDefaultHotkeys),
                 search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disabledefaultuohotkeys"),
                     Keywords: [TazLang.Get("mog_kw_hotkey"), TazLang.Get("mog_kw_disable")])
-            ),
-            Option.Checkbox(
-                TazLang.Get("mog_misctab_experimental_disablectrlqwmessagehistory"),
-                new Accessor<bool>(() => profile.DisableCtrlQWBtn),
-                search: new SearchMetadata(TazLang.Get("mog_misctab_experimental_disablectrlqwmessagehistory"),
-                    Keywords: [TazLang.Get("mog_kw_history"), TazLang.Get("mog_kw_message")])
             )
         );
     }
