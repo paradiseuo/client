@@ -41,6 +41,29 @@ public class ScriptLibraryTests
         entry.Directions.Should().BeEmpty();
     }
 
+    [Fact]
+    public void KeepsTheTextToRun()
+    {
+        using MemoryStream archive = Zip("Training/Mining.py");
+
+        ScriptLibrary.ReadArchive(archive).Single().Source.Should().Be("# Name\n#\n# Works.\n");
+    }
+
+    [Theory]
+    [InlineData("Training/Mining.py", "Training/Mining.py")]
+    [InlineData("Old Folder/Mining.py", "Training/Mining.py")]
+    [InlineData("Training/Gone.py", null)]
+    [InlineData("Old Folder/Twice.py", null)]
+    public void FindsAScriptEvenWhenItMoved(string savedPath, string? foundPath)
+    {
+        using MemoryStream archive = Zip("Training/Mining.py", "Training/Twice.py", "Utility/Twice.py");
+        var listing = new ScriptLibrary.Listing(ScriptLibrary.ReadArchive(archive));
+
+        string? path = listing.Find(LibraryEntry.ID_PREFIX + savedPath)?.Path;
+
+        path.Should().Be(foundPath);
+    }
+
     private static MemoryStream Zip(params string[] paths)
     {
         var stream = new MemoryStream();

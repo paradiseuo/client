@@ -262,6 +262,7 @@ namespace ClassicUO.Game.Scenes
 
             PersistentVars.Load();
             LegionScripting.LegionScripting.Init(_world);
+            LegionScripting.ScriptLibrary.Preload();
             BuySellAgent.Load();
             OrganizerAgent.Load();
             GraphicsReplacement.Load();

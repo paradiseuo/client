@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers.Hotkeys;
@@ -13,7 +14,7 @@ namespace ClassicUO.LegionScripting
     /// fire the entry's OnPressed callback, dispatched centrally by <see cref="HotKeys"/>.
     ///
     /// Which scripts have a hotkey is recorded per-profile in <see cref="Profile.ScriptHotkeys"/> (by
-    /// relative path) so the entries can be re-registered each session; the key binding itself lives in
+    /// relative path, or by <see cref="LibraryEntry.Id"/> for a shared script) so the entries can be re-registered each session; the key binding itself lives in
     /// the hotkey system's hotkeys.json.
     /// </summary>
     internal static class ScriptHotkeysManager
@@ -43,73 +44,66 @@ namespace ClassicUO.LegionScripting
                 return;
 
             // Drop hotkeys whose target script is gone so they don't linger or get re-saved.
-            profile.ScriptHotkeys.RemoveAll(rel => LegionScripting.LoadedScripts.All(s => s.RelativePath != rel));
+            // The shared scripts are still on their way, so nothing can be said about those.
+            profile.ScriptHotkeys.RemoveAll(id => !ScriptLibrary.IsShared(id) && LegionScripting.LoadedScripts.All(s => s.RelativePath != id));
 
-            foreach (string rel in profile.ScriptHotkeys)
-            {
-                ScriptFile script = LegionScripting.LoadedScripts.FirstOrDefault(s => s.RelativePath == rel);
-                if (script != null)
-                    Register(script);
-            }
+            foreach (string id in profile.ScriptHotkeys)
+                Register(id);
         }
 
-        /// <summary>Current binding for <paramref name="script"/>, or an empty binding when unset.</summary>
-        public static HotkeyBinding GetBinding(ScriptFile script)
-        {
-            if (script == null)
-                return new HotkeyBinding();
-
-            HotKeyEntry entry = HotKeys.Get(IdPrefix + script.RelativePath);
-            return entry?.Binding?.Clone() ?? new HotkeyBinding();
-        }
+        /// <summary>Current binding for a script, or an empty binding when unset.</summary>
+        /// <param name="id">The script's relative path, or its <see cref="LibraryEntry.Id"/> if it's shared.</param>
+        public static HotkeyBinding GetBinding(string id) => HotKeys.Get(IdPrefix + id)?.Binding?.Clone() ?? new HotkeyBinding();
 
         /// <summary>
         /// Set the hotkey for a script (or clear it when <paramref name="binding"/> isn't toggleable).
         /// Registers the entry with the central hotkey system and records the script in the profile.
         /// </summary>
-        public static void SetBinding(ScriptFile script, HotkeyBinding binding)
+        /// <param name="id">The script's relative path, or its <see cref="LibraryEntry.Id"/> if it's shared.</param>
+        /// <param name="binding">The hotkey.</param>
+        public static void SetBinding(string id, HotkeyBinding binding)
         {
-            if (script == null)
-                return;
-
             // Only bindings we can actually toggle are accepted; anything else (empty, wheel,
             // modifier-only) can't reliably toggle a script, so treat it as a clear.
             if (binding?.IsTriggerable != true)
             {
-                ClearBinding(script);
+                ClearBinding(id);
                 return;
             }
 
-            string rel = script.RelativePath;
             Profile profile = ProfileManager.CurrentProfile;
-            if (profile?.ScriptHotkeys != null && !profile.ScriptHotkeys.Contains(rel))
-                profile.ScriptHotkeys.Add(rel);
+            if (profile?.ScriptHotkeys != null && !profile.ScriptHotkeys.Contains(id))
+                profile.ScriptHotkeys.Add(id);
 
-            HotKeyEntry entry = Register(script);
+            HotKeyEntry entry = Register(id);
             // The just-captured binding should win over any stale value loaded from hotkeys.json.
             entry.Binding = binding.Clone();
         }
 
-        /// <summary>Remove the hotkey bound to <paramref name="script"/>.</summary>
-        public static void ClearBinding(ScriptFile script)
+        /// <summary>Remove the hotkey bound to a script.</summary>
+        /// <param name="id">The script's relative path, or its <see cref="LibraryEntry.Id"/> if it's shared.</param>
+        public static void ClearBinding(string id)
         {
-            if (script == null)
+            ProfileManager.CurrentProfile?.ScriptHotkeys?.Remove(id);
+            HotKeys.Unregister(IdPrefix + id);
+        }
+
+        private static HotKeyEntry Register(string id)
+        {
+            string name = ScriptLibrary.IsShared(id) ? ScriptLibrary.GetName(id) : Path.GetFileName(id);
+
+            return HotKeys.Register(IdPrefix + id, name, new HotkeyBinding(), Category, () => Toggle(id));
+        }
+
+        private static void Toggle(string id)
+        {
+            if (ScriptLibrary.IsShared(id))
+            {
+                ScriptLibrary.Toggle(id);
                 return;
+            }
 
-            string rel = script.RelativePath;
-            ProfileManager.CurrentProfile?.ScriptHotkeys?.Remove(rel);
-            HotKeys.Unregister(IdPrefix + rel);
-        }
-
-        private static HotKeyEntry Register(ScriptFile script)
-        {
-            string rel = script.RelativePath;
-            return HotKeys.Register(IdPrefix + rel, script.FileName, new HotkeyBinding(), Category, () => Toggle(rel));
-        }
-
-        private static void Toggle(string relativePath)
-        {
-            ScriptFile script = LegionScripting.LoadedScripts.FirstOrDefault(s => s.RelativePath == relativePath);
+            ScriptFile script = LegionScripting.LoadedScripts.FirstOrDefault(s => s.RelativePath == id);
             if (script == null)
                 return;
 

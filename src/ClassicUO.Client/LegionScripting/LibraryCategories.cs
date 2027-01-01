@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ClassicUO.Configuration;
+using ClassicUO.Game.Managers;
 using SkillId = ClassicUO.Assets.SkillEntry.HardCodedName;
 
 namespace ClassicUO.LegionScripting;
@@ -35,6 +37,21 @@ internal static class LibraryCategories
         // Letters only, since TryParse would also read a number as a skill.
         return joined.All(char.IsLetter) && Enum.TryParse(joined, true, out skill) ? skill : null;
     }
+
+    /// <summary>
+    /// Sorts scripts into the default skill groups, whatever a player has made of theirs, since those are only for the
+    /// skills window.
+    /// </summary>
+    /// <param name="entries">The scripts, in the order they're shown.</param>
+    /// <returns>The skill categories, and apart from them the folders of the scripts that fit none.</returns>
+    public static (List<(string Name, List<LibraryEntry> Entries)> Skills, List<(string Name, List<LibraryEntry> Entries)> Others) Sort(
+        IReadOnlyList<LibraryEntry> entries
+    ) => Sort(
+        entries,
+        DefaultSkillGroups.All
+            .Select(group => (TazLang.Get(group.NameKey), group.Skills.Select(skill => (int)skill).ToHashSet()))
+            .ToList()
+    );
 
     /// <summary>
     /// Sorts scripts into categories, leaving out empty ones. A script that isn't named after a skill joins the

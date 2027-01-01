@@ -15,7 +15,7 @@ public class LibraryScriptFile : ScriptFile
         : base(world, LegionScripting.ScriptPath, entry.FileName)
     {
         Group = entry.Folder;
-        FullPath = $"{ScriptLibrary.REPO}::{entry.Path}";
+        FullPath = entry.Id;
     }
 
     /// <summary>Sets the text that the next run uses.</summary>
