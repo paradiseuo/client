@@ -52,7 +52,7 @@ namespace ClassicUO.Game.UI.Gumps
         /// <summary>Light blue, for the map and the tools that help with playing.</summary>
         private const ushort TOOLS_HUE = 0x005A;
 
-        /// <summary>Green, for the client itself: its readouts, hotkeys, help, options, and quitting.</summary>
+        /// <summary>Green, for the client itself: its readouts, help, hotkeys, options, and quitting.</summary>
         private const ushort CLIENT_HUE = 0x0044;
 
         /// <summary>Nearly white, so it stands out from all three colors.</summary>
@@ -146,8 +146,8 @@ namespace ClassicUO.Game.UI.Gumps
             AddActionButton(ref startX, TazLang.Get("topbargump_agents", "Agents"), () => Toggle(UIManager.GetGump<AgentsWindow>(), AgentsWindow.Show), TOOLS_HUE);
             _fpsButton = AddReadoutButton(ref startX, "topbargump_fps", ToggleDebugGump, CLIENT_HUE);
             _pingButton = AddReadoutButton(ref startX, "topbargump_ping", ToggleNetworkStatsGump, CLIENT_HUE);
-            AddActionButton(ref startX, TazLang.Get("topbargump_hotkeys", "Hotkeys"), () => Toggle(UIManager.GetGump<HotkeysWindow>(), HotkeysWindow.Show), CLIENT_HUE);
             AddActionButton(ref startX, TazLang.Get("topbargump_help", "Help"), GameActions.RequestHelp, CLIENT_HUE);
+            AddActionButton(ref startX, TazLang.Get("topbargump_hotkeys", "Hotkeys"), () => Toggle(UIManager.GetGump<HotkeysWindow>(), HotkeysWindow.Show), CLIENT_HUE);
             AddActionButton(ref startX, TazLang.Get("topbargump_options", "Options"), () => Toggle(UIManager.GetGump<OptionsWindow>(), () => GameActions.OpenSettings(World)), CLIENT_HUE);
             AddActionButton(ref startX, TazLang.Get("topbargump_logout", "Quit"), () => Client.Game.GetScene<GameScene>()?.RequestQuitGame(), CLIENT_HUE);
 
