@@ -8,6 +8,9 @@ internal static class CharacterAnimation
 {
     public static void Receive(World world, ref StackDataReader p)
     {
+        if (world.Player == null)
+            return;
+
         Mobile mobile = world.Mobiles.Get(p.ReadUInt32BE());
 
         if (mobile == null)
@@ -20,14 +23,13 @@ internal static class CharacterAnimation
         bool repeat = p.ReadBool();
         byte delay = p.ReadUInt8();
 
-        mobile.SetAnimation(
+        mobile.PlayServerAnimation(
             Mobile.GetReplacedObjectAnimation(mobile.Graphic, action),
             delay,
             (byte)frame_count,
             (byte)repeat_count,
             repeat,
-            forward,
-            true
+            forward
         );
     }
 }

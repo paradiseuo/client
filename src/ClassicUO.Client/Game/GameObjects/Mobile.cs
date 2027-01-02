@@ -49,6 +49,7 @@ namespace ClassicUO.Game.GameObjects
 
         // Smooths the per-frame animation offset that anchors overhead text so it doesn't jitter.
         private OverheadAnchorSmoother _textAnimSmoother;
+        private HeldAnimation _heldAnimation;
 
         public Mobile(World world, uint serial) : base(world, serial)
         {
@@ -559,6 +560,52 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
+        /// <summary>
+        /// Plays an animation the server sent, after the steps still being drawn. The player's own are never held, since
+        /// their steps aren't behind.
+        /// </summary>
+        /// <param name="id">The animation group to play.</param>
+        /// <param name="interval">The pause between frames.</param>
+        /// <param name="frameCount">The number of frames, or 0 for all of them.</param>
+        /// <param name="repeatCount">How many times it plays.</param>
+        /// <param name="repeat">Whether it starts over at the end.</param>
+        /// <param name="forward">Whether it plays forward.</param>
+        public void PlayServerAnimation(
+            byte id,
+            byte interval = 0,
+            byte frameCount = 0,
+            ushort repeatCount = 0,
+            bool repeat = false,
+            bool forward = false
+        )
+        {
+            if (Serial != World.Player && Steps.Count != 0)
+            {
+                _heldAnimation.Hold(Time.Ticks, id, interval, frameCount, repeatCount, repeat, forward);
+                return;
+            }
+
+            SetAnimation(id, interval, frameCount, repeatCount, repeat, forward, true);
+        }
+
+        private void PlayHeldAnimation()
+        {
+            if (Steps.Count != 0 || !_heldAnimation.TryRelease(Time.Ticks))
+            {
+                return;
+            }
+
+            SetAnimation(
+                _heldAnimation.Group,
+                _heldAnimation.Interval,
+                _heldAnimation.FrameCount,
+                _heldAnimation.RepeatCount,
+                _heldAnimation.Repeat,
+                _heldAnimation.Forward,
+                true
+            );
+        }
+
         public void SetAnimation(
             byte id,
             byte interval = 0,
@@ -569,6 +616,12 @@ namespace ClassicUO.Game.GameObjects
             bool fromServer = false
         )
         {
+            // A new animation, such as dying, replaces one still waiting. Going back to none doesn't: a step does that.
+            if (id != 0xFF)
+            {
+                _heldAnimation.Clear();
+            }
+
             _animationGroup = id;
             AnimIndex = (byte)(forward ? 0 : frameCount);
             _animationInterval = interval;
@@ -730,8 +783,21 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        private bool NoIterateAnimIndex() => !ExecuteAnimation
-                || (LastStepTime > Time.Ticks - Constants.WALKING_DELAY && Steps.Count == 0);
+        private bool NoIterateAnimIndex()
+        {
+            if (!ExecuteAnimation)
+            {
+                return true;
+            }
+
+            // A creature that swings on arrival does it at once, instead of holding still as if about to step.
+            if (AnimationFromServer && Serial != World.Player)
+            {
+                return false;
+            }
+
+            return LastStepTime > Time.Ticks - Constants.WALKING_DELAY && Steps.Count == 0;
+        }
 
         private void ProcessFootstepsSound()
         {
@@ -780,6 +846,12 @@ namespace ClassicUO.Game.GameObjects
         public override void ProcessAnimation(bool evalutate = false)
         {
             ProcessSteps(out byte dir, evalutate);
+
+            if (evalutate)
+            {
+                PlayHeldAnimation();
+            }
+
             ProcessFootstepsSound();
 
             if (LastAnimationChangeTime >= Time.Ticks || NoIterateAnimIndex())

@@ -11,6 +11,7 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Change:*** The game's own messages are in normal English, such as "You are too encumbered to move." Old English is left to the people who talk
 * ***Fix:*** A creature that starts chasing moves at its own pace from the first step, instead of darting one tile and stopping. One that falls behind, as in a moment of lag, catches up over several steps
 * ***Fix:*** A creature that changes direction often no longer jumps ahead as soon in a moment of lag
+* ***Fix:*** A creature that attacks or casts as it reaches its target is seen doing it. Its swing used to be lost while its last step was still being drawn
 * ***Fix:*** Making the Hotkeys window bigger gives its list the room: a wider one makes only the names wider, and a taller one shows more keys. It keeps its size, and a long name is no longer cut off
 
 ## 12/31/26
