@@ -325,6 +325,12 @@ namespace ClassicUO.Game.GameObjects
                 : (Flags & Flags.Poisoned) != 0;
         public bool IgnoreCharacters => (Flags & Flags.IgnoreMobiles) != 0;
 
+        /// <summary>
+        /// True when this one never blocks a player, however tired: another player, a follower, or an escort.
+        /// The server decides, since a follower looks the same as a wild creature here.
+        /// </summary>
+        public bool IsWalkThrough => (Flags & Flags.WalkThrough) != 0;
+
         public bool IsDead
         {
             get =>
