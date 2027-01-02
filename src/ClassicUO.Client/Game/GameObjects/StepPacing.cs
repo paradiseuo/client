@@ -23,6 +23,11 @@ namespace ClassicUO.Game.GameObjects
         /// <summary>Strides to hear before a creature's pace is trusted enough to remember.</summary>
         public const int STRIDES_TO_REMEMBER = 3;
 
+        /// <summary>
+        /// How long the legs hold after a step when no other is due, in ms: enough for a packet that's a little late.
+        /// </summary>
+        public const int STAND_DELAY = 50;
+
         #endregion
 
         #region Private members
@@ -32,6 +37,10 @@ namespace ClassicUO.Game.GameObjects
 
         // Share of the newest pace in what's remembered, as one part in this many: one laggy chase barely moves it.
         private const int MEMORY_WEIGHT = 4;
+
+        // Legs faster than this blur, and slower ones look stuck.
+        private const int FASTEST_LEGS = 50;
+        private const int SLOWEST_LEGS = 120;
 
         private static readonly Dictionary<ushort, int> _runPaces = new();
 
@@ -62,6 +71,20 @@ namespace ClassicUO.Game.GameObjects
         public static bool IsPause(int elapsed, int pace)
         {
             return pace > 0 && elapsed >= Math.Max((int)(pace * 1.55f), pace + 100);
+        }
+
+        /// <summary>
+        /// The time between frames of a creature's legs. At the client's usual speed, a walk covers a tile in the time
+        /// a player walks one, and a run in the time a player runs one.
+        /// </summary>
+        /// <param name="pace">The pace its steps are drawn at, in ms per tile.</param>
+        /// <param name="hasRunLegs">Whether it's playing a run, rather than a walk.</param>
+        /// <returns>Milliseconds between frames.</returns>
+        public static int GetLegDelay(int pace, bool hasRunLegs)
+        {
+            int delay = Constants.CHARACTER_ANIMATION_DELAY * pace / MovementSpeed.TimeToCompleteMovement(hasRunLegs, false);
+
+            return Math.Clamp(delay, FASTEST_LEGS, SLOWEST_LEGS);
         }
 
         /// <summary>The pace a kind of creature was last seen running at.</summary>

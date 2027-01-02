@@ -149,6 +149,9 @@ namespace ClassicUO.Game.GameObjects
         private byte _slowSamples;
         private bool _lastStepRun;
 
+        private const byte FLY_GROUP = 19;
+        private const byte UOP_RUN_GROUP = 24;
+
         // This one's own running pace (ms), kept through pauses; 0 until it has been seen running.
         private int _runPace;
 
@@ -184,6 +187,51 @@ namespace ClassicUO.Game.GameObjects
 
             // Brigands and players share bodies but not a pace, so human bodies aren't remembered by kind.
             return IsHuman ? MovementSpeed.STEP_DELAY_RUN : StepPacing.GetRunPace(Graphic);
+        }
+
+        // A slower pace than this is drawn as a step and then a stand.
+        private int GetSlowestDrawnPace()
+        {
+            return (int)(
+                MovementSpeed.TimeToCompleteMovement(false, IsActuallyMounted) * MovementSpeed.RENDER_CAP_WALK_MULTIPLIER
+            );
+        }
+
+        // The pace steps are drawn at.
+        private int GetDrawnPace(bool run)
+        {
+            return StepInterval > 0 ? Math.Min(StepInterval, GetSlowestDrawnPace()) : GetExpectedPace(run);
+        }
+
+        // How long the legs hold after a step, in case another is about to come.
+        private int GetStandDelay()
+        {
+            bool isStepDue = Serial == World.Player
+                || (StepInterval > 0 ? StepInterval <= GetSlowestDrawnPace() : IsRunning);
+
+            return isStepDue ? Constants.WALKING_DELAY : StepPacing.STAND_DELAY;
+        }
+
+        // The time between frames of the walk or run, so the feet keep up with the ground.
+        private int GetLegDelay(ushort body, byte action)
+        {
+            bool isDying = (Serial & 0x80000000) != 0;
+
+            if (Serial == World.Player || Steps.Count == 0 || isDying || IsActuallyMounted || action == FLY_GROUP)
+            {
+                return Constants.CHARACTER_ANIMATION_DELAY;
+            }
+
+            bool run = Steps.Front().Run;
+            // Most monsters have no run of their own and use their walk.
+            bool hasRunLegs = run
+                && (
+                    action == (byte)LowAnimationGroup.Run
+                    || action == UOP_RUN_GROUP
+                    || Client.Game.UO.Animations.GetAnimType(body) == AnimationGroupsType.Human
+                );
+
+            return StepPacing.GetLegDelay(GetDrawnPace(run), hasRunLegs);
         }
 
         private void RememberRunPace(bool run)
@@ -336,7 +384,7 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        public virtual bool IsWalking => LastStepTime > Time.Ticks - Constants.WALKING_DELAY;
+        public virtual bool IsWalking => LastStepTime > Time.Ticks - GetStandDelay();
 
         #region Python API accessors - Added for Python API
         public bool IsAttackable => (Flags & Flags.YellowBar) == 0;
@@ -796,7 +844,7 @@ namespace ClassicUO.Game.GameObjects
                 return false;
             }
 
-            return LastStepTime > Time.Ticks - Constants.WALKING_DELAY && Steps.Count == 0;
+            return LastStepTime > Time.Ticks - GetStandDelay() && Steps.Count == 0;
         }
 
         private void ProcessFootstepsSound()
@@ -866,7 +914,7 @@ namespace ClassicUO.Game.GameObjects
 
             bool mirror = false;
             animations.GetAnimDirection(ref dir, ref mirror);
-            int currentDelay = Constants.CHARACTER_ANIMATION_DELAY;
+            int currentDelay = AnimationFromServer ? Constants.CHARACTER_ANIMATION_DELAY : GetLegDelay(id, action);
 
             if (id < animations.MaxAnimationCount && dir < 5)
             {
@@ -1029,8 +1077,7 @@ namespace ClassicUO.Game.GameObjects
                         {
                             // Render at the server's pace up to the cap; slower paces keep the
                             // step-then-stand look.
-                            int cap = (int)(MovementSpeed.TimeToCompleteMovement(false, actuallyMounted) * MovementSpeed.RENDER_CAP_WALK_MULTIPLIER);
-                            int cadence = StepInterval > 0 ? Math.Min(StepInterval, cap) : GetExpectedPace(run);
+                            int cadence = GetDrawnPace(run);
 
                             // The clock starts at arrival when the queue was empty, else at the previous step's
                             // end, so a step can start late.

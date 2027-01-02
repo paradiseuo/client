@@ -47,6 +47,18 @@ namespace ClassicUO.UnitTests.Game.GameObjects
             StepPacing.IsPause(elapsed, pace).Should().Be(expected);
         }
 
+        [Theory]
+        [InlineData(400, false, 80)]
+        [InlineData(200, true, 80)]
+        [InlineData(300, false, 60)]
+        [InlineData(250, true, 100)]
+        [InlineData(175, false, 50)]
+        [InlineData(600, true, 120)]
+        public void LegsKeepUpWithTheGround(int pace, bool hasRunLegs, int expected)
+        {
+            StepPacing.GetLegDelay(pace, hasRunLegs).Should().Be(expected);
+        }
+
         [Fact]
         public void AKindOfCreatureIsRememberedByItsBody()
         {
