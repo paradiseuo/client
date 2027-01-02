@@ -9,6 +9,8 @@ All notable changes to the ParadiseUO client are recorded here.
 * ***Fix:*** Typing [ for a command, or another character that starts a kind of speech, opens the chat line on any keyboard, even where it takes AltGr
 * ***Change:*** Target Self starts on the key under Escape on any keyboard, for new accounts
 * ***Change:*** The game's own messages are in normal English, such as "You are too encumbered to move." Old English is left to the people who talk
+* ***Fix:*** A creature that starts chasing moves at its own pace from the first step, instead of darting one tile and stopping. One that falls behind, as in a moment of lag, catches up over several steps
+* ***Fix:*** A creature that changes direction often no longer jumps ahead as soon in a moment of lag
 * ***Fix:*** Making the Hotkeys window bigger gives its list the room: a wider one makes only the names wider, and a taller one shows more keys. It keeps its size, and a long name is no longer cut off
 
 ## 12/31/26
