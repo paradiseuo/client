@@ -3,8 +3,8 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 01/02/27
-* ***Change:*** Bulletin boards list each message by its title and then its author, without the date, which used to be cut off
 * ***Change:*** Hotkeys on the menu bar is between Help and Options, in green with the rest of the client's own buttons
+* ***Change:*** Bulletin boards list each message by its title and then its author, without the date, which used to be cut off
 
 ## 01/01/27
 * ***New:*** The menu bar has Help again, left of Options. It opens the game's help menu, for reaching staff or getting unstuck
