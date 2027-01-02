@@ -49,6 +49,7 @@ namespace ClassicUO.Game.GameObjects
 
         // Smooths the per-frame animation offset that anchors overhead text so it doesn't jitter.
         private OverheadAnchorSmoother _textAnimSmoother;
+        private HeldAnimation _heldAnimation;
 
         public Mobile(World world, uint serial) : base(world, serial)
         {
@@ -142,10 +143,17 @@ namespace ClassicUO.Game.GameObjects
             public void Clear() => this = default;
         }
 
-        // Learned server cadence (ms); 0 = unknown, render at the client's own table.
+        // Learned server cadence (ms); 0 = unknown, render at the expected pace.
         public int StepInterval { get; private set; }
         private CadenceWindow _cadence;
         private byte _slowSamples;
+        private bool _lastStepRun;
+
+        private const byte FLY_GROUP = 19;
+        private const byte UOP_RUN_GROUP = 24;
+
+        // This one's own running pace (ms), kept through pauses; 0 until it has been seen running.
+        private int _runPace;
 
         public bool IsActuallyMounted =>
             IsMounted
@@ -162,8 +170,91 @@ namespace ClassicUO.Game.GameObjects
             _slowSamples = 0;
         }
 
-        private void SampleCadence(uint now)
+        // What a step is drawn at before the cadence is known, such as the first one of a chase.
+        private int GetExpectedPace(bool run)
         {
+            bool mounted = IsActuallyMounted;
+
+            if (!run || mounted)
+            {
+                return MovementSpeed.TimeToCompleteMovement(run, mounted);
+            }
+
+            if (_runPace > 0)
+            {
+                return _runPace;
+            }
+
+            // Brigands and players share bodies but not a pace, so human bodies aren't remembered by kind.
+            return IsHuman ? MovementSpeed.STEP_DELAY_RUN : StepPacing.GetRunPace(Graphic);
+        }
+
+        // A slower pace than this is drawn as a step and then a stand.
+        private int GetSlowestDrawnPace()
+        {
+            return (int)(
+                MovementSpeed.TimeToCompleteMovement(false, IsActuallyMounted) * MovementSpeed.RENDER_CAP_WALK_MULTIPLIER
+            );
+        }
+
+        // The pace steps are drawn at.
+        private int GetDrawnPace(bool run)
+        {
+            return StepInterval > 0 ? Math.Min(StepInterval, GetSlowestDrawnPace()) : GetExpectedPace(run);
+        }
+
+        // How long the legs hold after a step, in case another is about to come.
+        private int GetStandDelay()
+        {
+            bool isStepDue = Serial == World.Player
+                || (StepInterval > 0 ? StepInterval <= GetSlowestDrawnPace() : IsRunning);
+
+            return isStepDue ? Constants.WALKING_DELAY : StepPacing.STAND_DELAY;
+        }
+
+        // The time between frames of the walk or run, so the feet keep up with the ground.
+        private int GetLegDelay(ushort body, byte action)
+        {
+            bool isDying = (Serial & 0x80000000) != 0;
+
+            if (Serial == World.Player || Steps.Count == 0 || isDying || IsActuallyMounted || action == FLY_GROUP)
+            {
+                return Constants.CHARACTER_ANIMATION_DELAY;
+            }
+
+            bool run = Steps.Front().Run;
+            // Most monsters have no run of their own and use their walk.
+            bool hasRunLegs = run
+                && (
+                    action == (byte)LowAnimationGroup.Run
+                    || action == UOP_RUN_GROUP
+                    || Client.Game.UO.Animations.GetAnimType(body) == AnimationGroupsType.Human
+                );
+
+            return StepPacing.GetLegDelay(GetDrawnPace(run), hasRunLegs);
+        }
+
+        private void RememberRunPace(bool run)
+        {
+            if (!run || IsActuallyMounted || _cadence.Count < StepPacing.STRIDES_TO_REMEMBER)
+            {
+                return;
+            }
+
+            _runPace = StepInterval;
+
+            // A pet's pace is its owner's, not its kind's.
+            if (!IsHuman && !IsRenamable)
+            {
+                StepPacing.RememberRunPace(Graphic, StepInterval);
+            }
+        }
+
+        private void SampleCadence(uint now, bool run)
+        {
+            bool gaitChanged = _lastStepRun != run;
+            _lastStepRun = run;
+
             if (_lastStepArrival == 0)
             {
                 _lastStepArrival = now;
@@ -186,6 +277,15 @@ namespace ClassicUO.Game.GameObjects
                 return;
             }
 
+            // Breaking into a run says nothing about its pace: the gap belongs to the walk before it.
+            if (gaitChanged)
+            {
+                StepInterval = 0;
+                _cadence.Clear();
+                _slowSamples = 0;
+                return;
+            }
+
             // Same-tick bursts and turn-spanning pairs (period + turn latency) are not strides.
             if (elapsed < MovementSpeed.STEP_SAMPLE_MIN || spansTurn)
             {
@@ -200,7 +300,7 @@ namespace ClassicUO.Game.GameObjects
                 // Faster arrivals cannot come from lag: a genuine speed-up, adopt at once.
                 _cadence.Clear();
             }
-            else if (median > 0 && elapsed >= Math.Max((int)(median * 1.55f), median + 100))
+            else if (StepPacing.IsPause(elapsed, median > 0 ? median : GetExpectedPace(run)))
             {
                 // One slow arrival is a think pause; two in a row is a slower pace.
                 if (++_slowSamples < 2)
@@ -214,6 +314,7 @@ namespace ClassicUO.Game.GameObjects
             _slowSamples = 0;
             _cadence.Add(elapsed);
             StepInterval = _cadence.Median;
+            RememberRunPace(run);
         }
 
         public bool IsParalyzed => (Flags & Flags.Frozen) != 0;
@@ -283,7 +384,7 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        public virtual bool IsWalking => LastStepTime > Time.Ticks - Constants.WALKING_DELAY;
+        public virtual bool IsWalking => LastStepTime > Time.Ticks - GetStandDelay();
 
         #region Python API accessors - Added for Python API
         public bool IsAttackable => (Flags & Flags.YellowBar) == 0;
@@ -415,7 +516,9 @@ namespace ClassicUO.Game.GameObjects
 
         public bool EnqueueStep(int x, int y, sbyte z, Direction direction, bool run)
         {
-            if (Steps.Count >= Constants.MAX_STEP_COUNT)
+            // Turns don't count: a creature that changes direction on every tile would fill the queue in half the
+            // distance, and jump to its real spot.
+            if (Steps.Count >= Constants.MAX_STEP_COUNT && CountMovesQueuedBehind() + 1 >= Constants.MAX_STEP_COUNT)
             {
                 return false;
             }
@@ -449,7 +552,7 @@ namespace ClassicUO.Game.GameObjects
                 }
                 else
                 {
-                    SampleCadence(Time.Ticks);
+                    SampleCadence(Time.Ticks, run);
                 }
             }
 
@@ -505,6 +608,52 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
+        /// <summary>
+        /// Plays an animation the server sent, after the steps still being drawn. The player's own are never held, since
+        /// their steps aren't behind.
+        /// </summary>
+        /// <param name="id">The animation group to play.</param>
+        /// <param name="interval">The pause between frames.</param>
+        /// <param name="frameCount">The number of frames, or 0 for all of them.</param>
+        /// <param name="repeatCount">How many times it plays.</param>
+        /// <param name="repeat">Whether it starts over at the end.</param>
+        /// <param name="forward">Whether it plays forward.</param>
+        public void PlayServerAnimation(
+            byte id,
+            byte interval = 0,
+            byte frameCount = 0,
+            ushort repeatCount = 0,
+            bool repeat = false,
+            bool forward = false
+        )
+        {
+            if (Serial != World.Player && Steps.Count != 0)
+            {
+                _heldAnimation.Hold(Time.Ticks, id, interval, frameCount, repeatCount, repeat, forward);
+                return;
+            }
+
+            SetAnimation(id, interval, frameCount, repeatCount, repeat, forward, true);
+        }
+
+        private void PlayHeldAnimation()
+        {
+            if (Steps.Count != 0 || !_heldAnimation.TryRelease(Time.Ticks))
+            {
+                return;
+            }
+
+            SetAnimation(
+                _heldAnimation.Group,
+                _heldAnimation.Interval,
+                _heldAnimation.FrameCount,
+                _heldAnimation.RepeatCount,
+                _heldAnimation.Repeat,
+                _heldAnimation.Forward,
+                true
+            );
+        }
+
         public void SetAnimation(
             byte id,
             byte interval = 0,
@@ -515,6 +664,12 @@ namespace ClassicUO.Game.GameObjects
             bool fromServer = false
         )
         {
+            // A new animation, such as dying, replaces one still waiting. Going back to none doesn't: a step does that.
+            if (id != 0xFF)
+            {
+                _heldAnimation.Clear();
+            }
+
             _animationGroup = id;
             AnimIndex = (byte)(forward ? 0 : frameCount);
             _animationInterval = interval;
@@ -676,8 +831,21 @@ namespace ClassicUO.Game.GameObjects
             }
         }
 
-        private bool NoIterateAnimIndex() => !ExecuteAnimation
-                || (LastStepTime > Time.Ticks - Constants.WALKING_DELAY && Steps.Count == 0);
+        private bool NoIterateAnimIndex()
+        {
+            if (!ExecuteAnimation)
+            {
+                return true;
+            }
+
+            // A creature that swings on arrival does it at once, instead of holding still as if about to step.
+            if (AnimationFromServer && Serial != World.Player)
+            {
+                return false;
+            }
+
+            return LastStepTime > Time.Ticks - GetStandDelay() && Steps.Count == 0;
+        }
 
         private void ProcessFootstepsSound()
         {
@@ -726,6 +894,12 @@ namespace ClassicUO.Game.GameObjects
         public override void ProcessAnimation(bool evalutate = false)
         {
             ProcessSteps(out byte dir, evalutate);
+
+            if (evalutate)
+            {
+                PlayHeldAnimation();
+            }
+
             ProcessFootstepsSound();
 
             if (LastAnimationChangeTime >= Time.Ticks || NoIterateAnimIndex())
@@ -740,7 +914,7 @@ namespace ClassicUO.Game.GameObjects
 
             bool mirror = false;
             animations.GetAnimDirection(ref dir, ref mirror);
-            int currentDelay = Constants.CHARACTER_ANIMATION_DELAY;
+            int currentDelay = AnimationFromServer ? Constants.CHARACTER_ANIMATION_DELAY : GetLegDelay(id, action);
 
             if (id < animations.MaxAnimationCount && dir < 5)
             {
@@ -848,9 +1022,10 @@ namespace ClassicUO.Game.GameObjects
             LastAnimationChangeTime = Time.Ticks + currentDelay;
         }
 
-        // A real move waiting behind the in-flight step; facing-turns share a tile and do not count.
-        private bool HasMoveQueuedBehind()
+        // Real moves waiting behind the in-flight step; facing-turns share a tile and do not count.
+        private int CountMovesQueuedBehind()
         {
+            int moves = 0;
             int prevX = Steps[0].X;
             int prevY = Steps[0].Y;
 
@@ -860,11 +1035,13 @@ namespace ClassicUO.Game.GameObjects
 
                 if (s.X != prevX || s.Y != prevY)
                 {
-                    return true;
+                    moves++;
+                    prevX = s.X;
+                    prevY = s.Y;
                 }
             }
 
-            return false;
+            return moves;
         }
 
         public void ProcessSteps(out byte dir, bool evalutate = false)
@@ -892,27 +1069,20 @@ namespace ClassicUO.Game.GameObjects
                     // later packet must never move an in-flight sprite.
                     if (step.Duration == 0)
                     {
-                        int nominal = MovementSpeed.TimeToCompleteMovement(run, actuallyMounted);
-
-                        if (Serial == World.Player || StepInterval <= 0)
+                        if (Serial == World.Player)
                         {
-                            step.Duration = nominal;
+                            step.Duration = MovementSpeed.TimeToCompleteMovement(run, actuallyMounted);
                         }
                         else
                         {
                             // Render at the server's pace up to the cap; slower paces keep the
                             // step-then-stand look.
-                            int cap = (int)(MovementSpeed.TimeToCompleteMovement(false, actuallyMounted) * MovementSpeed.RENDER_CAP_WALK_MULTIPLIER);
-                            int cadence = Math.Min(StepInterval, cap);
+                            int cadence = GetDrawnPace(run);
 
-                            // On time means ending when the next packet is due: the cadence less
-                            // how late this step's clock started after its packet arrived (the
-                            // clock starts at arrival when the queue was empty, else at the previous
-                            // step's end). A move already queued behind it is a full period of
-                            // deficit. Never faster than double speed.
+                            // The clock starts at arrival when the queue was empty, else at the previous step's
+                            // end, so a step can start late.
                             int late = Math.Max((int)LastStepTime - (int)step.Arrival, 0);
-                            int deficit = late + (HasMoveQueuedBehind() ? cadence : 0);
-                            step.Duration = Math.Max(Math.Max(cadence - deficit, cadence / 2), MovementSpeed.STEP_DELAY_MIN);
+                            step.Duration = StepPacing.GetDuration(cadence, late, CountMovesQueuedBehind());
                         }
                     }
 

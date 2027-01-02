@@ -21,12 +21,11 @@ internal static class NewCharacterAnimation
         byte mode = p.ReadUInt8();
         byte group = Mobile.GetObjectNewAnimation(mobile, type, action, mode);
 
-        mobile.SetAnimation(
+        mobile.PlayServerAnimation(
             group,
             repeatCount: 1,
             repeat: (type == 1 || type == 2) && mobile.Graphic == 0x0015,
-            forward: true,
-            fromServer: true
+            forward: true
         );
     }
 }
