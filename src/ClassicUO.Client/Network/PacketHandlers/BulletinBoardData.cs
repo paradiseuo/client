@@ -56,19 +56,14 @@ internal static class BulletinBoardData
                     uint serial = p.ReadUInt32BE();
                     uint parendID = p.ReadUInt32BE();
 
-                    // poster
                     int len = p.ReadUInt8();
-                    string text = (len <= 0 ? string.Empty : p.ReadUTF8(len, true)) + " - ";
+                    string poster = len <= 0 ? string.Empty : p.ReadUTF8(len, true);
 
-                    // subject
                     len = p.ReadUInt8();
-                    text += (len <= 0 ? string.Empty : p.ReadUTF8(len, true)) + " - ";
+                    string subject = len <= 0 ? string.Empty : p.ReadUTF8(len, true);
 
-                    // datetime
-                    len = p.ReadUInt8();
-                    text += len <= 0 ? string.Empty : p.ReadUTF8(len, true);
-
-                    bulletinBoard.AddBulletinObject(serial, text);
+                    // The date comes last. It's left out, since the line has no room for it and the open message shows it.
+                    bulletinBoard.AddBulletinObject(serial, $"{subject} - {poster}");
                 }
             }
 
