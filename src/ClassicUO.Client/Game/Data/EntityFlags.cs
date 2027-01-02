@@ -15,6 +15,10 @@ namespace ClassicUO.Game.Data
         YellowBar = 0x08,
         IgnoreMobiles = 0x10,
         Movable = 0x20,
+
+        /// <summary>On a mobile, the server lets players walk through it. On an item, the same bit is Movable.</summary>
+        WalkThrough = 0x20,
+
         WarMode = 0x40,
         Hidden = 0x80
     }

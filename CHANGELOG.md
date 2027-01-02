@@ -3,6 +3,7 @@ All notable changes to the ParadiseUO client are recorded here.
 
 ---
 ## 01/02/27
+* ***Fix:*** Other players, followers, and escorts never block the way. They used to below full stamina
 * ***Change:*** Hotkeys on the menu bar is between Help and Options, in green with the rest of the client's own buttons
 
 ## 01/01/27

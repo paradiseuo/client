@@ -255,7 +255,7 @@ namespace ClassicUO.Game
                         {
                             case Mobile mobile:
                                 {
-                                    if (!ignoreGameCharacters && !mobile.IsDead && !mobile.IgnoreCharacters)
+                                    if (!ignoreGameCharacters && !mobile.IsDead && !mobile.IgnoreCharacters && !mobile.IsWalkThrough)
                                     {
                                         list.Add
                                         (
