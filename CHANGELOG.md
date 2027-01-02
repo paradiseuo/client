@@ -2,6 +2,9 @@
 All notable changes to the ParadiseUO client are recorded here.
 
 ---
+## 01/02/27
+* ***Change:*** Hotkeys on the menu bar is between the ping and Help, in green with the rest of the client's own buttons
+
 ## 01/01/27
 * ***New:*** The menu bar has Help again, left of Options. It opens the game's help menu, for reaching staff or getting unstuck
 * ***New:*** The menu bar has Hotkeys, a window with every key that does something, in groups: movement, combat, chat, each action bar's cells, macros, scripts, and the rest. A key that two things share is pointed out, with both names. It was a tab in the options
